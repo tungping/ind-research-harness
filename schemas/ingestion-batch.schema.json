@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "Window-level counts separating exact duplicates from new material.",
+  "properties": {
+    "batch_id": {
+      "minLength": 1,
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "candidate_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Candidate Count",
+      "type": "integer"
+    },
+    "downstream_state": {
+      "default": "not_started",
+      "minLength": 1,
+      "title": "Downstream State",
+      "type": "string"
+    },
+    "exact_duplicate_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Exact Duplicate Count",
+      "type": "integer"
+    },
+    "failed_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Failed Count",
+      "type": "integer"
+    },
+    "near_duplicate_group_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Near Duplicate Group Count",
+      "type": "integer"
+    },
+    "partial_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Partial Count",
+      "type": "integer"
+    },
+    "success_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Success Count",
+      "type": "integer"
+    },
+    "window_id": {
+      "minLength": 1,
+      "title": "Window Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "batch_id",
+    "window_id"
+  ],
+  "title": "IngestionBatch",
+  "type": "object"
+}

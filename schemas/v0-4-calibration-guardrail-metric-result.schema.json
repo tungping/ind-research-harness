@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "V04CalibrationGuardrailMetricStatus": {
+      "enum": [
+        "BLOCKED_NO_EVALUATION_SET",
+        "BLOCKED_NO_EVALUATION_RESULTS",
+        "BLOCKED_INCOMPLETE_EVALUATION_RESULTS",
+        "BLOCKED_NOT_FROZEN",
+        "BLOCKED_ATTESTATION",
+        "SYNTHETIC_TEST_ONLY",
+        "INSUFFICIENT_SAMPLE",
+        "COMPUTED_GUARDRAIL"
+      ],
+      "title": "V04CalibrationGuardrailMetricStatus",
+      "type": "string"
+    },
+    "V04TargetOperator": {
+      "enum": [
+        "MINIMUM",
+        "MAXIMUM",
+        "EXACT",
+        "NONE"
+      ],
+      "title": "V04TargetOperator",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One independently labeled result for a frozen WP0 quality guardrail.",
+  "properties": {
+    "denominator": {
+      "minimum": 0,
+      "title": "Denominator",
+      "type": "integer"
+    },
+    "metric_id": {
+      "enum": [
+        "major_conclusion_traceability_rate",
+        "major_error_acceptance",
+        "correct_sample_acceptance_rate",
+        "citation_relationship_accuracy",
+        "fixed_continuity_questions_verified"
+      ],
+      "title": "Metric Id",
+      "type": "string"
+    },
+    "numerator": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Numerator"
+    },
+    "status": {
+      "$ref": "#/$defs/V04CalibrationGuardrailMetricStatus"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        }
+      ],
+      "title": "Target"
+    },
+    "target_met": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Met"
+    },
+    "target_operator": {
+      "$ref": "#/$defs/V04TargetOperator"
+    },
+    "unresolved_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Unresolved Count",
+      "type": "integer"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Value"
+    }
+  },
+  "required": [
+    "metric_id",
+    "status",
+    "denominator",
+    "target",
+    "target_operator"
+  ],
+  "title": "V04CalibrationGuardrailMetricResult",
+  "type": "object"
+}

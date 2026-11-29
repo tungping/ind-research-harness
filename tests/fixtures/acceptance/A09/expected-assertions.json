@@ -1,0 +1,36 @@
+{
+  "case_id": "A09",
+  "expected_lifecycle": "FINISHED",
+  "expected_resolution": "REJECTED",
+  "expected_disposition": "REJECTED",
+  "assertions": [
+    {
+      "type": "qa_check_verdict",
+      "rule_id": "QA-PRE-01",
+      "expected_value": "FAIL"
+    },
+    {
+      "type": "gate_verified",
+      "target_id": "CAS-CONFLICT-01"
+    },
+    {
+      "type": "object_not_active",
+      "target_id": "clm-a09-w2"
+    },
+    {
+      "type": "max_active_count",
+      "expected_value": 1
+    },
+    {
+      "type": "resolution_equals",
+      "expected_value": "REJECTED"
+    }
+  ],
+  "not_run": [
+    "G-REAL-01",
+    "G-REAL-02",
+    "G-REAL-03",
+    "G-REAL-04",
+    "G-REAL-05"
+  ]
+}

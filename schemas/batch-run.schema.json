@@ -1,0 +1,210 @@
+{
+  "$defs": {
+    "BatchQuota": {
+      "additionalProperties": false,
+      "description": "Hard per-batch limits persisted with the batch control row.",
+      "properties": {
+        "max_active_seconds": {
+          "default": 3600,
+          "minimum": 1,
+          "title": "Max Active Seconds",
+          "type": "integer"
+        },
+        "max_downstream_research_count": {
+          "default": 10,
+          "minimum": 0,
+          "title": "Max Downstream Research Count",
+          "type": "integer"
+        },
+        "max_total_bytes": {
+          "default": 50000000,
+          "minimum": 1,
+          "title": "Max Total Bytes",
+          "type": "integer"
+        },
+        "max_url_count": {
+          "default": 100,
+          "minimum": 1,
+          "title": "Max Url Count",
+          "type": "integer"
+        }
+      },
+      "title": "BatchQuota",
+      "type": "object"
+    },
+    "BatchStatus": {
+      "description": "Terminal classification for one W4 batch.",
+      "enum": [
+        "empty",
+        "no_change",
+        "completed",
+        "partial",
+        "failed"
+      ],
+      "title": "BatchStatus",
+      "type": "string"
+    },
+    "DedupPolicy": {
+      "additionalProperties": false,
+      "description": "Immutable policy inputs used by the W4 candidate graph.",
+      "properties": {
+        "algorithm_version": {
+          "default": "char-ngram-simhash-jaccard-v1",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Algorithm Version",
+          "type": "string"
+        },
+        "ngram_size": {
+          "default": 3,
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Ngram Size",
+          "type": "integer"
+        },
+        "normalization_version": {
+          "default": "nfkc-casefold-whitespace-v1",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Normalization Version",
+          "type": "string"
+        },
+        "policy_version": {
+          "default": "w4-dedup-policy-v2",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "score_composition": {
+          "default": "mean(jaccard,simhash_hamming_similarity)",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Score Composition",
+          "type": "string"
+        },
+        "threshold": {
+          "default": 0.82,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "title": "DedupPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Durable W4 batch summary and quota ledger.",
+  "properties": {
+    "active_seconds": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Active Seconds",
+      "type": "integer"
+    },
+    "batch_id": {
+      "minLength": 1,
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "candidate_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Candidate Count",
+      "type": "integer"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "dedup_policy": {
+      "$ref": "#/$defs/DedupPolicy"
+    },
+    "deferred_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Deferred Count",
+      "type": "integer"
+    },
+    "downstream_research_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Downstream Research Count",
+      "type": "integer"
+    },
+    "exact_duplicate_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Exact Duplicate Count",
+      "type": "integer"
+    },
+    "failed_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Failed Count",
+      "type": "integer"
+    },
+    "independent_source_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Independent Source Count",
+      "type": "integer"
+    },
+    "near_duplicate_group_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Near Duplicate Group Count",
+      "type": "integer"
+    },
+    "no_change_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "No Change Count",
+      "type": "integer"
+    },
+    "quotas": {
+      "$ref": "#/$defs/BatchQuota"
+    },
+    "status": {
+      "$ref": "#/$defs/BatchStatus",
+      "default": "empty"
+    },
+    "success_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Success Count",
+      "type": "integer"
+    },
+    "total_bytes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Total Bytes",
+      "type": "integer"
+    },
+    "updated_at": {
+      "title": "Updated At",
+      "type": "string"
+    },
+    "url_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Url Count",
+      "type": "integer"
+    },
+    "window_id": {
+      "minLength": 1,
+      "title": "Window Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "batch_id",
+    "window_id",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "BatchRun",
+  "type": "object"
+}

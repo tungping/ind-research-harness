@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a01",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a01",
+      "title": "Title A01",
+      "statement": "High-bandwidth memory volume production confirmed in Q3 2026.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a01:2026-09",
+          "snapshot_id": "snap-a01",
+          "locator": "p.1",
+          "text_hash": "e923ab5bb9ca5dd6070e9620111f6ce46a2b2b0d15edb38d04189fac49289301",
+          "quote": "High-bandwidth memory volume production confirmed in Q3 2026."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a01",
+      "title": "Thesis A01",
+      "statement": "Core conclusion for A01: High-bandwidth memory volume production confirmed in Q3 2026.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A01"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a01",
+      "target_id": "clm-a01",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A01"
+}

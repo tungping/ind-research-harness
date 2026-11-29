@@ -1,0 +1,397 @@
+{
+  "$defs": {
+    "AnomalyCandidate": {
+      "additionalProperties": false,
+      "description": "One bounded research candidate emitted by the detector.",
+      "properties": {
+        "candidate_id": {
+          "pattern": "^anomaly-candidate-[0-9a-f]{24}$",
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "current_measurement": {
+          "$ref": "#/$defs/AnomalyMeasurement"
+        },
+        "detected_change": {
+          "$ref": "#/$defs/AnomalyDetectedChange"
+        },
+        "prior_comparison": {
+          "$ref": "#/$defs/AnomalyPriorComparison"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "required_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Required Evidence",
+          "type": "array"
+        },
+        "threshold": {
+          "$ref": "#/$defs/AnomalyThreshold"
+        },
+        "trigger_kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "trigger_object_id": {
+          "minLength": 1,
+          "title": "Trigger Object Id",
+          "type": "string"
+        },
+        "trigger_revision": {
+          "minimum": 1,
+          "title": "Trigger Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "trigger_object_id",
+        "trigger_revision",
+        "trigger_kind",
+        "current_measurement",
+        "prior_comparison",
+        "detected_change",
+        "threshold",
+        "rationale",
+        "required_evidence"
+      ],
+      "title": "AnomalyCandidate",
+      "type": "object"
+    },
+    "AnomalyDetectedChange": {
+      "additionalProperties": false,
+      "description": "Deterministic arithmetic describing a material measurement change.",
+      "properties": {
+        "absolute_delta": {
+          "minLength": 1,
+          "title": "Absolute Delta",
+          "type": "string"
+        },
+        "current_value": {
+          "minLength": 1,
+          "title": "Current Value",
+          "type": "string"
+        },
+        "direction": {
+          "pattern": "^(increase|decrease)$",
+          "title": "Direction",
+          "type": "string"
+        },
+        "measurement_key": {
+          "minLength": 1,
+          "title": "Measurement Key",
+          "type": "string"
+        },
+        "prior_value": {
+          "minLength": 1,
+          "title": "Prior Value",
+          "type": "string"
+        },
+        "relative_change": {
+          "minLength": 1,
+          "title": "Relative Change",
+          "type": "string"
+        }
+      },
+      "required": [
+        "measurement_key",
+        "prior_value",
+        "current_value",
+        "absolute_delta",
+        "relative_change",
+        "direction"
+      ],
+      "title": "AnomalyDetectedChange",
+      "type": "object"
+    },
+    "AnomalyDiagnostic": {
+      "additionalProperties": false,
+      "description": "An explicit empty or insufficient evaluation outcome for one measurement.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/AnomalyDiagnosticCode"
+        },
+        "explanation": {
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "measurement_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measurement Key"
+        },
+        "object_id": {
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "kind",
+        "code",
+        "explanation"
+      ],
+      "title": "AnomalyDiagnostic",
+      "type": "object"
+    },
+    "AnomalyDiagnosticCode": {
+      "description": "Explain why one tracked object did or could not produce a candidate.",
+      "enum": [
+        "no_change",
+        "below_threshold",
+        "missing_history",
+        "missing_measurement",
+        "ambiguous_measurement",
+        "invalid_measurement",
+        "zero_baseline"
+      ],
+      "title": "AnomalyDiagnosticCode",
+      "type": "string"
+    },
+    "AnomalyMeasurement": {
+      "additionalProperties": false,
+      "description": "A numeric fact copied from canonical Evidence without interpretation.",
+      "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "measurement_key": {
+          "minLength": 1,
+          "title": "Measurement Key",
+          "type": "string"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period"
+        },
+        "raw_text": {
+          "minLength": 1,
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "source_locator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Locator"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "measurement_key",
+        "raw_text",
+        "value",
+        "unit"
+      ],
+      "title": "AnomalyMeasurement",
+      "type": "object"
+    },
+    "AnomalyPriorComparison": {
+      "additionalProperties": false,
+      "description": "The exact prior canonical revision used as the comparison baseline.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "measurement": {
+          "$ref": "#/$defs/AnomalyMeasurement"
+        },
+        "object_id": {
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "kind",
+        "measurement"
+      ],
+      "title": "AnomalyPriorComparison",
+      "type": "object"
+    },
+    "AnomalyThreshold": {
+      "additionalProperties": false,
+      "description": "Versioned, visible threshold used by the detector.",
+      "properties": {
+        "comparison": {
+          "minLength": 1,
+          "title": "Comparison",
+          "type": "string"
+        },
+        "minimum_relative_change": {
+          "pattern": "^0\\.[0-9]+$",
+          "title": "Minimum Relative Change",
+          "type": "string"
+        },
+        "threshold_id": {
+          "pattern": "^[a-z0-9]+-[a-z0-9-]+$",
+          "title": "Threshold Id",
+          "type": "string"
+        },
+        "threshold_version": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "title": "Threshold Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "threshold_id",
+        "threshold_version",
+        "comparison",
+        "minimum_relative_change"
+      ],
+      "title": "AnomalyThreshold",
+      "type": "object"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Stable result envelope for the anomaly-candidate CLI.",
+  "properties": {
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/AnomalyCandidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/AnomalyDiagnostic"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "explanation": {
+      "minLength": 1,
+      "title": "Explanation",
+      "type": "string"
+    },
+    "state_version": {
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    },
+    "status": {
+      "pattern": "^(ok|empty|insufficient)$",
+      "title": "Status",
+      "type": "string"
+    },
+    "threshold": {
+      "$ref": "#/$defs/AnomalyThreshold"
+    },
+    "topic_id": {
+      "minLength": 1,
+      "title": "Topic Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "topic_id",
+    "state_version",
+    "threshold",
+    "explanation"
+  ],
+  "title": "AnomalyCandidateResult",
+  "type": "object"
+}

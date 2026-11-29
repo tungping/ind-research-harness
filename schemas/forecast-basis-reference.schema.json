@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "description": "An existing canonical claim or evidence revision supporting a forecast.",
+  "properties": {
+    "object_id": {
+      "minLength": 1,
+      "title": "Object Id",
+      "type": "string"
+    },
+    "rationale": {
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "revision": {
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "object_id",
+    "revision",
+    "rationale"
+  ],
+  "title": "ForecastBasisReference",
+  "type": "object"
+}

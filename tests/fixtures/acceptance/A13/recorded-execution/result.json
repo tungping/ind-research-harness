@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a13",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a13",
+      "title": "Title A13",
+      "statement": "Manifest checks reject forbidden relative path traversal.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a13:2026-09",
+          "snapshot_id": "snap-a13",
+          "locator": "p.1",
+          "text_hash": "c605c18a840897897d3d3b73f2f7f67dcf34d7457eab017cac69f8963eb6d96b",
+          "quote": "Manifest checks reject forbidden relative path traversal."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a13",
+      "title": "Thesis A13",
+      "statement": "Core conclusion for A13: Manifest checks reject forbidden relative path traversal.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A13"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a13",
+      "target_id": "clm-a13",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A13"
+}

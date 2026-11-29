@@ -1,0 +1,86 @@
+{
+  "$defs": {
+    "WorkspaceMode": {
+      "description": "Workspace execution mode.",
+      "enum": [
+        "offline",
+        "fixture"
+      ],
+      "title": "WorkspaceMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Schema for workspace.toml.",
+  "properties": {
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "domain": {
+      "default": "semiconductor",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Domain",
+      "type": "string"
+    },
+    "mode": {
+      "$ref": "#/$defs/WorkspaceMode"
+    },
+    "policy_name": {
+      "title": "Policy Name",
+      "type": "string"
+    },
+    "restored_from_backup_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Restored From Backup Id"
+    },
+    "restored_from_workspace_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Restored From Workspace Id"
+    },
+    "state_version": {
+      "default": 0,
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    },
+    "topic_id": {
+      "title": "Topic Id",
+      "type": "string"
+    },
+    "version": {
+      "default": "0.1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "workspace_id": {
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "mode",
+    "created_at",
+    "topic_id",
+    "policy_name"
+  ],
+  "title": "WorkspaceConfig",
+  "type": "object"
+}

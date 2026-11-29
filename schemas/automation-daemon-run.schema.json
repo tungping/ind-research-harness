@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "DaemonState": {
+      "enum": [
+        "starting",
+        "running",
+        "stopping",
+        "stopped",
+        "abnormal"
+      ],
+      "title": "DaemonState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Durable foreground daemon lifecycle record.",
+  "properties": {
+    "daemon_id": {
+      "minLength": 1,
+      "title": "Daemon Id",
+      "type": "string"
+    },
+    "last_heartbeat_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Heartbeat At"
+    },
+    "owner": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Owner",
+      "type": "string"
+    },
+    "started_at": {
+      "title": "Started At",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/DaemonState",
+      "default": "starting"
+    },
+    "stop_reason": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stop Reason"
+    },
+    "stopped_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stopped At"
+    }
+  },
+  "required": [
+    "daemon_id",
+    "owner",
+    "started_at"
+  ],
+  "title": "AutomationDaemonRun",
+  "type": "object"
+}

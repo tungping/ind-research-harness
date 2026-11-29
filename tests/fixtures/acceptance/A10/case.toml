@@ -1,0 +1,8 @@
+case_id = "A10"
+title = "Workspace process mutex and lock concurrency"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Workspace process mutex and lock concurrency?"
+question_type = "FACTUAL"
+tested_gates = ["LOCK-01"]
+provenance = "synthetic_acceptance_fixture"

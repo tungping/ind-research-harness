@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "ExchangeFile": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_size": {
+          "title": "Byte Size",
+          "type": "integer"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "byte_size",
+        "sha256",
+        "media_type"
+      ],
+      "title": "ExchangeFile",
+      "type": "object"
+    },
+    "ExchangeKind": {
+      "enum": [
+        "RESEARCH_EXPORT",
+        "RESEARCH_RETURN",
+        "REVIEW_EXPORT",
+        "REVIEW_RETURN"
+      ],
+      "title": "ExchangeKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Manifest describing an exported or imported relay package.",
+  "properties": {
+    "contract_id": {
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "exchange_kind": {
+      "$ref": "#/$defs/ExchangeKind"
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expires At"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/ExchangeFile"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "manifest_id": {
+      "title": "Manifest Id",
+      "type": "string"
+    },
+    "permitted_artifacts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Permitted Artifacts",
+      "type": "array"
+    },
+    "protocol_version": {
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_id",
+    "exchange_kind",
+    "run_id",
+    "contract_id",
+    "created_at"
+  ],
+  "title": "ExchangeManifest",
+  "type": "object"
+}

@@ -1,0 +1,24 @@
+{
+  "manifest_id": "man-a04-v1",
+  "sources": [
+    {
+      "path": "a04_source.txt",
+      "source_type": "txt",
+      "publisher": "Publisher A04",
+      "canonical_locator": "https://example.com/a04/spec",
+      "identity_key": "id:a04:spec",
+      "published_at": {
+        "raw_text": "2026-09-01T10:00:00Z",
+        "normalized_value": "2026-09-01T10:00:00Z",
+        "precision": "instant",
+        "timezone": null,
+        "basis": null
+      },
+      "event_time": null,
+      "data_period": null,
+      "provenance": "local_file",
+      "synthetic": true,
+      "expected_hash": null
+    }
+  ]
+}

@@ -1,0 +1,429 @@
+{
+  "$defs": {
+    "FailureArtifactEvidence": {
+      "additionalProperties": false,
+      "description": "Retained ArtifactStore bytes reached through a supporting RunRecord.",
+      "properties": {
+        "artifact_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Artifact Sha256",
+          "type": "string"
+        },
+        "byte_size": {
+          "minimum": 0,
+          "title": "Byte Size",
+          "type": "integer"
+        },
+        "evidence_record_id": {
+          "minLength": 1,
+          "title": "Evidence Record Id",
+          "type": "string"
+        },
+        "relative_path": {
+          "minLength": 1,
+          "title": "Relative Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_record_id",
+        "artifact_sha256",
+        "relative_path",
+        "byte_size"
+      ],
+      "title": "FailureArtifactEvidence",
+      "type": "object"
+    },
+    "FailureAttributionRecord": {
+      "additionalProperties": false,
+      "description": "Immutable persisted revision of a failure attribution.",
+      "properties": {
+        "attempt_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempt Count",
+          "type": "integer"
+        },
+        "classification_change_reason": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Classification Change Reason"
+        },
+        "contract_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Id"
+        },
+        "contract_version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Version"
+        },
+        "contributing_causes": {
+          "items": {
+            "$ref": "#/$defs/FailureCause"
+          },
+          "title": "Contributing Causes",
+          "type": "array"
+        },
+        "cost_amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Amount"
+        },
+        "cost_currency": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Currency"
+        },
+        "event_kind": {
+          "$ref": "#/$defs/FailureEventKind"
+        },
+        "evidence_artifacts": {
+          "items": {
+            "$ref": "#/$defs/FailureArtifactEvidence"
+          },
+          "title": "Evidence Artifacts",
+          "type": "array"
+        },
+        "failure_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Failure Id",
+          "type": "string"
+        },
+        "incident_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Incident Ids",
+          "type": "array"
+        },
+        "next_step": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Next Step",
+          "type": "string"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "policy_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Id"
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Version"
+        },
+        "primary_cause": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FailureCause"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "record_id": {
+          "minLength": 1,
+          "title": "Record Id",
+          "type": "string"
+        },
+        "recorded_at": {
+          "format": "date-time",
+          "title": "Recorded At",
+          "type": "string"
+        },
+        "request_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Request Sha256",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "supersedes_record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supersedes Record Id"
+        },
+        "taxonomy_version": {
+          "pattern": "^wp3-v[1-9][0-9]*$",
+          "title": "Taxonomy Version",
+          "type": "string"
+        },
+        "unattributed_reason": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unattributed Reason"
+        }
+      },
+      "required": [
+        "failure_id",
+        "run_id",
+        "event_kind",
+        "occurred_at",
+        "next_step",
+        "record_id",
+        "taxonomy_version",
+        "revision",
+        "recorded_at",
+        "request_sha256"
+      ],
+      "title": "FailureAttributionRecord",
+      "type": "object"
+    },
+    "FailureAttributionSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "classified_count": {
+          "minimum": 0,
+          "title": "Classified Count",
+          "type": "integer"
+        },
+        "contributing_category_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Contributing Category Counts",
+          "type": "object"
+        },
+        "denominator": {
+          "minimum": 0,
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "primary_category_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Primary Category Counts",
+          "type": "object"
+        },
+        "revision_count": {
+          "minimum": 0,
+          "title": "Revision Count",
+          "type": "integer"
+        },
+        "taxonomy_version_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Taxonomy Version Counts",
+          "type": "object"
+        },
+        "unattributed_count": {
+          "minimum": 0,
+          "title": "Unattributed Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "denominator",
+        "classified_count",
+        "unattributed_count",
+        "primary_category_counts",
+        "contributing_category_counts",
+        "taxonomy_version_counts",
+        "revision_count"
+      ],
+      "title": "FailureAttributionSummary",
+      "type": "object"
+    },
+    "FailureCause": {
+      "additionalProperties": false,
+      "description": "One analyst-assigned cause with structured RunRecord evidence.",
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/FailureCauseCategory"
+        },
+        "evidence_record_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Record Ids",
+          "type": "array"
+        },
+        "rationale": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "rationale",
+        "evidence_record_ids"
+      ],
+      "title": "FailureCause",
+      "type": "object"
+    },
+    "FailureCauseCategory": {
+      "enum": [
+        "retrieval",
+        "contract",
+        "executor",
+        "qa",
+        "state",
+        "policy"
+      ],
+      "title": "FailureCauseCategory",
+      "type": "string"
+    },
+    "FailureEventKind": {
+      "enum": [
+        "failure",
+        "partial_success",
+        "false_acceptance"
+      ],
+      "title": "FailureEventKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "history": {
+      "items": {
+        "$ref": "#/$defs/FailureAttributionRecord"
+      },
+      "title": "History",
+      "type": "array"
+    },
+    "records": {
+      "items": {
+        "$ref": "#/$defs/FailureAttributionRecord"
+      },
+      "title": "Records",
+      "type": "array"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "run_lifecycle": {
+      "title": "Run Lifecycle",
+      "type": "string"
+    },
+    "run_resolution": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Run Resolution"
+    },
+    "summary": {
+      "$ref": "#/$defs/FailureAttributionSummary"
+    }
+  },
+  "required": [
+    "run_id",
+    "run_lifecycle",
+    "records",
+    "summary"
+  ],
+  "title": "FailureAttributionRunView",
+  "type": "object"
+}

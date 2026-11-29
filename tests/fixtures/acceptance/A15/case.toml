@@ -1,0 +1,8 @@
+case_id = "A15"
+title = "Scan coverage tracking across complete and failed files"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Scan coverage tracking across complete and failed files?"
+question_type = "FACTUAL"
+tested_gates = ["SCAN-COV-01"]
+provenance = "synthetic_acceptance_fixture"

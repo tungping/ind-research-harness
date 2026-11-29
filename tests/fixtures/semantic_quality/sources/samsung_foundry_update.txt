@@ -1,0 +1,7 @@
+Samsung Foundry Technical Forum: 3nm GAA Commercial Ramp and 2nm Roadmap
+
+SEOUL, South Korea, May 14, 2025 – Samsung Electronics Co., Ltd., a world leader in advanced semiconductor technology, provided updates on its foundry node progression.
+
+Samsung Foundry confirmed that its second-generation 3-nanometer Gate-All-Around (SF3) process has achieved stable yield thresholds and entered full-scale commercial volume manufacturing. Initial production is serving flagship cryptocurrency mining ASICs and domestic premium mobile application processor customers.
+
+Concurrently, Samsung Foundry has officially released Process Design Kit (PDK) version 1.0 for its 2-nanometer process (SF2) to global IP and EDA design partners. The SF2 architecture introduces backside power delivery network (BSPDN) optimizations, with mass production readiness targeted for the first half of 2026 at the Pyeongtaek S5 line.

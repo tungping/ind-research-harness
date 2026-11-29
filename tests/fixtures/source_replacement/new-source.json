@@ -1,0 +1,8 @@
+{
+  "source_id": "new",
+  "source_type": "rss",
+  "seed_url": "https://new.example.com/feed",
+  "allowed_hosts": ["new.example.com"],
+  "schedule": "manual",
+  "enabled": true
+}

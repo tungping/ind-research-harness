@@ -1,0 +1,7 @@
+TSMC Showcases 2nm Technology and Global Manufacturing Expansion
+
+HSINCHU, Taiwan, April 24, 2025 – Taiwan Semiconductor Manufacturing Company, Limited (TSMC) today announced that its cutting-edge 2-nanometer (N2) process technology is on track for volume production in the second half of 2025.
+
+N2 technology represents a significant leap forward in semiconductor scaling, introducing Gate-All-Around (GAA) nanosheet transistor architecture. Compared to the N3E node, N2 delivers a 10% to 15% speed improvement at the same power, or a 25% to 30% power reduction at the same speed, alongside an increase in chip density of greater than 15%.
+
+Volume production will commence at Fab 20 in Hsinchu Science Park, with additional capacity being prepared at Fab 22 in Kaohsiung to satisfy robust customer demand for high-performance computing (HPC) and premium smartphones. TSMC's capital expenditures for fiscal year 2025 are projected between US$30 billion and US$32 billion, reflecting continued investments in advanced nodes and advanced packaging capacity.

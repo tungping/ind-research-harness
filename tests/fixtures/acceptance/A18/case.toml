@@ -1,0 +1,9 @@
+case_id = "A18"
+title = "Temporal isolation prevents future document leakage"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Temporal isolation prevents future document leakage?"
+question_type = "FACTUAL"
+tested_gates = ["QA-SRC-02", "TEMPORAL-CUTOFF-01"]
+provenance = "synthetic_acceptance_fixture"
+keep_citation_locators = true

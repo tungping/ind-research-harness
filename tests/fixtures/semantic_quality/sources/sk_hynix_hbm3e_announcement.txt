@@ -1,0 +1,7 @@
+SK Hynix Advances Next-Generation AI Memory with 16-High HBM3e and HBM4 Roadmap
+
+ICHEON, South Korea, March 18, 2025 – SK hynix Inc. announced today major milestones in its high-bandwidth memory (HBM) leadership for AI compute workloads.
+
+The company has successfully delivered world-first samples of 48-gigabyte (GB) 16-high HBM3e memory to key hyperscale customers. Mass production of 16-high HBM3e is scheduled to begin in the third quarter of 2025, leveraging SK hynix's proprietary Advanced MR-MUF (Mass Reflow Molded Underfill) packaging process to achieve superior thermal dissipation and structural reliability.
+
+Furthermore, SK hynix confirmed that its next-generation HBM4 16-high product has completed architecture tape-out utilizing TSMC advanced logic base dies, targeting qualification in late 2025 and commercial volume ramp in 2026. To support surging HBM demand, SK hynix has allocated an increase of 30% year-over-year in packaging capex, accelerating cleanroom readiness at its new M15X fab facility in Cheongju.

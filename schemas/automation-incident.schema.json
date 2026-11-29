@@ -1,0 +1,162 @@
+{
+  "$defs": {
+    "IncidentDisposition": {
+      "enum": [
+        "RETRY",
+        "DEGRADE",
+        "PAUSE",
+        "ESCALATE"
+      ],
+      "title": "IncidentDisposition",
+      "type": "string"
+    },
+    "RecoveryStatus": {
+      "enum": [
+        "open",
+        "recovered",
+        "paused",
+        "unresolved"
+      ],
+      "title": "RecoveryStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Actionable failure or recovery record for an automation scope.",
+  "properties": {
+    "acknowledged_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Acknowledged At"
+    },
+    "acknowledged_by": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Acknowledged By"
+    },
+    "aggregation_key": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aggregation Key"
+    },
+    "disposition": {
+      "$ref": "#/$defs/IncidentDisposition"
+    },
+    "incident_id": {
+      "minLength": 1,
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "last_seen_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Seen At"
+    },
+    "occurrence_count": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Occurrence Count",
+      "type": "integer"
+    },
+    "opened_at": {
+      "title": "Opened At",
+      "type": "string"
+    },
+    "recovery_status": {
+      "$ref": "#/$defs/RecoveryStatus",
+      "default": "open"
+    },
+    "related_attempt_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Related Attempt Ids",
+      "type": "array"
+    },
+    "resolved_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resolved At"
+    },
+    "scope": {
+      "minLength": 1,
+      "title": "Scope",
+      "type": "string"
+    },
+    "source_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Id"
+    },
+    "taxonomy": {
+      "minLength": 1,
+      "title": "Taxonomy",
+      "type": "string"
+    },
+    "window_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Window Id"
+    }
+  },
+  "required": [
+    "incident_id",
+    "taxonomy",
+    "scope",
+    "disposition",
+    "opened_at"
+  ],
+  "title": "AutomationIncident",
+  "type": "object"
+}

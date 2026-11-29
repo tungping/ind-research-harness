@@ -1,0 +1,14 @@
+{
+  "manifest_id": "man-a02",
+  "sources": [
+    {
+      "path": "a02_source.txt",
+      "source_type": "txt",
+      "publisher": "Publisher A02",
+      "canonical_locator": "https://example.com/a02",
+      "identity_key": "id:a02:2026-09",
+      "published_at": "2026-09-01",
+      "synthetic": true
+    }
+  ]
+}

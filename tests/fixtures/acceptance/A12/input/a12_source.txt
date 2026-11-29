@@ -1,0 +1,1 @@
+Offline limits enforce zero API spend and zero external calls.

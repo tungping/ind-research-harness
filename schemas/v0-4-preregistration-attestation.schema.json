@@ -1,0 +1,92 @@
+{
+  "additionalProperties": false,
+  "description": "Independent pre-outcome review binding the contract, cohort, threshold, and groups.",
+  "properties": {
+    "applicable_event_group_ids": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Applicable Event Group Ids",
+      "type": "array"
+    },
+    "attestation_id": {
+      "minLength": 1,
+      "title": "Attestation Id",
+      "type": "string"
+    },
+    "attested_at": {
+      "format": "date-time",
+      "title": "Attested At",
+      "type": "string"
+    },
+    "cohort_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Cohort Manifest Sha256",
+      "type": "string"
+    },
+    "contract_basis_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Contract Basis Sha256",
+      "type": "string"
+    },
+    "contract_schema_version": {
+      "pattern": "^v0\\.4\\.wp0\\.v[1-9][0-9]*$",
+      "title": "Contract Schema Version",
+      "type": "string"
+    },
+    "decision": {
+      "const": "PRE_OUTCOME_SCOPE_CONFIRMED",
+      "title": "Decision",
+      "type": "string"
+    },
+    "independent_reviewer_record_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Independent Reviewer Record Sha256",
+      "type": "string"
+    },
+    "independent_reviewer_reference": {
+      "minLength": 1,
+      "title": "Independent Reviewer Reference",
+      "type": "string"
+    },
+    "outcomes_unblinded_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Outcomes Unblinded At"
+    },
+    "preregistered_at": {
+      "format": "date-time",
+      "title": "Preregistered At",
+      "type": "string"
+    },
+    "threshold_evidence_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Threshold Evidence Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "attestation_id",
+    "contract_schema_version",
+    "contract_basis_sha256",
+    "threshold_evidence_sha256",
+    "cohort_manifest_sha256",
+    "applicable_event_group_ids",
+    "preregistered_at",
+    "attested_at",
+    "decision",
+    "independent_reviewer_reference",
+    "independent_reviewer_record_sha256"
+  ],
+  "title": "V04PreregistrationAttestation",
+  "type": "object"
+}

@@ -1,0 +1,308 @@
+{
+  "$defs": {
+    "NetworkMode": {
+      "description": "Explicit routing modes supported by the v1 profile contract.",
+      "enum": [
+        "direct",
+        "socks5"
+      ],
+      "title": "NetworkMode",
+      "type": "string"
+    },
+    "ProxyAuth": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "provider"
+                  ]
+                },
+                {
+                  "required": [
+                    "service"
+                  ]
+                },
+                {
+                  "required": [
+                    "account"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "macos_keychain"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "account": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "provider": {
+                "const": "macos_keychain",
+                "type": "string"
+              },
+              "service": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "service",
+              "account"
+            ]
+          }
+        }
+      ],
+      "description": "Proxy authentication selection without username/password/token fields.",
+      "properties": {
+        "account": {
+          "anyOf": [
+            {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Account"
+        },
+        "mode": {
+          "$ref": "#/$defs/ProxyAuthMode"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "const": "macos_keychain",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider"
+        },
+        "service": {
+          "anyOf": [
+            {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Service"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "ProxyAuth",
+      "type": "object"
+    },
+    "ProxyAuthMode": {
+      "description": "Authentication references supported by the v1 SOCKS profile.",
+      "enum": [
+        "none",
+        "macos_keychain"
+      ],
+      "title": "ProxyAuthMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "direct"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "endpoint_host"
+              ]
+            },
+            {
+              "required": [
+                "endpoint_port"
+              ]
+            },
+            {
+              "required": [
+                "auth"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "dns_mode": {
+            "const": "local_pinned",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "socks5"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "auth": {
+            "type": "object"
+          },
+          "endpoint_host": {
+            "type": "string"
+          },
+          "endpoint_port": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "endpoint_host",
+          "endpoint_port",
+          "auth"
+        ]
+      }
+    }
+  ],
+  "description": "Explicit direct or loopback SOCKS5 routing profile.\n\nThe model validates the proxy endpoint only. It does not open sockets or\nresolve target hosts. ``local_pinned`` is the legacy direct/IP-bound path;\n``proxy_hostname`` is an explicit SOCKS5-only path where the trusted local\nproxy receives the official hostname for upstream DNS.",
+  "properties": {
+    "auth": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProxyAuth"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "connect_timeout_seconds": {
+      "exclusiveMinimum": 0,
+      "maximum": 60,
+      "title": "Connect Timeout Seconds",
+      "type": "number"
+    },
+    "dns_mode": {
+      "enum": [
+        "local_pinned",
+        "proxy_hostname"
+      ],
+      "title": "Dns Mode",
+      "type": "string"
+    },
+    "endpoint_host": {
+      "anyOf": [
+        {
+          "maxLength": 45,
+          "minLength": 1,
+          "pattern": "^(?:127\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|::1)$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Endpoint Host"
+    },
+    "endpoint_port": {
+      "anyOf": [
+        {
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Endpoint Port"
+    },
+    "mode": {
+      "$ref": "#/$defs/NetworkMode"
+    },
+    "profile_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "profile_kind": {
+      "default": "unspecified",
+      "enum": [
+        "real",
+        "fixture",
+        "unspecified"
+      ],
+      "title": "Profile Kind",
+      "type": "string"
+    },
+    "schema": {
+      "const": "irh.network-profile.v1",
+      "title": "Schema",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "profile_id",
+    "mode",
+    "dns_mode",
+    "connect_timeout_seconds"
+  ],
+  "title": "NetworkProfile",
+  "type": "object"
+}

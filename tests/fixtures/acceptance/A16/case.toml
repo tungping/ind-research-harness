@@ -1,0 +1,8 @@
+case_id = "A16"
+title = "Evidence accepted while thesis remains unchanged"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Evidence accepted while thesis remains unchanged?"
+question_type = "FACTUAL"
+tested_gates = ["THESIS-UNCHANGED-01", "CAS-COMMIT"]
+provenance = "synthetic_acceptance_fixture"

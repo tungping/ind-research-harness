@@ -1,0 +1,15 @@
+[Unit]
+Description=IRH automation foreground daemon
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=__IRH_EXECUTABLE__ --workspace __IRH_WORKSPACE__ automation serve --json-log
+Restart=on-failure
+RestartSec=30
+Environment=IRH_WORKSPACE=__IRH_WORKSPACE__
+StandardOutput=append:__IRH_LOG_DIR__/automation.stdout.log
+StandardError=append:__IRH_LOG_DIR__/automation.stderr.log
+
+[Install]
+WantedBy=default.target

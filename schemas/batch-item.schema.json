@@ -1,0 +1,225 @@
+{
+  "$defs": {
+    "BatchItemState": {
+      "description": "Durable lifecycle of one batch input.",
+      "enum": [
+        "queued",
+        "deferred",
+        "processed",
+        "exact_duplicate",
+        "no_change",
+        "failed",
+        "partial"
+      ],
+      "title": "BatchItemState",
+      "type": "string"
+    },
+    "FetchResultClass": {
+      "enum": [
+        "success",
+        "no_change",
+        "retryable",
+        "failed",
+        "rejected",
+        "unknown_acceptance"
+      ],
+      "title": "FetchResultClass",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Persisted output of the W4 ordered pipeline for one input.",
+  "properties": {
+    "active_seconds": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Active Seconds",
+      "type": "integer"
+    },
+    "batch_id": {
+      "minLength": 1,
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "byte_size": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Byte Size",
+      "type": "integer"
+    },
+    "canonical_url": {
+      "title": "Canonical Url",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "dedup_representative": {
+      "default": false,
+      "title": "Dedup Representative",
+      "type": "boolean"
+    },
+    "deferred_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deferred Reason"
+    },
+    "error_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error Code"
+    },
+    "extracted_artifact_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Extracted Artifact Hash"
+    },
+    "extracted_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Extracted Sha256"
+    },
+    "http_cache_identity": {
+      "title": "Http Cache Identity",
+      "type": "string"
+    },
+    "item_id": {
+      "minLength": 1,
+      "title": "Item Id",
+      "type": "string"
+    },
+    "locator": {
+      "minLength": 1,
+      "title": "Locator",
+      "type": "string"
+    },
+    "observation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Observation Id"
+    },
+    "provenance_group_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Provenance Group Id"
+    },
+    "raw_artifact_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Raw Artifact Hash"
+    },
+    "raw_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Raw Sha256"
+    },
+    "result_class": {
+      "$ref": "#/$defs/FetchResultClass"
+    },
+    "snapshot_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snapshot Id"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/BatchItemState"
+    },
+    "title": {
+      "default": "",
+      "title": "Title",
+      "type": "string"
+    },
+    "updated_at": {
+      "title": "Updated At",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "item_id",
+    "batch_id",
+    "source_id",
+    "url",
+    "canonical_url",
+    "http_cache_identity",
+    "locator",
+    "state",
+    "result_class",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "BatchItemRecord",
+  "type": "object"
+}

@@ -1,0 +1,8 @@
+case_id = "A07"
+title = "Counter-evidence context preservation and qualification"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Counter-evidence context preservation and qualification?"
+question_type = "CAUSAL"
+tested_gates = ["QA-REV-03", "CTX-COUNTER-01", "CAS-COMMIT"]
+provenance = "synthetic_acceptance_fixture"

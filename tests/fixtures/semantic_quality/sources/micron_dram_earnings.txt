@@ -1,0 +1,7 @@
+Micron Technology Reports Third Quarter Fiscal 2025 Financial Results
+
+BOISE, Idaho, June 26, 2025 – Micron Technology, Inc. today reported results for its third quarter of fiscal 2025.
+
+Micron's industry-leading 1-beta (1b) nanometer DRAM node is now in high-volume manufacturing across its fabrication facilities in Taiwan and Hiroshima, Japan. Commercial shipments of 24GB 8-high and 36GB 12-high HBM3e continue to ramp rapidly, with overall capacity fully committed and sold out through calendar years 2025 and 2026.
+
+Capital expenditures for fiscal year 2025 are updated to approximately US$8.0 billion, with more than 50% dedicated to HBM capacity expansion, advanced packaging cleanrooms, and next-generation 1-gamma (1g) EUV trial lines. Micron expects gross margin expansion driven by favorable HBM pricing and strong enterprise SSD demand.

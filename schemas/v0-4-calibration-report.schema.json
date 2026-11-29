@@ -1,0 +1,1169 @@
+{
+  "$defs": {
+    "ReviewPhase": {
+      "enum": [
+        "BLIND",
+        "COMPARE"
+      ],
+      "title": "ReviewPhase",
+      "type": "string"
+    },
+    "V04CalibrationArtifactCheck": {
+      "additionalProperties": false,
+      "description": "Integrity result for one referenced offline evidence artifact.",
+      "properties": {
+        "actual_sha256": {
+          "title": "Actual Sha256",
+          "type": "string"
+        },
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "attempt_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attempt Key"
+        },
+        "cost_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Unit"
+        },
+        "event_group_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event Group Id"
+        },
+        "executor_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executor Id"
+        },
+        "expected_sha256": {
+          "title": "Expected Sha256",
+          "type": "string"
+        },
+        "external_calls": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Calls"
+        },
+        "kind": {
+          "$ref": "#/$defs/V04CalibrationEvidenceKind"
+        },
+        "label_version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label Version"
+        },
+        "policy_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Id"
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Version"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Id"
+        },
+        "record_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Status"
+        },
+        "reference": {
+          "title": "Reference",
+          "type": "string"
+        },
+        "reported_cost": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reported Cost"
+        },
+        "reserved_cost": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reserved Cost"
+        },
+        "review_phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewPhase"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "review_task_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Task Id"
+        },
+        "reviewer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewer Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        },
+        "sample_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sample Id"
+        },
+        "simulated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Simulated"
+        },
+        "tokens_used": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens Used"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "kind",
+        "reference",
+        "expected_sha256",
+        "actual_sha256",
+        "verified"
+      ],
+      "title": "V04CalibrationArtifactCheck",
+      "type": "object"
+    },
+    "V04CalibrationCostGroup": {
+      "additionalProperties": false,
+      "description": "Exact amounts for supplied, persistence-verified rows sharing one ledger grain.",
+      "properties": {
+        "actual_total": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Actual Total"
+        },
+        "actual_unparsed_count": {
+          "minimum": 0,
+          "title": "Actual Unparsed Count",
+          "type": "integer"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "ledger_status": {
+          "minLength": 1,
+          "title": "Ledger Status",
+          "type": "string"
+        },
+        "record_count": {
+          "minimum": 1,
+          "title": "Record Count",
+          "type": "integer"
+        },
+        "reserved_total": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reserved Total"
+        },
+        "reserved_unparsed_count": {
+          "minimum": 0,
+          "title": "Reserved Unparsed Count",
+          "type": "integer"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "kind",
+        "unit",
+        "ledger_status",
+        "record_count",
+        "reserved_total",
+        "actual_total",
+        "reserved_unparsed_count",
+        "actual_unparsed_count"
+      ],
+      "title": "V04CalibrationCostGroup",
+      "type": "object"
+    },
+    "V04CalibrationCostSummary": {
+      "additionalProperties": false,
+      "description": "Cost-ledger subtotal with explicit persistence and completeness limits.",
+      "properties": {
+        "completeness_claim": {
+          "const": false,
+          "default": false,
+          "title": "Completeness Claim",
+          "type": "boolean"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/V04CalibrationCostGroup"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "persistence_mismatched_count": {
+          "minimum": 0,
+          "title": "Persistence Mismatched Count",
+          "type": "integer"
+        },
+        "persistence_unverified_count": {
+          "minimum": 0,
+          "title": "Persistence Unverified Count",
+          "type": "integer"
+        },
+        "persistence_verified_count": {
+          "minimum": 0,
+          "title": "Persistence Verified Count",
+          "type": "integer"
+        },
+        "record_count": {
+          "minimum": 0,
+          "title": "Record Count",
+          "type": "integer"
+        },
+        "status": {
+          "$ref": "#/$defs/V04CalibrationCostSummaryStatus"
+        }
+      },
+      "required": [
+        "status",
+        "record_count",
+        "persistence_verified_count",
+        "persistence_unverified_count",
+        "persistence_mismatched_count"
+      ],
+      "title": "V04CalibrationCostSummary",
+      "type": "object"
+    },
+    "V04CalibrationCostSummaryStatus": {
+      "enum": [
+        "NOT_APPLICABLE",
+        "UNVERIFIED_PERSISTENCE",
+        "MISMATCHED_PERSISTENCE",
+        "REPORTED_SUPPLIED_RECORDS"
+      ],
+      "title": "V04CalibrationCostSummaryStatus",
+      "type": "string"
+    },
+    "V04CalibrationEvidenceKind": {
+      "enum": [
+        "forecast_label",
+        "executor_result",
+        "review_result",
+        "cost_ledger"
+      ],
+      "title": "V04CalibrationEvidenceKind",
+      "type": "string"
+    },
+    "V04CalibrationGuardrailEvaluationSetCheck": {
+      "additionalProperties": false,
+      "description": "Integrity and floor summary for the frozen inputs and bound observations.",
+      "properties": {
+        "case_count": {
+          "minimum": 0,
+          "title": "Case Count",
+          "type": "integer"
+        },
+        "critical_question_count": {
+          "minimum": 0,
+          "title": "Critical Question Count",
+          "type": "integer"
+        },
+        "evaluation_results_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evaluation Results Id"
+        },
+        "evaluation_results_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evaluation Results Sha256"
+        },
+        "evaluation_set_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evaluation Set Id"
+        },
+        "expected_accept_count": {
+          "minimum": 0,
+          "title": "Expected Accept Count",
+          "type": "integer"
+        },
+        "expected_reject_count": {
+          "minimum": 0,
+          "title": "Expected Reject Count",
+          "type": "integer"
+        },
+        "independent_reviewer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Independent Reviewer Id"
+        },
+        "independent_scorer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Independent Scorer Id"
+        },
+        "missing_case_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Case Ids",
+          "type": "array"
+        },
+        "observed_case_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Observed Case Count",
+          "type": "integer"
+        },
+        "outcomes_unblinded_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outcomes Unblinded At"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "status": {
+          "$ref": "#/$defs/V04CalibrationGuardrailSetStatus"
+        }
+      },
+      "required": [
+        "status",
+        "case_count",
+        "expected_accept_count",
+        "expected_reject_count",
+        "critical_question_count",
+        "reason"
+      ],
+      "title": "V04CalibrationGuardrailEvaluationSetCheck",
+      "type": "object"
+    },
+    "V04CalibrationGuardrailMetricResult": {
+      "additionalProperties": false,
+      "description": "One independently labeled result for a frozen WP0 quality guardrail.",
+      "properties": {
+        "denominator": {
+          "minimum": 0,
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "metric_id": {
+          "enum": [
+            "major_conclusion_traceability_rate",
+            "major_error_acceptance",
+            "correct_sample_acceptance_rate",
+            "citation_relationship_accuracy",
+            "fixed_continuity_questions_verified"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numerator"
+        },
+        "status": {
+          "$ref": "#/$defs/V04CalibrationGuardrailMetricStatus"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Target"
+        },
+        "target_met": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Met"
+        },
+        "target_operator": {
+          "$ref": "#/$defs/V04TargetOperator"
+        },
+        "unresolved_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Unresolved Count",
+          "type": "integer"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "metric_id",
+        "status",
+        "denominator",
+        "target",
+        "target_operator"
+      ],
+      "title": "V04CalibrationGuardrailMetricResult",
+      "type": "object"
+    },
+    "V04CalibrationGuardrailMetricStatus": {
+      "enum": [
+        "BLOCKED_NO_EVALUATION_SET",
+        "BLOCKED_NO_EVALUATION_RESULTS",
+        "BLOCKED_INCOMPLETE_EVALUATION_RESULTS",
+        "BLOCKED_NOT_FROZEN",
+        "BLOCKED_ATTESTATION",
+        "SYNTHETIC_TEST_ONLY",
+        "INSUFFICIENT_SAMPLE",
+        "COMPUTED_GUARDRAIL"
+      ],
+      "title": "V04CalibrationGuardrailMetricStatus",
+      "type": "string"
+    },
+    "V04CalibrationGuardrailSetStatus": {
+      "enum": [
+        "NOT_SUPPLIED",
+        "NOT_FROZEN",
+        "SYNTHETIC_TEST_ONLY",
+        "ATTESTATION_UNVERIFIED",
+        "INSUFFICIENT_SAMPLE",
+        "FROZEN_AND_ATTESTED",
+        "RESULTS_NOT_SUPPLIED",
+        "RESULTS_INCOMPLETE"
+      ],
+      "title": "V04CalibrationGuardrailSetStatus",
+      "type": "string"
+    },
+    "V04CalibrationLineageStatus": {
+      "enum": [
+        "NOT_APPLICABLE",
+        "UNVERIFIED",
+        "VERIFIED",
+        "MISMATCH"
+      ],
+      "title": "V04CalibrationLineageStatus",
+      "type": "string"
+    },
+    "V04CalibrationMetricResult": {
+      "additionalProperties": false,
+      "description": "One split-scoped, report-only forecast Brier result and its denominator.",
+      "properties": {
+        "cohort_assignment_count": {
+          "minimum": 0,
+          "title": "Cohort Assignment Count",
+          "type": "integer"
+        },
+        "denominator": {
+          "minimum": 0,
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "eligible_count": {
+          "minimum": 0,
+          "title": "Eligible Count",
+          "type": "integer"
+        },
+        "event_group_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Event Group Ids",
+          "type": "array"
+        },
+        "excluded_count": {
+          "minimum": 0,
+          "title": "Excluded Count",
+          "type": "integer"
+        },
+        "exclusion_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Exclusion Counts",
+          "type": "object"
+        },
+        "forecast_evidence_count": {
+          "minimum": 0,
+          "title": "Forecast Evidence Count",
+          "type": "integer"
+        },
+        "matured_count": {
+          "minimum": 0,
+          "title": "Matured Count",
+          "type": "integer"
+        },
+        "metric_id": {
+          "const": "forecast_brier_score",
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "not_due_count": {
+          "minimum": 0,
+          "title": "Not Due Count",
+          "type": "integer"
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numerator"
+        },
+        "persistence_verified_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Persistence Verified Count",
+          "type": "integer"
+        },
+        "resolved_count": {
+          "minimum": 0,
+          "title": "Resolved Count",
+          "type": "integer"
+        },
+        "scored_sample_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Scored Sample Ids",
+          "type": "array"
+        },
+        "split": {
+          "$ref": "#/$defs/V04Split"
+        },
+        "statistical_quality_claim": {
+          "const": false,
+          "default": false,
+          "title": "Statistical Quality Claim",
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/V04CalibrationMetricStatus"
+        },
+        "unresolved_count": {
+          "minimum": 0,
+          "title": "Unresolved Count",
+          "type": "integer"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "metric_id",
+        "status",
+        "split",
+        "event_group_ids",
+        "cohort_assignment_count",
+        "forecast_evidence_count",
+        "eligible_count",
+        "matured_count",
+        "resolved_count",
+        "unresolved_count",
+        "not_due_count",
+        "excluded_count",
+        "exclusion_counts",
+        "denominator"
+      ],
+      "title": "V04CalibrationMetricResult",
+      "type": "object"
+    },
+    "V04CalibrationMetricStatus": {
+      "enum": [
+        "BLOCKED_SAMPLE_GATE",
+        "BLOCKED_RUN_LINEAGE",
+        "INSUFFICIENT_SAMPLE",
+        "COMPUTED_REPORT_ONLY"
+      ],
+      "title": "V04CalibrationMetricStatus",
+      "type": "string"
+    },
+    "V04CalibrationPersistenceCheck": {
+      "additionalProperties": false,
+      "description": "Read-only check tying one declared artifact to its persisted workspace record.",
+      "properties": {
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/V04CalibrationEvidenceKind"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        },
+        "status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "MISMATCH"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "kind",
+        "status",
+        "reason"
+      ],
+      "title": "V04CalibrationPersistenceCheck",
+      "type": "object"
+    },
+    "V04CalibrationWorkspaceLineage": {
+      "additionalProperties": false,
+      "description": "Snapshot-bound results of read-only Run and evidence persistence checks.",
+      "properties": {
+        "actual_database_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual Database Sha256"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/V04CalibrationPersistenceCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "expected_database_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Database Sha256"
+        },
+        "status": {
+          "$ref": "#/$defs/V04CalibrationLineageStatus"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "V04CalibrationWorkspaceLineage",
+      "type": "object"
+    },
+    "V04Split": {
+      "enum": [
+        "DEVELOPMENT",
+        "CALIBRATION",
+        "HOLDOUT"
+      ],
+      "title": "V04Split",
+      "type": "string"
+    },
+    "V04TargetOperator": {
+      "enum": [
+        "MINIMUM",
+        "MAXIMUM",
+        "EXACT",
+        "NONE"
+      ],
+      "title": "V04TargetOperator",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "WP4 flow-wiring result, explicitly separate from a calibration conclusion.",
+  "properties": {
+    "bundle_id": {
+      "title": "Bundle Id",
+      "type": "string"
+    },
+    "bundle_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Bundle Sha256",
+      "type": "string"
+    },
+    "calibration_verdict": {
+      "enum": [
+        "BLOCKED_WAITING_FOR_MATURE_LABELS",
+        "BLOCKED_WP0_CONTRACT",
+        "BLOCKED_RUN_LINEAGE",
+        "BLOCKED_WP4_METRICS_NOT_IMPLEMENTED"
+      ],
+      "title": "Calibration Verdict",
+      "type": "string"
+    },
+    "cohort_assignment_count": {
+      "minimum": 0,
+      "title": "Cohort Assignment Count",
+      "type": "integer"
+    },
+    "cohort_included_count": {
+      "minimum": 0,
+      "title": "Cohort Included Count",
+      "type": "integer"
+    },
+    "cohort_manifest_id": {
+      "title": "Cohort Manifest Id",
+      "type": "string"
+    },
+    "cohort_manifest_reference": {
+      "title": "Cohort Manifest Reference",
+      "type": "string"
+    },
+    "cohort_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Cohort Manifest Sha256",
+      "type": "string"
+    },
+    "cohort_population_status": {
+      "title": "Cohort Population Status",
+      "type": "string"
+    },
+    "cohort_split_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Cohort Split Counts",
+      "type": "object"
+    },
+    "contract_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Contract Digest",
+      "type": "string"
+    },
+    "contract_reference": {
+      "title": "Contract Reference",
+      "type": "string"
+    },
+    "contract_schema_version": {
+      "title": "Contract Schema Version",
+      "type": "string"
+    },
+    "contract_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Contract Sha256",
+      "type": "string"
+    },
+    "contract_status": {
+      "title": "Contract Status",
+      "type": "string"
+    },
+    "cost_summary": {
+      "$ref": "#/$defs/V04CalibrationCostSummary"
+    },
+    "flow_verdict": {
+      "enum": [
+        "PASS_OFFLINE",
+        "BLOCKED_CONTRACT"
+      ],
+      "title": "Flow Verdict",
+      "type": "string"
+    },
+    "guardrail_evaluation_set": {
+      "$ref": "#/$defs/V04CalibrationGuardrailEvaluationSetCheck"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationMetricResult"
+      },
+      "title": "Metrics",
+      "type": "array"
+    },
+    "quality_guardrails": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationGuardrailMetricResult"
+      },
+      "title": "Quality Guardrails",
+      "type": "array"
+    },
+    "sample_readiness": {
+      "additionalProperties": true,
+      "title": "Sample Readiness",
+      "type": "object"
+    },
+    "schema_version": {
+      "enum": [
+        "v0.4.wp4.report.v1",
+        "v0.4.wp4.report.v2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Scope Limitations",
+      "type": "array"
+    },
+    "uncomputed_wp0_metric_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncomputed Wp0 Metric Ids",
+      "type": "array"
+    },
+    "verified_artifacts": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationArtifactCheck"
+      },
+      "title": "Verified Artifacts",
+      "type": "array"
+    },
+    "workspace_lineage": {
+      "$ref": "#/$defs/V04CalibrationWorkspaceLineage"
+    }
+  },
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "bundle_sha256",
+    "flow_verdict",
+    "calibration_verdict",
+    "contract_reference",
+    "contract_sha256",
+    "contract_schema_version",
+    "contract_status",
+    "contract_digest",
+    "cohort_manifest_reference",
+    "cohort_manifest_sha256",
+    "cohort_manifest_id",
+    "cohort_population_status",
+    "cohort_assignment_count",
+    "cohort_included_count",
+    "cohort_split_counts",
+    "sample_readiness",
+    "workspace_lineage",
+    "cost_summary",
+    "verified_artifacts",
+    "uncomputed_wp0_metric_ids",
+    "scope_limitations"
+  ],
+  "title": "V04CalibrationReport",
+  "type": "object"
+}

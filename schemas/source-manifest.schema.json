@@ -1,0 +1,183 @@
+{
+  "$defs": {
+    "SourceManifestItem": {
+      "additionalProperties": false,
+      "description": "Manifest entry describing a single local source file.",
+      "properties": {
+        "canonical_locator": {
+          "title": "Canonical Locator",
+          "type": "string"
+        },
+        "data_period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Period"
+        },
+        "event_time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TemporalValue"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event Time"
+        },
+        "expected_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Hash"
+        },
+        "identity_key": {
+          "title": "Identity Key",
+          "type": "string"
+        },
+        "path": {
+          "description": "Relative path to file from manifest root",
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "default": "local_file",
+          "title": "Provenance",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TemporalValue"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Published At"
+        },
+        "publisher": {
+          "title": "Publisher",
+          "type": "string"
+        },
+        "source_type": {
+          "description": "One of: txt, md, html, pdf, csv, feed",
+          "title": "Source Type",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "source_type",
+        "publisher",
+        "canonical_locator",
+        "identity_key",
+        "published_at"
+      ],
+      "title": "SourceManifestItem",
+      "type": "object"
+    },
+    "TemporalPrecision": {
+      "description": "Precision of temporal data.",
+      "enum": [
+        "instant",
+        "day",
+        "month",
+        "quarter",
+        "year",
+        "unknown"
+      ],
+      "title": "TemporalPrecision",
+      "type": "string"
+    },
+    "TemporalValue": {
+      "additionalProperties": false,
+      "description": "Structured temporal observation as defined in MVP-0.1 Section 6.2.",
+      "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "normalized_value": {
+          "title": "Normalized Value",
+          "type": "string"
+        },
+        "precision": {
+          "$ref": "#/$defs/TemporalPrecision"
+        },
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "timezone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timezone"
+        }
+      },
+      "required": [
+        "raw_text",
+        "normalized_value",
+        "precision"
+      ],
+      "title": "TemporalValue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Collection of source files to ingest in one batch.",
+  "properties": {
+    "manifest_id": {
+      "title": "Manifest Id",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceManifestItem"
+      },
+      "title": "Sources",
+      "type": "array"
+    }
+  },
+  "required": [
+    "manifest_id"
+  ],
+  "title": "SourceManifest",
+  "type": "object"
+}

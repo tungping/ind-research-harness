@@ -1,0 +1,44 @@
+{
+  "$defs": {
+    "FailureCauseCategory": {
+      "enum": [
+        "retrieval",
+        "contract",
+        "executor",
+        "qa",
+        "state",
+        "policy"
+      ],
+      "title": "FailureCauseCategory",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One analyst-assigned cause with structured RunRecord evidence.",
+  "properties": {
+    "category": {
+      "$ref": "#/$defs/FailureCauseCategory"
+    },
+    "evidence_record_ids": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Record Ids",
+      "type": "array"
+    },
+    "rationale": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    }
+  },
+  "required": [
+    "category",
+    "rationale",
+    "evidence_record_ids"
+  ],
+  "title": "FailureCause",
+  "type": "object"
+}

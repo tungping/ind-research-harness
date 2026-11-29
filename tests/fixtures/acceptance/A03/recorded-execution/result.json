@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a03",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a03",
+      "title": "Title A03",
+      "statement": "Syndicated press release re-published by wire services.",
+      "confidence": "high",
+      "citations": [
+        {
+          "source_id": "id:a03:2026-09",
+          "snapshot_id": "snap-a03",
+          "locator": "p.1",
+          "text_hash": "c94103993c85ce8d670ac4e8a6b2532608e2d8d7714506fe7d8af2589b89121f",
+          "quote": "Syndicated press release re-published by wire services."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a03",
+      "title": "Thesis A03",
+      "statement": "Core conclusion for A03: Syndicated press release re-published by wire services.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A03"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a03",
+      "target_id": "clm-a03",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A03"
+}

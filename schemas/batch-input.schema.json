@@ -1,0 +1,163 @@
+{
+  "$defs": {
+    "FetchResultClass": {
+      "enum": [
+        "success",
+        "no_change",
+        "retryable",
+        "failed",
+        "rejected",
+        "unknown_acceptance"
+      ],
+      "title": "FetchResultClass",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One already acquired source item entering the deterministic W4 pipeline.",
+  "properties": {
+    "active_seconds": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Active Seconds",
+      "type": "integer"
+    },
+    "attribution_source_id": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Attribution Source Id"
+    },
+    "available_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Available At"
+    },
+    "canonical_link": {
+      "anyOf": [
+        {
+          "maxLength": 2048,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Canonical Link"
+    },
+    "content_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Content Sha256"
+    },
+    "error_code": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error Code"
+    },
+    "extracted_text": {
+      "default": "",
+      "maxLength": 2000000,
+      "title": "Extracted Text",
+      "type": "string"
+    },
+    "locator": {
+      "default": "body",
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Locator",
+      "type": "string"
+    },
+    "published_at": {
+      "title": "Published At",
+      "type": "string"
+    },
+    "publisher": {
+      "default": "unknown",
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Publisher",
+      "type": "string"
+    },
+    "raw_content": {
+      "default": "",
+      "format": "binary",
+      "maxLength": 20000000,
+      "title": "Raw Content",
+      "type": "string"
+    },
+    "result_class": {
+      "$ref": "#/$defs/FetchResultClass",
+      "default": "success"
+    },
+    "retention_policy": {
+      "default": "default",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Retention Policy",
+      "type": "string"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "source_type": {
+      "default": "html",
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Source Type",
+      "type": "string"
+    },
+    "title": {
+      "default": "",
+      "maxLength": 512,
+      "title": "Title",
+      "type": "string"
+    },
+    "url": {
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_id",
+    "url",
+    "published_at"
+  ],
+  "title": "BatchInput",
+  "type": "object"
+}

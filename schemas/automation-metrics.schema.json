@@ -1,0 +1,142 @@
+{
+  "$defs": {
+    "LatencyMetrics": {
+      "additionalProperties": false,
+      "description": "Bounded latency summary with a sample count and ordered percentiles.",
+      "properties": {
+        "max_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Max Ms",
+          "type": "number"
+        },
+        "p50_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "P50 Ms",
+          "type": "number"
+        },
+        "p95_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "P95 Ms",
+          "type": "number"
+        },
+        "sample_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Sample Count",
+          "type": "integer"
+        }
+      },
+      "title": "LatencyMetrics",
+      "type": "object"
+    },
+    "MetricRatio": {
+      "additionalProperties": false,
+      "description": "A bounded count ratio with explicit numerator and denominator.",
+      "properties": {
+        "denominator": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "numerator": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Numerator",
+          "type": "integer"
+        }
+      },
+      "title": "MetricRatio",
+      "type": "object"
+    },
+    "RetryMetrics": {
+      "additionalProperties": false,
+      "description": "Bounded retry counts for a measured window/range.",
+      "properties": {
+        "attempt_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempt Count",
+          "type": "integer"
+        },
+        "failed_after_retry_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Failed After Retry Count",
+          "type": "integer"
+        },
+        "retry_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Retry Count",
+          "type": "integer"
+        }
+      },
+      "title": "RetryMetrics",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Window/range metrics with explicit denominators and no fake precision.",
+  "properties": {
+    "automatic_start_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Automatic Start Count",
+      "type": "integer"
+    },
+    "duplicate_suppression": {
+      "$ref": "#/$defs/MetricRatio"
+    },
+    "latency": {
+      "$ref": "#/$defs/LatencyMetrics"
+    },
+    "manual_start_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Manual Start Count",
+      "type": "integer"
+    },
+    "metric_id": {
+      "minLength": 1,
+      "title": "Metric Id",
+      "type": "string"
+    },
+    "omissions": {
+      "$ref": "#/$defs/MetricRatio"
+    },
+    "recovery": {
+      "$ref": "#/$defs/MetricRatio"
+    },
+    "retry": {
+      "$ref": "#/$defs/RetryMetrics"
+    },
+    "source_coverage": {
+      "additionalProperties": {
+        "$ref": "#/$defs/MetricRatio"
+      },
+      "title": "Source Coverage",
+      "type": "object"
+    },
+    "window_denominator": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Window Denominator",
+      "type": "integer"
+    },
+    "window_or_range": {
+      "minLength": 1,
+      "title": "Window Or Range",
+      "type": "string"
+    }
+  },
+  "required": [
+    "metric_id",
+    "window_or_range"
+  ],
+  "title": "AutomationMetrics",
+  "type": "object"
+}

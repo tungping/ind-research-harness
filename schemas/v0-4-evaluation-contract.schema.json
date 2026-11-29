@@ -1,0 +1,681 @@
+{
+  "$defs": {
+    "V04ApprovalBoundary": {
+      "additionalProperties": false,
+      "description": "Explicit authorization boundary; implementation does not grant authority.",
+      "properties": {
+        "production_policy_change_authorized": {
+          "title": "Production Policy Change Authorized",
+          "type": "boolean"
+        },
+        "production_policy_promotion_requires_human_approval": {
+          "title": "Production Policy Promotion Requires Human Approval",
+          "type": "boolean"
+        },
+        "real_provider_approval_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Real Provider Approval Reference"
+        },
+        "real_provider_calls_authorized": {
+          "title": "Real Provider Calls Authorized",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "real_provider_calls_authorized",
+        "production_policy_change_authorized",
+        "production_policy_promotion_requires_human_approval"
+      ],
+      "title": "V04ApprovalBoundary",
+      "type": "object"
+    },
+    "V04ContinuityQuestionGate": {
+      "additionalProperties": false,
+      "description": "Minimum preregistered critical-question set and its all-pass rule.",
+      "properties": {
+        "minimum_preregistered_critical_questions": {
+          "minimum": 5,
+          "title": "Minimum Preregistered Critical Questions",
+          "type": "integer"
+        },
+        "require_all_critical_questions_verified": {
+          "const": true,
+          "title": "Require All Critical Questions Verified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "minimum_preregistered_critical_questions",
+        "require_all_critical_questions_verified"
+      ],
+      "title": "V04ContinuityQuestionGate",
+      "type": "object"
+    },
+    "V04ContractStatus": {
+      "enum": [
+        "BLOCKED_CONTRACT",
+        "READY"
+      ],
+      "title": "V04ContractStatus",
+      "type": "string"
+    },
+    "V04CostCeiling": {
+      "additionalProperties": false,
+      "description": "Hard external-call and provider-cost ceiling for the authorized scope.",
+      "properties": {
+        "maximum_external_attempts": {
+          "minimum": 0,
+          "title": "Maximum External Attempts",
+          "type": "integer"
+        },
+        "maximum_provider_cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "0",
+          "title": "Maximum Provider Cost Usd"
+        },
+        "provider_cost_status": {
+          "default": "KNOWN_LIMIT",
+          "enum": [
+            "KNOWN_LIMIT",
+            "UNKNOWN_ACCEPTED"
+          ],
+          "title": "Provider Cost Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "maximum_external_attempts"
+      ],
+      "title": "V04CostCeiling",
+      "type": "object"
+    },
+    "V04DataDictionaryEntry": {
+      "additionalProperties": false,
+      "description": "One defined field in the WP0 sample and evaluation data dictionary.",
+      "properties": {
+        "definition": {
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "field_id": {
+          "minLength": 1,
+          "title": "Field Id",
+          "type": "string"
+        },
+        "null_or_unknown_semantics": {
+          "minLength": 1,
+          "title": "Null Or Unknown Semantics",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field_id",
+        "definition",
+        "null_or_unknown_semantics"
+      ],
+      "title": "V04DataDictionaryEntry",
+      "type": "object"
+    },
+    "V04F8Reconciliation": {
+      "additionalProperties": false,
+      "description": "Preserve the report and the independent decision as distinct evidence.",
+      "properties": {
+        "bounded_real_status": {
+          "minLength": 1,
+          "title": "Bounded Real Status",
+          "type": "string"
+        },
+        "independent_acceptance_kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Independent Acceptance Kind"
+        },
+        "independent_acceptance_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Independent Acceptance Reference"
+        },
+        "independent_acceptance_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Independent Acceptance Sha256"
+        },
+        "latest_report_reference": {
+          "minLength": 1,
+          "title": "Latest Report Reference",
+          "type": "string"
+        },
+        "reconciliation_status": {
+          "minLength": 1,
+          "title": "Reconciliation Status",
+          "type": "string"
+        },
+        "reported_machine_status": {
+          "minLength": 1,
+          "title": "Reported Machine Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "latest_report_reference",
+        "reported_machine_status",
+        "independent_acceptance_reference",
+        "independent_acceptance_kind",
+        "independent_acceptance_sha256",
+        "bounded_real_status",
+        "reconciliation_status"
+      ],
+      "title": "V04F8Reconciliation",
+      "type": "object"
+    },
+    "V04MatureSampleGateStatus": {
+      "enum": [
+        "BLOCKED",
+        "FROZEN"
+      ],
+      "title": "V04MatureSampleGateStatus",
+      "type": "string"
+    },
+    "V04MetricDefinition": {
+      "additionalProperties": false,
+      "description": "An explicit metric definition with a named population and denominator.",
+      "properties": {
+        "definition": {
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "denominator": {
+          "minLength": 1,
+          "title": "Denominator",
+          "type": "string"
+        },
+        "exclusion_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Exclusion Reasons",
+          "type": "array"
+        },
+        "metric_id": {
+          "minLength": 1,
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "numerator": {
+          "minLength": 1,
+          "title": "Numerator",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Target"
+        },
+        "target_operator": {
+          "$ref": "#/$defs/V04TargetOperator"
+        },
+        "target_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Target Source"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "use": {
+          "$ref": "#/$defs/V04MetricUse"
+        }
+      },
+      "required": [
+        "metric_id",
+        "definition",
+        "numerator",
+        "denominator",
+        "exclusion_reasons",
+        "unit",
+        "target",
+        "target_operator",
+        "target_source",
+        "use"
+      ],
+      "title": "V04MetricDefinition",
+      "type": "object"
+    },
+    "V04MetricUse": {
+      "enum": [
+        "GUARDRAIL",
+        "REPORT_ONLY"
+      ],
+      "title": "V04MetricUse",
+      "type": "string"
+    },
+    "V04SampleGate": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mature_forecast_gate_status": {
+                "const": "FROZEN"
+              }
+            },
+            "required": [
+              "mature_forecast_gate_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mature_forecast_applicable_event_group_ids": {
+                "minItems": 1,
+                "type": "array"
+              },
+              "mature_forecast_threshold_evidence_reference": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minimum_mature_resolved_forecasts": {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "minimum_mature_resolved_forecasts",
+              "mature_forecast_threshold_evidence_reference",
+              "mature_forecast_threshold_evidence_sha256",
+              "mature_forecast_applicable_event_group_ids"
+            ]
+          }
+        }
+      ],
+      "description": "Separate scenario-set minimums from mature-forecast calibration minimums.",
+      "properties": {
+        "mature_forecast_applicable_event_group_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Mature Forecast Applicable Event Group Ids",
+          "type": "array"
+        },
+        "mature_forecast_gate_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mature Forecast Gate Reason"
+        },
+        "mature_forecast_gate_status": {
+          "$ref": "#/$defs/V04MatureSampleGateStatus"
+        },
+        "mature_forecast_threshold_evidence_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mature Forecast Threshold Evidence Reference"
+        },
+        "mature_forecast_threshold_evidence_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mature Forecast Threshold Evidence Sha256"
+        },
+        "minimum_frozen_accept_cases": {
+          "minimum": 10,
+          "title": "Minimum Frozen Accept Cases",
+          "type": "integer"
+        },
+        "minimum_frozen_reject_cases": {
+          "minimum": 10,
+          "title": "Minimum Frozen Reject Cases",
+          "type": "integer"
+        },
+        "minimum_mature_resolved_forecasts": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum Mature Resolved Forecasts"
+        },
+        "preregistration_attestation_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preregistration Attestation Reference"
+        },
+        "preregistration_attestation_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preregistration Attestation Sha256"
+        }
+      },
+      "required": [
+        "minimum_frozen_accept_cases",
+        "minimum_frozen_reject_cases",
+        "mature_forecast_gate_status",
+        "mature_forecast_gate_reason"
+      ],
+      "title": "V04SampleGate",
+      "type": "object"
+    },
+    "V04TargetOperator": {
+      "enum": [
+        "MINIMUM",
+        "MAXIMUM",
+        "EXACT",
+        "NONE"
+      ],
+      "title": "V04TargetOperator",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "v0.4.wp0.v2"
+          }
+        },
+        "required": [
+          "schema_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "continuity_gate"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "v0.4.wp0.v3"
+          }
+        },
+        "required": [
+          "schema_version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "sample_gate": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "mature_forecast_gate_status": {
+                      "const": "FROZEN"
+                    }
+                  },
+                  "required": [
+                    "mature_forecast_gate_status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "preregistration_attestation_reference",
+                    "preregistration_attestation_sha256"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "continuity_gate"
+        ]
+      }
+    }
+  ],
+  "description": "Versioned WP0 contract for metrics, sample gates, budget, and authority.",
+  "properties": {
+    "approval_boundary": {
+      "$ref": "#/$defs/V04ApprovalBoundary"
+    },
+    "blockers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "cohort_manifest_reference": {
+      "minLength": 1,
+      "title": "Cohort Manifest Reference",
+      "type": "string"
+    },
+    "cohort_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Cohort Manifest Sha256",
+      "type": "string"
+    },
+    "continuity_gate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/V04ContinuityQuestionGate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "contract_id": {
+      "minLength": 1,
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "cost_ceiling": {
+      "$ref": "#/$defs/V04CostCeiling"
+    },
+    "cutoff_rule": {
+      "minLength": 1,
+      "title": "Cutoff Rule",
+      "type": "string"
+    },
+    "data_dictionary": {
+      "items": {
+        "$ref": "#/$defs/V04DataDictionaryEntry"
+      },
+      "minItems": 1,
+      "title": "Data Dictionary",
+      "type": "array"
+    },
+    "exclusion_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Exclusion Reasons",
+      "type": "array"
+    },
+    "f8_reconciliation": {
+      "$ref": "#/$defs/V04F8Reconciliation"
+    },
+    "human_cost_dimensions": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Human Cost Dimensions",
+      "type": "array"
+    },
+    "inclusion_rule": {
+      "minLength": 1,
+      "title": "Inclusion Rule",
+      "type": "string"
+    },
+    "label_version": {
+      "minLength": 1,
+      "title": "Label Version",
+      "type": "string"
+    },
+    "m6_timezone": {
+      "minLength": 1,
+      "title": "M6 Timezone",
+      "type": "string"
+    },
+    "maturity_rule": {
+      "minLength": 1,
+      "title": "Maturity Rule",
+      "type": "string"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/V04MetricDefinition"
+      },
+      "minItems": 1,
+      "title": "Metrics",
+      "type": "array"
+    },
+    "policy_version": {
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "quality_guardrails": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Quality Guardrails",
+      "type": "array"
+    },
+    "sample_gate": {
+      "$ref": "#/$defs/V04SampleGate"
+    },
+    "schema_version": {
+      "pattern": "^v0\\.4\\.wp0\\.v[1-9][0-9]*$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "split_rule": {
+      "minLength": 1,
+      "title": "Split Rule",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/V04ContractStatus"
+    }
+  },
+  "required": [
+    "contract_id",
+    "schema_version",
+    "status",
+    "cutoff_rule",
+    "label_version",
+    "policy_version",
+    "cohort_manifest_reference",
+    "cohort_manifest_sha256",
+    "data_dictionary",
+    "metrics",
+    "inclusion_rule",
+    "exclusion_reasons",
+    "maturity_rule",
+    "sample_gate",
+    "split_rule",
+    "quality_guardrails",
+    "cost_ceiling",
+    "human_cost_dimensions",
+    "m6_timezone",
+    "approval_boundary",
+    "f8_reconciliation",
+    "blockers"
+  ],
+  "title": "V04EvaluationContract",
+  "type": "object"
+}

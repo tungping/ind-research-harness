@@ -1,0 +1,111 @@
+{
+  "$defs": {
+    "ConfidenceLevel": {
+      "description": "Discrete ordered confidence level.",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceLevel",
+      "type": "string"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "ValidityStatus": {
+      "description": "Validity state of a canonical revision.",
+      "enum": [
+        "active",
+        "needs_review",
+        "retracted",
+        "superseded"
+      ],
+      "title": "ValidityStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A versioned snapshot of a canonical knowledge object.",
+  "properties": {
+    "confidence": {
+      "$ref": "#/$defs/ConfidenceLevel",
+      "default": "unknown"
+    },
+    "kind": {
+      "$ref": "#/$defs/ObjectKind"
+    },
+    "object_id": {
+      "title": "Object Id",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "retraction_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Retraction Reason"
+    },
+    "revision": {
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "search_text": {
+      "default": "",
+      "title": "Search Text",
+      "type": "string"
+    },
+    "superseded_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Superseded By"
+    },
+    "topic_id": {
+      "title": "Topic Id",
+      "type": "string"
+    },
+    "validity": {
+      "$ref": "#/$defs/ValidityStatus",
+      "default": "active"
+    }
+  },
+  "required": [
+    "object_id",
+    "revision",
+    "kind",
+    "topic_id",
+    "payload"
+  ],
+  "title": "CanonicalRevision",
+  "type": "object"
+}

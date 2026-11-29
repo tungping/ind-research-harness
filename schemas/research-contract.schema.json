@@ -1,0 +1,382 @@
+{
+  "$defs": {
+    "BudgetRequirements": {
+      "additionalProperties": false,
+      "properties": {
+        "cost_status": {
+          "default": "KNOWN_LIMIT",
+          "enum": [
+            "KNOWN_LIMIT",
+            "UNKNOWN_ACCEPTED"
+          ],
+          "title": "Cost Status",
+          "type": "string"
+        },
+        "max_cost_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "0",
+          "title": "Max Cost Usd"
+        },
+        "max_external_calls": {
+          "default": 0,
+          "title": "Max External Calls",
+          "type": "integer"
+        },
+        "max_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Tokens"
+        }
+      },
+      "title": "BudgetRequirements",
+      "type": "object"
+    },
+    "CanonicalRevision": {
+      "additionalProperties": false,
+      "description": "A versioned snapshot of a canonical knowledge object.",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceLevel",
+          "default": "unknown"
+        },
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        },
+        "retraction_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retraction Reason"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "search_text": {
+          "default": "",
+          "title": "Search Text",
+          "type": "string"
+        },
+        "superseded_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Superseded By"
+        },
+        "topic_id": {
+          "title": "Topic Id",
+          "type": "string"
+        },
+        "validity": {
+          "$ref": "#/$defs/ValidityStatus",
+          "default": "active"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "kind",
+        "topic_id",
+        "payload"
+      ],
+      "title": "CanonicalRevision",
+      "type": "object"
+    },
+    "CapabilityRequirements": {
+      "additionalProperties": false,
+      "properties": {
+        "simulated": {
+          "default": false,
+          "title": "Simulated",
+          "type": "boolean"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        }
+      },
+      "title": "CapabilityRequirements",
+      "type": "object"
+    },
+    "ConfidenceLevel": {
+      "description": "Discrete ordered confidence level.",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceLevel",
+      "type": "string"
+    },
+    "ContextSlice": {
+      "additionalProperties": false,
+      "description": "Structured context slice preserving evidence, falsifiers, and omissions.",
+      "properties": {
+        "base_state_version": {
+          "title": "Base State Version",
+          "type": "integer"
+        },
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/CanonicalRevision"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "competing_hypotheses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Competing Hypotheses",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/CanonicalRevision"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "falsifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Falsifiers",
+          "type": "array"
+        },
+        "omissions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Omissions",
+          "type": "array"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/CanonicalRevision"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "theses": {
+          "items": {
+            "$ref": "#/$defs/CanonicalRevision"
+          },
+          "title": "Theses",
+          "type": "array"
+        },
+        "topic_id": {
+          "title": "Topic Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "topic_id",
+        "base_state_version"
+      ],
+      "title": "ContextSlice",
+      "type": "object"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "QuestionType": {
+      "enum": [
+        "FACTUAL",
+        "CAUSAL",
+        "FORECAST",
+        "FALSIFICATION",
+        "METRIC_CHECK"
+      ],
+      "title": "QuestionType",
+      "type": "string"
+    },
+    "ResearchDepth": {
+      "enum": [
+        "SHALLOW",
+        "STANDARD",
+        "DEEP"
+      ],
+      "title": "ResearchDepth",
+      "type": "string"
+    },
+    "ValidityStatus": {
+      "description": "Validity state of a canonical revision.",
+      "enum": [
+        "active",
+        "needs_review",
+        "retracted",
+        "superseded"
+      ],
+      "title": "ValidityStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Immutable contract governing an individual research run.",
+  "properties": {
+    "base_state_version": {
+      "title": "Base State Version",
+      "type": "integer"
+    },
+    "budget": {
+      "$ref": "#/$defs/BudgetRequirements"
+    },
+    "capabilities_required": {
+      "$ref": "#/$defs/CapabilityRequirements"
+    },
+    "context": {
+      "$ref": "#/$defs/ContextSlice"
+    },
+    "contract_id": {
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "deadline_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deadline At"
+    },
+    "delivery_requirements": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Delivery Requirements",
+      "type": "array"
+    },
+    "depth": {
+      "$ref": "#/$defs/ResearchDepth",
+      "default": "STANDARD"
+    },
+    "knowledge_cutoff": {
+      "title": "Knowledge Cutoff",
+      "type": "string"
+    },
+    "permitted_artifact_hashes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Permitted Artifact Hashes",
+      "type": "array"
+    },
+    "permitted_source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Permitted Source Ids",
+      "type": "array"
+    },
+    "policy_id": {
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "purpose": {
+      "title": "Purpose",
+      "type": "string"
+    },
+    "question": {
+      "title": "Question",
+      "type": "string"
+    },
+    "question_type": {
+      "$ref": "#/$defs/QuestionType"
+    },
+    "requirement_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Requirement Ids",
+      "type": "array"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "topic_id": {
+      "title": "Topic Id",
+      "type": "string"
+    },
+    "version": {
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "contract_id",
+    "run_id",
+    "topic_id",
+    "base_state_version",
+    "policy_id",
+    "question",
+    "question_type",
+    "purpose",
+    "context",
+    "knowledge_cutoff"
+  ],
+  "title": "ResearchContract",
+  "type": "object"
+}

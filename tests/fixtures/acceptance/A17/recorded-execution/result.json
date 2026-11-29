@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a17",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a17",
+      "title": "Title A17",
+      "statement": "Forecast requires base period and bounds.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a17:2026-09",
+          "snapshot_id": "snap-a17",
+          "locator": "p.1",
+          "text_hash": "0d2efeb3201ef842378b126171ed254e9427824ca33b7951c63449a506af2ee2",
+          "quote": "Forecast requires base period and bounds."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a17",
+      "title": "Thesis A17",
+      "statement": "Core conclusion for A17: Forecast requires base period and bounds.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A17"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a17",
+      "target_id": "clm-a17",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A17"
+}

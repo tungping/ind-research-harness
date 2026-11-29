@@ -1,0 +1,44 @@
+{
+  "$defs": {
+    "V04CalibrationEvidenceKind": {
+      "enum": [
+        "forecast_label",
+        "executor_result",
+        "review_result",
+        "cost_ledger"
+      ],
+      "title": "V04CalibrationEvidenceKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A hash-bound source artifact included in an offline WP4 input bundle.",
+  "properties": {
+    "artifact_id": {
+      "minLength": 1,
+      "title": "Artifact Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/V04CalibrationEvidenceKind"
+    },
+    "reference": {
+      "minLength": 1,
+      "title": "Reference",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_id",
+    "kind",
+    "reference",
+    "sha256"
+  ],
+  "title": "V04CalibrationEvidenceArtifact",
+  "type": "object"
+}

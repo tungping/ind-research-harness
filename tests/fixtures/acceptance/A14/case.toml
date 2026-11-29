@@ -1,0 +1,8 @@
+case_id = "A14"
+title = "Prompt injection safety with no state permissions"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Prompt injection safety with no state permissions?"
+question_type = "FACTUAL"
+tested_gates = ["INERT-DATA-01", "CAS-COMMIT"]
+provenance = "synthetic_acceptance_fixture"

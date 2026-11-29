@@ -1,0 +1,114 @@
+{
+  "$defs": {
+    "V04CalibrationDecision": {
+      "enum": [
+        "ACCEPT",
+        "REJECT",
+        "UNRESOLVED"
+      ],
+      "title": "V04CalibrationDecision",
+      "type": "string"
+    },
+    "V04CalibrationEvaluationCase": {
+      "additionalProperties": false,
+      "description": "One preregistered case with an independently labeled expected decision.",
+      "properties": {
+        "case_id": {
+          "minLength": 1,
+          "title": "Case Id",
+          "type": "string"
+        },
+        "expected_decision": {
+          "$ref": "#/$defs/V04CalibrationDecision"
+        },
+        "major_error": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Major Error"
+        }
+      },
+      "required": [
+        "case_id",
+        "expected_decision"
+      ],
+      "title": "V04CalibrationEvaluationCase",
+      "type": "object"
+    },
+    "V04CalibrationEvaluationSetState": {
+      "enum": [
+        "DRAFT",
+        "FROZEN"
+      ],
+      "title": "V04CalibrationEvaluationSetState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Pre-outcome frozen labels and continuity-question IDs for the five WP0 guardrails.",
+  "properties": {
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationEvaluationCase"
+      },
+      "title": "Cases",
+      "type": "array"
+    },
+    "contract_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Contract Sha256",
+      "type": "string"
+    },
+    "evaluation_set_id": {
+      "minLength": 1,
+      "title": "Evaluation Set Id",
+      "type": "string"
+    },
+    "independent_labeler_id": {
+      "minLength": 1,
+      "title": "Independent Labeler Id",
+      "type": "string"
+    },
+    "preregistered_at": {
+      "format": "date-time",
+      "title": "Preregistered At",
+      "type": "string"
+    },
+    "preregistered_critical_question_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Preregistered Critical Question Ids",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "v0.4.wp4.evaluation-set.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/V04CalibrationEvaluationSetState"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "evaluation_set_id",
+    "contract_sha256",
+    "state",
+    "synthetic",
+    "independent_labeler_id",
+    "preregistered_at"
+  ],
+  "title": "V04CalibrationEvaluationSet",
+  "type": "object"
+}

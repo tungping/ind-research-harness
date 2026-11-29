@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a12",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a12",
+      "title": "Title A12",
+      "statement": "Offline limits enforce zero API spend and zero external calls.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a12:2026-09",
+          "snapshot_id": "snap-a12",
+          "locator": "p.1",
+          "text_hash": "0a9378b0bc53bcadc048373db0824b3d78c9c4a95852490a239b6ba3f622b365",
+          "quote": "Offline limits enforce zero API spend and zero external calls."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a12",
+      "title": "Thesis A12",
+      "statement": "Core conclusion for A12: Offline limits enforce zero API spend and zero external calls.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A12"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a12",
+      "target_id": "clm-a12",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 100,
+    "cost_usd": "5.00",
+    "external_calls": 3
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A12"
+}

@@ -1,0 +1,8 @@
+case_id = "A12"
+title = "Budget limits and zero spend blocking external calls"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Budget limits and zero spend blocking external calls?"
+question_type = "FACTUAL"
+tested_gates = ["QA-PKG-03", "BUDGET-GUARD-01"]
+provenance = "synthetic_acceptance_fixture"

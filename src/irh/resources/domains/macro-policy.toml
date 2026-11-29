@@ -1,0 +1,116 @@
+# Built-in DomainPack: macroeconomic releases and technology policy compliance research.
+
+schema_version = "irh-domain-pack.v1"
+domain_id = "macro-policy"
+playbook_id = "macro-policy-research"
+playbook_version = "macro-policy-v0.1.0"
+name = "宏观经济数据与科技政策合规研究"
+analyst_role = "macroeconomic release and technology policy compliance analyst"
+
+[triage]
+falsifier = [
+  "benchmark revision",
+  "downward revision",
+  "disqualified",
+  "non-compliant",
+  "retracted",
+  "audit finding",
+  "核减",
+  "不予立项",
+  "统计修正",
+  "撤回",
+]
+analyze = [
+  "pce",
+  "cpi",
+  "core pce",
+  "fomc",
+  "nonfarm",
+  "gdp",
+  "yoy",
+  "mom",
+  "saar",
+  "subsidy",
+  "r&d intensity",
+  "通胀",
+  "环比",
+  "同比",
+  "季调年率",
+  "研发投入占比",
+  "申报门槛",
+]
+record = [
+  "bea",
+  "bls",
+  "federal reserve",
+  "consensus",
+  "treasury",
+  "vintage",
+  "统计局",
+  "发改委",
+  "科技部",
+  "申报指南",
+  "专项审计",
+]
+
+[normalization]
+default_fiscal_quarter_offset = 0
+
+[normalization.fiscal_quarter_offsets]
+
+[normalization.units]
+"%"    = { group = "ratio_pct", scale = "1" }
+"pct"  = { group = "ratio_pct", scale = "1" }
+"bps"  = { group = "ratio_pct", scale = "0.01" }
+"usd"  = { group = "currency_usd", scale = "1" }
+"musd" = { group = "currency_usd", scale = "1000000" }
+"busd" = { group = "currency_usd", scale = "1000000000" }
+"cny"  = { group = "currency_cny", scale = "1" }
+"wcny" = { group = "currency_cny", scale = "10000" }
+"ycny" = { group = "currency_cny", scale = "100000000" }
+
+[normalization.share]
+max_total = "100.5"
+markers = ["budget share", "allocation share", "funding share", "预算占比", "份额"]
+units = ["%"]
+
+[anomaly]
+threshold_id = "macro-policy-relative-change"
+threshold_version = "macro-policy-v0.1.0"
+comparison = "absolute_relative_change"
+minimum_relative_change = "0.05"
+
+[anomaly.label_thresholds]
+"pce" = "0.02"
+"cpi" = "0.02"
+"gdp" = "0.03"
+
+[[checks]]
+check_slug = "subject-identity"
+category = "subject_identity"
+instruction = "Identify the reporting agency, statistical release series, policy program, or applicant legal entity before comparing evidence."
+completion_evidence = "A dated locator and a written result for the subject_identity check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "release-vintage-basis"
+category = "core_specification"
+instruction = "Record the exact statistical series definition (headline vs. core, seasonal adjustment, YoY/MoM/SAAR) or policy eligibility threshold."
+completion_evidence = "A dated locator and a written result for the core_specification check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "time-basis"
+category = "time_basis"
+instruction = "Separate reference data period, initial release date, revision vintage date, policy application window, and forecast versus actual status."
+completion_evidence = "A dated locator and a written result for the time_basis check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "metric-units"
+category = "metric_units"
+instruction = "Preserve the exact rate, index level, currency scale, or percentage basis including seasonal adjustment and comparison period."
+completion_evidence = "A dated locator and a written result for the metric_units check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "first-party-priority"
+category = "first_party_priority"
+instruction = "Prioritize official statistical agency releases (BEA, BLS, NBS, Fed) and primary government policy notices over secondary commentary."
+completion_evidence = "A dated locator and a written result for the first_party_priority check, or an explicit not-applicable explanation."

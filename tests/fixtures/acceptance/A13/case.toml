@@ -1,0 +1,8 @@
+case_id = "A13"
+title = "File relay path traversal and hash tamper rejection"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "File relay path traversal and hash tamper rejection?"
+question_type = "FACTUAL"
+tested_gates = ["INGEST-PATH-TRAVERSAL", "EXCHANGE-GUARD-01"]
+provenance = "synthetic_acceptance_fixture"

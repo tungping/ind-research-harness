@@ -1,0 +1,147 @@
+{
+  "$defs": {
+    "V04CalibrationCostGroup": {
+      "additionalProperties": false,
+      "description": "Exact amounts for supplied, persistence-verified rows sharing one ledger grain.",
+      "properties": {
+        "actual_total": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Actual Total"
+        },
+        "actual_unparsed_count": {
+          "minimum": 0,
+          "title": "Actual Unparsed Count",
+          "type": "integer"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "ledger_status": {
+          "minLength": 1,
+          "title": "Ledger Status",
+          "type": "string"
+        },
+        "record_count": {
+          "minimum": 1,
+          "title": "Record Count",
+          "type": "integer"
+        },
+        "reserved_total": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reserved Total"
+        },
+        "reserved_unparsed_count": {
+          "minimum": 0,
+          "title": "Reserved Unparsed Count",
+          "type": "integer"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "kind",
+        "unit",
+        "ledger_status",
+        "record_count",
+        "reserved_total",
+        "actual_total",
+        "reserved_unparsed_count",
+        "actual_unparsed_count"
+      ],
+      "title": "V04CalibrationCostGroup",
+      "type": "object"
+    },
+    "V04CalibrationCostSummaryStatus": {
+      "enum": [
+        "NOT_APPLICABLE",
+        "UNVERIFIED_PERSISTENCE",
+        "MISMATCHED_PERSISTENCE",
+        "REPORTED_SUPPLIED_RECORDS"
+      ],
+      "title": "V04CalibrationCostSummaryStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Cost-ledger subtotal with explicit persistence and completeness limits.",
+  "properties": {
+    "completeness_claim": {
+      "const": false,
+      "default": false,
+      "title": "Completeness Claim",
+      "type": "boolean"
+    },
+    "groups": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationCostGroup"
+      },
+      "title": "Groups",
+      "type": "array"
+    },
+    "persistence_mismatched_count": {
+      "minimum": 0,
+      "title": "Persistence Mismatched Count",
+      "type": "integer"
+    },
+    "persistence_unverified_count": {
+      "minimum": 0,
+      "title": "Persistence Unverified Count",
+      "type": "integer"
+    },
+    "persistence_verified_count": {
+      "minimum": 0,
+      "title": "Persistence Verified Count",
+      "type": "integer"
+    },
+    "record_count": {
+      "minimum": 0,
+      "title": "Record Count",
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/V04CalibrationCostSummaryStatus"
+    }
+  },
+  "required": [
+    "status",
+    "record_count",
+    "persistence_verified_count",
+    "persistence_unverified_count",
+    "persistence_mismatched_count"
+  ],
+  "title": "V04CalibrationCostSummary",
+  "type": "object"
+}

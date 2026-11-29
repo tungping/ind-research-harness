@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "AutomationMode": {
+      "enum": [
+        "shadow",
+        "automatic"
+      ],
+      "title": "AutomationMode",
+      "type": "string"
+    },
+    "CoalescePolicy": {
+      "enum": [
+        "latest",
+        "none"
+      ],
+      "title": "CoalescePolicy",
+      "type": "string"
+    },
+    "ScheduleStatus": {
+      "enum": [
+        "active",
+        "paused"
+      ],
+      "title": "ScheduleStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Versioned trigger configuration persisted independently of a scheduler.",
+  "properties": {
+    "coalesce_policy": {
+      "$ref": "#/$defs/CoalescePolicy",
+      "default": "latest"
+    },
+    "misfire_grace_seconds": {
+      "default": 3600,
+      "minimum": 0,
+      "title": "Misfire Grace Seconds",
+      "type": "integer"
+    },
+    "mode": {
+      "$ref": "#/$defs/AutomationMode",
+      "default": "shadow"
+    },
+    "schedule_id": {
+      "minLength": 1,
+      "title": "Schedule Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ScheduleStatus",
+      "default": "active"
+    },
+    "timezone": {
+      "default": "UTC",
+      "title": "Timezone",
+      "type": "string"
+    },
+    "topic_id": {
+      "minLength": 1,
+      "title": "Topic Id",
+      "type": "string"
+    },
+    "trigger_rule": {
+      "minLength": 1,
+      "title": "Trigger Rule",
+      "type": "string"
+    },
+    "version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schedule_id",
+    "topic_id",
+    "trigger_rule"
+  ],
+  "title": "AutomationSchedule",
+  "type": "object"
+}

@@ -1,0 +1,248 @@
+{
+  "$defs": {
+    "ForecastDirection": {
+      "description": "A resolvable directional or binary event outcome.",
+      "enum": [
+        "up",
+        "down",
+        "flat",
+        "event_occurs",
+        "event_does_not_occur"
+      ],
+      "title": "ForecastDirection",
+      "type": "string"
+    },
+    "ForecastEventKind": {
+      "description": "Append-only event recorded in each canonical forecast revision.",
+      "enum": [
+        "recorded",
+        "revised",
+        "marked_due",
+        "marked_unresolved",
+        "voided"
+      ],
+      "title": "ForecastEventKind",
+      "type": "string"
+    },
+    "ForecastStatus": {
+      "description": "Canonical forecast lifecycle, separate from versioned WP2 outcome labels.",
+      "enum": [
+        "open",
+        "due",
+        "unresolved",
+        "voided"
+      ],
+      "title": "ForecastStatus",
+      "type": "string"
+    },
+    "ForecastTerms": {
+      "additionalProperties": false,
+      "description": "Frozen, outcome-resolvable terms for a scoreable forecast.",
+      "properties": {
+        "as_of_cutoff": {
+          "format": "date-time",
+          "title": "As Of Cutoff",
+          "type": "string"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ForecastDirection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "horizon_end": {
+          "format": "date-time",
+          "title": "Horizon End",
+          "type": "string"
+        },
+        "horizon_start": {
+          "format": "date-time",
+          "title": "Horizon Start",
+          "type": "string"
+        },
+        "invalidation_conditions": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Invalidation Conditions",
+          "type": "array"
+        },
+        "lower_bound": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lower Bound"
+        },
+        "probability": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Probability"
+        },
+        "resolution_rule": {
+          "minLength": 1,
+          "title": "Resolution Rule",
+          "type": "string"
+        },
+        "resolution_source": {
+          "minLength": 1,
+          "title": "Resolution Source",
+          "type": "string"
+        },
+        "resolution_source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Resolution Source Ids",
+          "type": "array"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "upper_bound": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upper Bound"
+        },
+        "variable": {
+          "minLength": 1,
+          "title": "Variable",
+          "type": "string"
+        }
+      },
+      "required": [
+        "variable",
+        "unit",
+        "horizon_start",
+        "horizon_end",
+        "resolution_source",
+        "resolution_rule",
+        "invalidation_conditions",
+        "as_of_cutoff"
+      ],
+      "title": "ForecastTerms",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Forecast lifecycle metadata persisted alongside a canonical Claim.",
+  "properties": {
+    "event_at": {
+      "format": "date-time",
+      "title": "Event At",
+      "type": "string"
+    },
+    "event_kind": {
+      "$ref": "#/$defs/ForecastEventKind"
+    },
+    "event_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Event Reason"
+    },
+    "idempotency_key": {
+      "minLength": 1,
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "policy_id": {
+      "minLength": 1,
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "policy_version": {
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "request_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Request Sha256",
+      "type": "string"
+    },
+    "research_run_id": {
+      "minLength": 1,
+      "title": "Research Run Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ForecastStatus"
+    },
+    "supersedes_forecast_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes Forecast Id"
+    },
+    "terms": {
+      "$ref": "#/$defs/ForecastTerms"
+    }
+  },
+  "required": [
+    "terms",
+    "research_run_id",
+    "policy_id",
+    "policy_version",
+    "status",
+    "event_kind",
+    "event_at",
+    "idempotency_key",
+    "request_sha256"
+  ],
+  "title": "ForecastLedgerData",
+  "type": "object"
+}

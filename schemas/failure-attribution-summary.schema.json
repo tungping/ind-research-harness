@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "classified_count": {
+      "minimum": 0,
+      "title": "Classified Count",
+      "type": "integer"
+    },
+    "contributing_category_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Contributing Category Counts",
+      "type": "object"
+    },
+    "denominator": {
+      "minimum": 0,
+      "title": "Denominator",
+      "type": "integer"
+    },
+    "primary_category_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Primary Category Counts",
+      "type": "object"
+    },
+    "revision_count": {
+      "minimum": 0,
+      "title": "Revision Count",
+      "type": "integer"
+    },
+    "taxonomy_version_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Taxonomy Version Counts",
+      "type": "object"
+    },
+    "unattributed_count": {
+      "minimum": 0,
+      "title": "Unattributed Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "denominator",
+    "classified_count",
+    "unattributed_count",
+    "primary_category_counts",
+    "contributing_category_counts",
+    "taxonomy_version_counts",
+    "revision_count"
+  ],
+  "title": "FailureAttributionSummary",
+  "type": "object"
+}

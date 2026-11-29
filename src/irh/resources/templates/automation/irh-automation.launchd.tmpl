@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.irh.automation</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__IRH_EXECUTABLE__</string>
+    <string>--workspace</string>
+    <string>__IRH_WORKSPACE__</string>
+    <string>automation</string>
+    <string>serve</string>
+    <string>--json-log</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>__IRH_LOG_DIR__/automation.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>__IRH_LOG_DIR__/automation.stderr.log</string>
+</dict>
+</plist>

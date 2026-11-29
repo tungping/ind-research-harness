@@ -1,0 +1,294 @@
+{
+  "$defs": {
+    "ForecastDisagreement": {
+      "additionalProperties": false,
+      "description": "A preserved independent human assessment that differed from the label.",
+      "properties": {
+        "adjudicator_id": {
+          "minLength": 1,
+          "title": "Adjudicator Id",
+          "type": "string"
+        },
+        "proposed_label": {
+          "$ref": "#/$defs/ForecastOutcomeLabel"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "adjudicator_id",
+        "proposed_label",
+        "rationale"
+      ],
+      "title": "ForecastDisagreement",
+      "type": "object"
+    },
+    "ForecastDisagreementStatus": {
+      "description": "Whether human label disagreement is absent, open, or resolved.",
+      "enum": [
+        "none",
+        "unresolved",
+        "resolved"
+      ],
+      "title": "ForecastDisagreementStatus",
+      "type": "string"
+    },
+    "ForecastEvidenceAvailability": {
+      "description": "Adjudicator's recorded availability assessment for retained evidence.",
+      "enum": [
+        "available",
+        "withdrawn",
+        "unknown"
+      ],
+      "title": "ForecastEvidenceAvailability",
+      "type": "string"
+    },
+    "ForecastOutcomeLabel": {
+      "description": "Versioned outcome classifications; non-resolved states are not scored.",
+      "enum": [
+        "hit",
+        "miss",
+        "mixed",
+        "not_due",
+        "unresolved"
+      ],
+      "title": "ForecastOutcomeLabel",
+      "type": "string"
+    },
+    "ForecastResolutionEvidence": {
+      "additionalProperties": false,
+      "description": "Resolved, database-backed provenance copied into an adjudication record.",
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/ForecastEvidenceAvailability"
+        },
+        "availability_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Availability Reason"
+        },
+        "locator": {
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        },
+        "normalized_artifact_byte_size": {
+          "minimum": 0,
+          "title": "Normalized Artifact Byte Size",
+          "type": "integer"
+        },
+        "normalized_artifact_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Normalized Artifact Sha256",
+          "type": "string"
+        },
+        "observation_id": {
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "observation_text_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Observation Text Sha256",
+          "type": "string"
+        },
+        "published_at": {
+          "format": "date-time",
+          "title": "Published At",
+          "type": "string"
+        },
+        "raw_artifact_byte_size": {
+          "minimum": 0,
+          "title": "Raw Artifact Byte Size",
+          "type": "integer"
+        },
+        "raw_artifact_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Raw Artifact Sha256",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source_id",
+        "snapshot_id",
+        "observation_id",
+        "locator",
+        "observation_text_sha256",
+        "raw_artifact_sha256",
+        "raw_artifact_byte_size",
+        "normalized_artifact_sha256",
+        "normalized_artifact_byte_size",
+        "published_at",
+        "retrieved_at",
+        "availability",
+        "synthetic"
+      ],
+      "title": "ForecastResolutionEvidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Immutable persisted label version and its time-bounded evidence provenance.",
+  "properties": {
+    "adjudicated_at": {
+      "format": "date-time",
+      "title": "Adjudicated At",
+      "type": "string"
+    },
+    "adjudicator_id": {
+      "minLength": 1,
+      "title": "Adjudicator Id",
+      "type": "string"
+    },
+    "affected_comparison_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Affected Comparison Ids",
+      "type": "array"
+    },
+    "disagreement_status": {
+      "$ref": "#/$defs/ForecastDisagreementStatus",
+      "default": "none"
+    },
+    "disagreements": {
+      "items": {
+        "$ref": "#/$defs/ForecastDisagreement"
+      },
+      "title": "Disagreements",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/ForecastResolutionEvidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "forecast_id": {
+      "title": "Forecast Id",
+      "type": "string"
+    },
+    "forecast_revision": {
+      "minimum": 1,
+      "title": "Forecast Revision",
+      "type": "integer"
+    },
+    "idempotency_key": {
+      "minLength": 1,
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "label": {
+      "$ref": "#/$defs/ForecastOutcomeLabel"
+    },
+    "label_id": {
+      "title": "Label Id",
+      "type": "string"
+    },
+    "label_version": {
+      "minimum": 1,
+      "title": "Label Version",
+      "type": "integer"
+    },
+    "rationale": {
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "relabel_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Relabel Reason"
+    },
+    "request_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Request Sha256",
+      "type": "string"
+    },
+    "resolution_rule_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Resolution Rule Sha256",
+      "type": "string"
+    },
+    "resolution_rule_version": {
+      "minLength": 1,
+      "title": "Resolution Rule Version",
+      "type": "string"
+    },
+    "supersedes_label_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes Label Version"
+    },
+    "unresolved_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unresolved Reason"
+    }
+  },
+  "required": [
+    "label_id",
+    "forecast_id",
+    "forecast_revision",
+    "label_version",
+    "label",
+    "resolution_rule_version",
+    "resolution_rule_sha256",
+    "adjudicator_id",
+    "rationale",
+    "adjudicated_at",
+    "idempotency_key",
+    "request_sha256"
+  ],
+  "title": "ForecastAdjudication",
+  "type": "object"
+}

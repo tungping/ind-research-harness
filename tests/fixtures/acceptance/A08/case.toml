@@ -1,0 +1,9 @@
+case_id = "A08"
+title = "Retraction cascade and dependency invalidation"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Retraction cascade and dependency invalidation?"
+question_type = "FALSIFICATION"
+tested_gates = ["RETRACT-01", "CAS-COMMIT"]
+provenance = "synthetic_acceptance_fixture"
+retract_target_id = "clm-a08"

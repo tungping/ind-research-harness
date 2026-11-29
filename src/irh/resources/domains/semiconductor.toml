@@ -1,0 +1,136 @@
+# Built-in DomainPack: semiconductor research.
+#
+# This pack reproduces the exact historical semiconductor defaults that used to
+# live as hardcoded constants in the application layer. It is the authoritative
+# reference for pack authors: third-party packs copy this file, change the ids,
+# and keep the TOML table layout below.
+
+schema_version = "irh-domain-pack.v1"
+domain_id = "semiconductor"
+playbook_id = "semiconductor-research"
+playbook_version = "semiconductor-v0.3.0"
+name = "半导体与算力供应链研究"
+analyst_role = "semiconductor and supply-chain equity research analyst"
+
+[triage]
+falsifier = [
+  "correction",
+  "restatement",
+  "withdrawn",
+  "retracted",
+  "downward revision",
+  "loss",
+  "falsifier",
+  "unexpected decline",
+  "cancels order",
+  "cancelled order",
+  "更正",
+  "修正",
+  "撤回",
+  "下滑",
+  "下调",
+]
+analyze = [
+  "revenue",
+  "operating income",
+  "shipment",
+  "hbm",
+  "dram",
+  "asp",
+  "margin",
+  "guidance",
+  "bit growth",
+  "units",
+  "$",
+  "收入",
+  "利润",
+  "出货",
+  "存储",
+  "芯片",
+  "指引",
+]
+record = [
+  "wafer",
+  "accelerator",
+  "nand",
+  "packaging",
+  "capacity",
+  "inventory",
+  "compute",
+  "tsmc",
+  "nvidia",
+  "sk hynix",
+  "samsung",
+  "micron",
+  "晶圆",
+  "算力",
+  "库存",
+  "产能",
+]
+
+[normalization]
+default_fiscal_quarter_offset = 0
+
+[normalization.fiscal_quarter_offsets]
+# Fiscal-quarter to calendar-quarter (CY) alignment offset, in quarters.
+"micron" = -1
+"mu" = -1
+"nvidia" = -4
+"nvda" = -4
+
+[normalization.units]
+"wspm"  = { group = "wafer_capacity", scale = "1" }
+"kwspm" = { group = "wafer_capacity", scale = "1000" }
+"mwspm" = { group = "wafer_capacity", scale = "1000000" }
+"gb"    = { group = "storage_bytes", scale = "1" }
+"tb"    = { group = "storage_bytes", scale = "1024" }
+"pb"    = { group = "storage_bytes", scale = "1048576" }
+"%"     = { group = "ratio_pct", scale = "1" }
+"pct"   = { group = "ratio_pct", scale = "1" }
+"bps"   = { group = "ratio_pct", scale = "0.01" }
+"usd"   = { group = "currency", scale = "1" }
+
+[normalization.share]
+max_total = "100.5"
+markers = ["market share", "market-share", "share of", "市占率", "份额"]
+units = ["%"]
+
+[anomaly]
+threshold_id = "semiconductor-relative-change"
+threshold_version = "semiconductor-v0.3.0"
+comparison = "absolute_relative_change"
+minimum_relative_change = "0.10"
+
+# Per-metric overrides keyed by lowercase label text. No override ships for the
+# default pack, so every measurement uses minimum_relative_change.
+[anomaly.label_thresholds]
+
+[[checks]]
+check_slug = "subject-identity"
+category = "subject_identity"
+instruction = "Identify the legal company, supplier/customer role, product, or named entity before comparing evidence."
+completion_evidence = "A dated locator and a written result for the subject_identity check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "product-process-node"
+category = "product_process_node"
+instruction = "Record the exact product, package, memory generation, logic/foundry process node, or technology name."
+completion_evidence = "A dated locator and a written result for the product_process_node check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "time-basis"
+category = "time_basis"
+instruction = "Separate publication date, event/data period, fiscal period, as-of date, and forecast versus actual status."
+completion_evidence = "A dated locator and a written result for the time_basis check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "metric-units"
+category = "metric_units"
+instruction = "Preserve the metric and units for capacity, shipments, inventory, or price, including scale, basis, and period."
+completion_evidence = "A dated locator and a written result for the metric_units check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "first-party-priority"
+category = "first_party_priority"
+instruction = "Prioritize company filings, earnings materials, product documents, regulators, or official consortium material and record independent corroboration separately."
+completion_evidence = "A dated locator and a written result for the first_party_priority check, or an explicit not-applicable explanation."

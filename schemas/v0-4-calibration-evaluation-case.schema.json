@@ -1,0 +1,43 @@
+{
+  "$defs": {
+    "V04CalibrationDecision": {
+      "enum": [
+        "ACCEPT",
+        "REJECT",
+        "UNRESOLVED"
+      ],
+      "title": "V04CalibrationDecision",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One preregistered case with an independently labeled expected decision.",
+  "properties": {
+    "case_id": {
+      "minLength": 1,
+      "title": "Case Id",
+      "type": "string"
+    },
+    "expected_decision": {
+      "$ref": "#/$defs/V04CalibrationDecision"
+    },
+    "major_error": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Major Error"
+    }
+  },
+  "required": [
+    "case_id",
+    "expected_decision"
+  ],
+  "title": "V04CalibrationEvaluationCase",
+  "type": "object"
+}

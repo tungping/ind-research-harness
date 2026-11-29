@@ -1,0 +1,18 @@
+{
+  "schema": "irh.saved-content-ingestion.v1",
+  "manifest_id": "self-contained-rejected-hash-v1",
+  "documents": [
+    {
+      "document_id": "fixture-article",
+      "path": "article.html",
+      "identity_key": "fixture-publisher:article",
+      "publisher": "FixtureCo",
+      "url": "https://example.invalid/article",
+      "content_type": "text/html",
+      "document_role": "article",
+      "captured_at": "2026-10-03T09:00:00+08:00",
+      "expected_raw_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "synthetic": true
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "additionalProperties": false,
+  "description": "Retained ArtifactStore bytes reached through a supporting RunRecord.",
+  "properties": {
+    "artifact_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Artifact Sha256",
+      "type": "string"
+    },
+    "byte_size": {
+      "minimum": 0,
+      "title": "Byte Size",
+      "type": "integer"
+    },
+    "evidence_record_id": {
+      "minLength": 1,
+      "title": "Evidence Record Id",
+      "type": "string"
+    },
+    "relative_path": {
+      "minLength": 1,
+      "title": "Relative Path",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evidence_record_id",
+    "artifact_sha256",
+    "relative_path",
+    "byte_size"
+  ],
+  "title": "FailureArtifactEvidence",
+  "type": "object"
+}

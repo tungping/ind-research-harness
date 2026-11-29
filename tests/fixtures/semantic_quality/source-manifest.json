@@ -1,0 +1,55 @@
+{
+  "manifest_id": "man-semiconductor-quality-benchmark",
+  "sources": [
+    {
+      "path": "sources/tsmc_2nm_press_release.txt",
+      "source_type": "txt",
+      "publisher": "TSMC Corporate",
+      "canonical_locator": "https://www.tsmc.com/press/releases/20250424-2nm",
+      "identity_key": "tsmc:2nm:20250424",
+      "published_at": "2025-04-24T00:00:00Z",
+      "synthetic": false,
+      "expected_hash": "d99040700f4d8d6a379b7c4fc025729963d03ef553413682c902e61f56861d8a"
+    },
+    {
+      "path": "sources/sk_hynix_hbm3e_announcement.txt",
+      "source_type": "txt",
+      "publisher": "SK Hynix Media",
+      "canonical_locator": "https://news.skhynix.com/16-high-hbm3e-hbm4-20250318",
+      "identity_key": "skhynix:hbm3e:20250318",
+      "published_at": "2025-03-18T00:00:00Z",
+      "synthetic": false,
+      "expected_hash": "5ea9679969e2d1a36b3ee356734c02252ff061811d443eee7738afa49f6f42f4"
+    },
+    {
+      "path": "sources/micron_dram_earnings.txt",
+      "source_type": "txt",
+      "publisher": "Micron Investor Relations",
+      "canonical_locator": "https://investors.micron.com/news-releases/q3-fy2025",
+      "identity_key": "micron:q3fy25:20250626",
+      "published_at": "2025-06-26T00:00:00Z",
+      "synthetic": false,
+      "expected_hash": "804a8bce8ee035d07cb48796eab512227f29c0b556a7783f37e62036f3ca611c"
+    },
+    {
+      "path": "sources/samsung_foundry_update.txt",
+      "source_type": "txt",
+      "publisher": "Samsung Semiconductor",
+      "canonical_locator": "https://semiconductor.samsung.com/news-events/foundry-forum-2025",
+      "identity_key": "samsung:foundry:20250514",
+      "published_at": "2025-05-14T00:00:00Z",
+      "synthetic": false,
+      "expected_hash": "85f0aa75dda00b754686aa42b889b70792024a71d00978aeab707c53fc0991f8"
+    },
+    {
+      "path": "sources/asml_high_na_notice.txt",
+      "source_type": "txt",
+      "publisher": "ASML Press Office",
+      "canonical_locator": "https://www.asml.com/en/news/press-releases/2025/high-na-update-20250416",
+      "identity_key": "asml:highna:20250416",
+      "published_at": "2025-04-16T00:00:00Z",
+      "synthetic": false,
+      "expected_hash": "a6f83b4330f4dbb8260a0062d4a18385bb8d4d75685e8b849063ac07104f7c4f"
+    }
+  ]
+}

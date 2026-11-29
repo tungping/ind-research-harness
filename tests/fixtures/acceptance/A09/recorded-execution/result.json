@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a09",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a09",
+      "title": "Title A09",
+      "statement": "Base state version mismatch forces safe rollback.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a09:2026-09",
+          "snapshot_id": "snap-a09",
+          "locator": "p.1",
+          "text_hash": "b5ce3be6e010ebaa289fc25665d2bbd310eaa3e5e0f508eac13d8783adc4e357",
+          "quote": "Base state version mismatch forces safe rollback."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a09",
+      "title": "Thesis A09",
+      "statement": "Core conclusion for A09: Base state version mismatch forces safe rollback.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A09"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a09",
+      "target_id": "clm-a09",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A09"
+}

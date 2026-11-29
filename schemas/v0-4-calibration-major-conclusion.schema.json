@@ -1,0 +1,92 @@
+{
+  "additionalProperties": false,
+  "description": "An observed major conclusion and the provenance fields required by the guardrail.",
+  "properties": {
+    "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+    },
+    "case_id": {
+      "minLength": 1,
+      "title": "Case Id",
+      "type": "string"
+    },
+    "commit_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Commit Id"
+    },
+    "conclusion_id": {
+      "minLength": 1,
+      "title": "Conclusion Id",
+      "type": "string"
+    },
+    "independently_labeled_major": {
+      "title": "Independently Labeled Major",
+      "type": "boolean"
+    },
+    "object_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object Version"
+    },
+    "qa_record_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Qa Record Id"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Run Id"
+    },
+    "source_locator": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Locator"
+    }
+  },
+  "required": [
+    "conclusion_id",
+    "case_id",
+    "independently_labeled_major",
+    "accepted"
+  ],
+  "title": "V04CalibrationMajorConclusion",
+  "type": "object"
+}

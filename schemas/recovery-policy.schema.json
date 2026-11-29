@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "Explicit bounded retry and circuit-breaker policy for W5 recovery.",
+  "properties": {
+    "breaker_failure_threshold": {
+      "default": 3,
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Breaker Failure Threshold",
+      "type": "integer"
+    },
+    "breaker_open_seconds": {
+      "default": 300,
+      "maximum": 604800,
+      "minimum": 1,
+      "title": "Breaker Open Seconds",
+      "type": "integer"
+    },
+    "breaker_probe_timeout_seconds": {
+      "default": 300,
+      "maximum": 86400,
+      "minimum": 1,
+      "title": "Breaker Probe Timeout Seconds",
+      "type": "integer"
+    },
+    "incident_silence_window_seconds": {
+      "default": 300,
+      "maximum": 604800,
+      "minimum": 0,
+      "title": "Incident Silence Window Seconds",
+      "type": "integer"
+    },
+    "max_attempts_per_task": {
+      "default": 3,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Attempts Per Task",
+      "type": "integer"
+    },
+    "max_outbox_attempts": {
+      "default": 3,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Outbox Attempts",
+      "type": "integer"
+    },
+    "retry_base_seconds": {
+      "default": 60,
+      "maximum": 86400,
+      "minimum": 1,
+      "title": "Retry Base Seconds",
+      "type": "integer"
+    },
+    "retry_max_seconds": {
+      "default": 3600,
+      "maximum": 604800,
+      "minimum": 1,
+      "title": "Retry Max Seconds",
+      "type": "integer"
+    }
+  },
+  "title": "RecoveryPolicy",
+  "type": "object"
+}

@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a02",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a02",
+      "title": "Title A02",
+      "statement": "Memory ASP trend stays positive across 2026.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a02:2026-09",
+          "snapshot_id": "snap-a02",
+          "locator": "p.1",
+          "text_hash": "dda24080cb641a0b02f0293696b994fccc173e293c81477c1c2c2f06cb11384c",
+          "quote": "Memory ASP trend stays positive across 2026."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a02",
+      "title": "Thesis A02",
+      "statement": "Core conclusion for A02: Memory ASP trend stays positive across 2026.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A02"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a02",
+      "target_id": "clm-a02",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A02"
+}

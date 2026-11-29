@@ -1,0 +1,21 @@
+topic_id = "semiconductors-chips-memory"
+name = "芯片与存储：需求、供给与经营传导"
+description = "计算芯片需求变化，是否通过可验证的传导关系影响 HBM/DRAM 的供需和经营预期？"
+default_window_days = 90
+tags = [
+    "compute",
+    "accelerator",
+    "hbm",
+    "dram",
+    "nand",
+    "supply",
+    "demand",
+    "capacity",
+    "inventory",
+]
+initial_questions = [
+    "计算芯片需求变化，是否通过可验证的传导关系影响 HBM/DRAM 的供需和经营预期？",
+]
+contrast_tags = [
+    "nand",
+]

@@ -1,0 +1,131 @@
+{
+  "$defs": {
+    "RedirectPolicy": {
+      "enum": [
+        "same_host",
+        "same_origin"
+      ],
+      "title": "RedirectPolicy",
+      "type": "string"
+    },
+    "RobotsPolicy": {
+      "enum": [
+        "fail_closed",
+        "require_allow"
+      ],
+      "title": "RobotsPolicy",
+      "type": "string"
+    },
+    "SourceType": {
+      "enum": [
+        "rss",
+        "atom",
+        "html",
+        "sitemap"
+      ],
+      "title": "SourceType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Durable policy describing one public retrieval source.",
+  "properties": {
+    "allow_loopback_http_for_tests": {
+      "default": false,
+      "title": "Allow Loopback Http For Tests",
+      "type": "boolean"
+    },
+    "allowed_hosts": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Allowed Hosts",
+      "type": "array"
+    },
+    "daily_request_limit": {
+      "default": 100,
+      "maximum": 1000000,
+      "minimum": 1,
+      "title": "Daily Request Limit",
+      "type": "integer"
+    },
+    "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "max_concurrent_requests": {
+      "default": 1,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Concurrent Requests",
+      "type": "integer"
+    },
+    "max_response_bytes": {
+      "default": 10000000,
+      "exclusiveMinimum": 0,
+      "title": "Max Response Bytes",
+      "type": "integer"
+    },
+    "minimum_request_interval_seconds": {
+      "default": 0.0,
+      "maximum": 86400,
+      "minimum": 0,
+      "title": "Minimum Request Interval Seconds",
+      "type": "number"
+    },
+    "policy_version": {
+      "default": "1.0",
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "redirect_policy": {
+      "$ref": "#/$defs/RedirectPolicy",
+      "default": "same_host"
+    },
+    "retention_policy": {
+      "default": "default",
+      "minLength": 1,
+      "title": "Retention Policy",
+      "type": "string"
+    },
+    "robots_policy": {
+      "$ref": "#/$defs/RobotsPolicy",
+      "default": "fail_closed"
+    },
+    "schedule": {
+      "minLength": 1,
+      "title": "Schedule",
+      "type": "string"
+    },
+    "seed_url": {
+      "minLength": 1,
+      "title": "Seed Url",
+      "type": "string"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "source_type": {
+      "$ref": "#/$defs/SourceType"
+    },
+    "timezone": {
+      "default": "UTC",
+      "title": "Timezone",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_id",
+    "source_type",
+    "seed_url",
+    "allowed_hosts",
+    "schedule"
+  ],
+  "title": "SourceDefinition",
+  "type": "object"
+}

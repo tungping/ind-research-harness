@@ -1,0 +1,9 @@
+case_id = "A02"
+title = "Duplicate package replay and idempotency"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Duplicate package replay and idempotency?"
+question_type = "FACTUAL"
+tested_gates = ["IDEMP-01", "CAS-COMMIT"]
+provenance = "synthetic_acceptance_fixture"
+replay_duplicate = true

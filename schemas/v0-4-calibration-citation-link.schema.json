@@ -1,0 +1,42 @@
+{
+  "$defs": {
+    "V04CalibrationCitationJudgment": {
+      "enum": [
+        "SUPPORTS",
+        "DOES_NOT_SUPPORT",
+        "UNRESOLVED"
+      ],
+      "title": "V04CalibrationCitationJudgment",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One accepted Evidence Link and its independent support judgment.",
+  "properties": {
+    "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+    },
+    "case_id": {
+      "minLength": 1,
+      "title": "Case Id",
+      "type": "string"
+    },
+    "evidence_link_id": {
+      "minLength": 1,
+      "title": "Evidence Link Id",
+      "type": "string"
+    },
+    "judgment": {
+      "$ref": "#/$defs/V04CalibrationCitationJudgment"
+    }
+  },
+  "required": [
+    "evidence_link_id",
+    "case_id",
+    "accepted",
+    "judgment"
+  ],
+  "title": "V04CalibrationCitationLink",
+  "type": "object"
+}

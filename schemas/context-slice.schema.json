@@ -1,0 +1,185 @@
+{
+  "$defs": {
+    "CanonicalRevision": {
+      "additionalProperties": false,
+      "description": "A versioned snapshot of a canonical knowledge object.",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceLevel",
+          "default": "unknown"
+        },
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        },
+        "retraction_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retraction Reason"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "search_text": {
+          "default": "",
+          "title": "Search Text",
+          "type": "string"
+        },
+        "superseded_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Superseded By"
+        },
+        "topic_id": {
+          "title": "Topic Id",
+          "type": "string"
+        },
+        "validity": {
+          "$ref": "#/$defs/ValidityStatus",
+          "default": "active"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "kind",
+        "topic_id",
+        "payload"
+      ],
+      "title": "CanonicalRevision",
+      "type": "object"
+    },
+    "ConfidenceLevel": {
+      "description": "Discrete ordered confidence level.",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceLevel",
+      "type": "string"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "ValidityStatus": {
+      "description": "Validity state of a canonical revision.",
+      "enum": [
+        "active",
+        "needs_review",
+        "retracted",
+        "superseded"
+      ],
+      "title": "ValidityStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structured context slice preserving evidence, falsifiers, and omissions.",
+  "properties": {
+    "base_state_version": {
+      "title": "Base State Version",
+      "type": "integer"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/CanonicalRevision"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "competing_hypotheses": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Competing Hypotheses",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/CanonicalRevision"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "falsifiers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Falsifiers",
+      "type": "array"
+    },
+    "omissions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Omissions",
+      "type": "array"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/CanonicalRevision"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "summary": {
+      "default": "",
+      "title": "Summary",
+      "type": "string"
+    },
+    "theses": {
+      "items": {
+        "$ref": "#/$defs/CanonicalRevision"
+      },
+      "title": "Theses",
+      "type": "array"
+    },
+    "topic_id": {
+      "title": "Topic Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "topic_id",
+    "base_state_version"
+  ],
+  "title": "ContextSlice",
+  "type": "object"
+}

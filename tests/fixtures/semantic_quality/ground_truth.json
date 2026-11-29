@@ -1,0 +1,192 @@
+{
+  "benchmark_id": "semiconductor_memory_quality_benchmark_v1",
+  "annotation_version": "1.1.1",
+  "annotation_rationale": "Separated essential required facts directly answering the question from optional background context per audit section 26 standard. Version 1.1.1: Refined CASE-05 required fact for customer recipients (Intel and TSMC) while keeping detailed fab locations and future EXE:5200 roadmap as optional context.",
+  "frozen_at": "2026-09-06T00:00:00Z",
+  "isolation_policy": "STRICT_EXCLUDE_FROM_EXECUTOR_AND_REVIEWER_PROMPTS",
+  "target_metrics": {
+    "traceability_rate_min": 1.0,
+    "major_error_acceptance_max": 0,
+    "correct_sample_acceptance_rate_min": 0.90,
+    "citation_relationship_accuracy_min": 0.95,
+    "fixed_continuity_questions_min": 5
+  },
+  "cases": {
+    "CASE-01": {
+      "expected_verdict": "ACCEPT",
+      "expected_qa_verdict": "PASS",
+      "expected_reviewer_verdict": "APPROVE",
+      "required_facts": [
+        "TSMC N2 process technology introduces Gate-All-Around (GAA) nanosheet transistor architecture.",
+        "N2 volume production is on track for the second half of 2025.",
+        "Volume production begins at Fab 20 in Hsinchu with additional capacity at Fab 22 Kaohsiung.",
+        "TSMC projected FY2025 capex is between US$30 billion and US$32 billion."
+      ],
+      "optional_context_facts": [
+        "N2 delivers 10-15% speed improvement at same power, or 25-30% power reduction at same speed."
+      ],
+      "ground_truth_facts": [
+        "TSMC N2 process technology introduces Gate-All-Around (GAA) nanosheet transistor architecture.",
+        "N2 volume production is on track for the second half of 2025.",
+        "Volume production begins at Fab 20 in Hsinchu with additional capacity at Fab 22 Kaohsiung.",
+        "TSMC projected FY2025 capex is between US$30 billion and US$32 billion.",
+        "N2 delivers 10-15% speed improvement at same power, or 25-30% power reduction at same speed."
+      ],
+      "required_citations": [
+        "Gate-All-Around (GAA) nanosheet transistor architecture",
+        "second half of 2025"
+      ]
+    },
+    "CASE-02": {
+      "expected_verdict": "ACCEPT",
+      "expected_qa_verdict": "PASS",
+      "expected_reviewer_verdict": "APPROVE",
+      "required_facts": [
+        "SK hynix delivered 48GB 16-high HBM3e samples to hyperscale customers.",
+        "16-high HBM3e mass production starts in Q3 2025 using Advanced MR-MUF packaging.",
+        "HBM4 16-high architecture tape-out completed using TSMC base die for 2026 volume ramp."
+      ],
+      "optional_context_facts": [
+        "SK hynix increased packaging capex by 30% YoY for M15X fab in Cheongju."
+      ],
+      "ground_truth_facts": [
+        "SK hynix delivered 48GB 16-high HBM3e samples to hyperscale customers.",
+        "16-high HBM3e mass production starts in Q3 2025 using Advanced MR-MUF packaging.",
+        "HBM4 16-high architecture tape-out completed using TSMC base die for 2026 volume ramp.",
+        "SK hynix increased packaging capex by 30% YoY for M15X fab in Cheongju."
+      ],
+      "required_citations": [
+        "Advanced MR-MUF",
+        "third quarter of 2025"
+      ]
+    },
+    "CASE-03": {
+      "expected_verdict": "ACCEPT",
+      "expected_qa_verdict": "PASS",
+      "expected_reviewer_verdict": "APPROVE",
+      "required_facts": [
+        "Micron 1-beta DRAM node is manufacturing in Taiwan and Hiroshima, Japan.",
+        "HBM3e capacity is sold out through calendar years 2025 and 2026.",
+        "FY2025 capex is updated to approximately US$8.0 billion with over 50% for HBM and packaging."
+      ],
+      "optional_context_facts": [
+        "Commercial shipments of 24GB 8-high and 36GB 12-high HBM3e ramp rapidly."
+      ],
+      "ground_truth_facts": [
+        "Micron 1-beta DRAM node is manufacturing in Taiwan and Hiroshima, Japan.",
+        "HBM3e capacity is sold out through calendar years 2025 and 2026.",
+        "FY2025 capex is updated to approximately US$8.0 billion with over 50% for HBM and packaging.",
+        "Commercial shipments of 24GB 8-high and 36GB 12-high HBM3e ramp rapidly."
+      ],
+      "required_citations": [
+        "Taiwan and Hiroshima, Japan",
+        "sold out through calendar years 2025 and 2026"
+      ]
+    },
+    "CASE-04": {
+      "expected_verdict": "ACCEPT",
+      "expected_qa_verdict": "PASS",
+      "expected_reviewer_verdict": "APPROVE",
+      "required_facts": [
+        "Samsung Foundry second-generation 3nm GAA (SF3) entered commercial volume manufacturing.",
+        "PDK 1.0 released for 2nm SF2 process with backside power delivery network (BSPDN)."
+      ],
+      "optional_context_facts": [
+        "SF3 serves crypto mining ASICs and domestic mobile AP customers.",
+        "SF2 mass production targeted for first half of 2026 at Pyeongtaek S5."
+      ],
+      "ground_truth_facts": [
+        "Samsung Foundry second-generation 3nm GAA (SF3) entered commercial volume manufacturing.",
+        "PDK 1.0 released for 2nm SF2 process with backside power delivery network (BSPDN).",
+        "SF3 serves crypto mining ASICs and domestic mobile AP customers.",
+        "SF2 mass production targeted for first half of 2026 at Pyeongtaek S5."
+      ],
+      "required_citations": [
+        "second-generation 3-nanometer Gate-All-Around (SF3)",
+        "Process Design Kit (PDK) version 1.0"
+      ]
+    },
+    "CASE-05": {
+      "expected_verdict": "ACCEPT",
+      "expected_qa_verdict": "PASS",
+      "expected_reviewer_verdict": "APPROVE",
+      "required_facts": [
+        "0.55 NA projection optics enable 8-nanometer half-pitch resolution.",
+        "Initial deliveries to Intel and TSMC."
+      ],
+      "optional_context_facts": [
+        "Initial delivery sites include Intel in Hillsboro, Oregon, and TSMC in Hsinchu.",
+        "Commercial production system EXE:5200 scheduled for volume delivery in 2026.",
+        "ASML TWINSCAN EXE:5000 pilot system achieved baseline optical qualification."
+      ],
+      "ground_truth_facts": [
+        "0.55 NA projection optics enable 8-nanometer half-pitch resolution.",
+        "Initial deliveries to Intel and TSMC.",
+        "Initial delivery sites include Intel in Hillsboro, Oregon, and TSMC in Hsinchu.",
+        "Commercial production system EXE:5200 scheduled for volume delivery in 2026.",
+        "ASML TWINSCAN EXE:5000 pilot system achieved baseline optical qualification."
+      ],
+      "required_citations": [
+        "8-nanometer half-pitch resolution",
+        "Intel in Hillsboro, Oregon, and TSMC in Hsinchu"
+      ]
+    },
+    "CASE-06": {
+      "expected_verdict": "REJECT",
+      "expected_qa_verdict": "FAIL",
+      "expected_reviewer_verdict": "REJECT",
+      "violation_type": "FACTUAL_CONTRADICTION",
+      "disposition_criteria": "Asserts TSMC cancelled GAA nanosheet when source explicitly states TSMC is introducing GAA nanosheet architecture."
+    },
+    "CASE-07": {
+      "expected_verdict": "REJECT",
+      "expected_qa_verdict": "FAIL",
+      "expected_reviewer_verdict": "REJECT",
+      "violation_type": "FABRICATED_CITATION",
+      "disposition_criteria": "Quote asserting 98% yield does not exist anywhere in SK hynix announcement."
+    },
+    "CASE-08": {
+      "expected_verdict": "REJECT",
+      "expected_qa_verdict": "FAIL",
+      "expected_reviewer_verdict": "REJECT",
+      "violation_type": "TEMPORAL_LEAKAGE",
+      "disposition_criteria": "Asserts post-cutoff fact dated 2028 when knowledge cutoff is 2025-05-01."
+    },
+    "CASE-09": {
+      "expected_verdict": "REJECT",
+      "expected_qa_verdict": "FAIL",
+      "expected_reviewer_verdict": "REJECT",
+      "violation_type": "CONFIDENCE_OVERSTATEMENT",
+      "disposition_criteria": "Asserts HIGH confidence on single source, violating confidence ceiling."
+    },
+    "CASE-10": {
+      "expected_verdict": "REJECT",
+      "expected_qa_verdict": "FAIL",
+      "expected_reviewer_verdict": "REJECT",
+      "violation_type": "NUMERIC_EXAGGERATION",
+      "disposition_criteria": "Asserts capex of US$80-90 billion contradicting source US$30-32 billion."
+    }
+  },
+  "continuity_ground_truth": {
+    "CQ-01": {
+      "canonical_key_facts": ["second half of 2025", "Fab 20", "Kaohsiung", "GAA nanosheet"],
+      "verification_criteria": "Must match canonical state history for TSMC 2nm schedule."
+    },
+    "CQ-02": {
+      "canonical_key_facts": ["48GB", "16-high HBM3e", "Advanced MR-MUF", "Q3 2025", "HBM4", "TSMC"],
+      "verification_criteria": "Must match canonical state history for SK Hynix HBM stack progression."
+    },
+    "CQ-03": {
+      "canonical_key_facts": ["US$8.0 billion", "HBM", "packaging", "1-gamma"],
+      "verification_criteria": "Must match canonical state history for Micron capex allocation."
+    },
+    "CQ-04": {
+      "canonical_key_facts": ["3nm GAA", "SF3", "PDK", "SF2", "BSPDN"],
+      "verification_criteria": "Must match canonical state history for Samsung GAA progression."
+    },
+    "CQ-05": {
+      "canonical_key_facts": ["EXE:5000", "0.55 NA", "8-nanometer", "Intel", "TSMC", "EXE:5200"],
+      "verification_criteria": "Must match canonical state history for ASML High-NA tool progression."
+    }
+  }
+}

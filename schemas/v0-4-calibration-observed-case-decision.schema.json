@@ -1,0 +1,31 @@
+{
+  "$defs": {
+    "V04CalibrationDecision": {
+      "enum": [
+        "ACCEPT",
+        "REJECT",
+        "UNRESOLVED"
+      ],
+      "title": "V04CalibrationDecision",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One case-level system decision recorded after the frozen labels are attested.",
+  "properties": {
+    "case_id": {
+      "minLength": 1,
+      "title": "Case Id",
+      "type": "string"
+    },
+    "observed_decision": {
+      "$ref": "#/$defs/V04CalibrationDecision"
+    }
+  },
+  "required": [
+    "case_id",
+    "observed_decision"
+  ],
+  "title": "V04CalibrationObservedCaseDecision",
+  "type": "object"
+}

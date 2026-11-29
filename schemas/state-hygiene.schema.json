@@ -1,0 +1,396 @@
+{
+  "$defs": {
+    "LinkRelation": {
+      "description": "Semantic relation from owner (dependent) to target (dependency).",
+      "enum": [
+        "supports",
+        "contradicts",
+        "qualifies",
+        "depends_on"
+      ],
+      "title": "LinkRelation",
+      "type": "string"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "StateHygieneFinding": {
+      "additionalProperties": false,
+      "description": "One explainable State hygiene issue.",
+      "properties": {
+        "finding_id": {
+          "pattern": "^state-hygiene-finding-[0-9a-f]{24}$",
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "finding_type": {
+          "$ref": "#/$defs/StateHygieneFindingType"
+        },
+        "object_id": {
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "object_kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "object_revision": {
+          "minimum": 1,
+          "title": "Object Revision",
+          "type": "integer"
+        },
+        "observed_facts": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Observed Facts",
+          "type": "array"
+        },
+        "path_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Path Ids",
+          "type": "array"
+        },
+        "proposed_diff_scope": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Proposed Diff Scope",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "related_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "related_object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Related Object Id"
+        },
+        "related_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Related Revision"
+        },
+        "required_qa_gate": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Required Qa Gate",
+          "type": "array"
+        },
+        "resolution": {
+          "$ref": "#/$defs/StateHygieneResolution"
+        }
+      },
+      "required": [
+        "finding_id",
+        "finding_type",
+        "resolution",
+        "object_id",
+        "object_revision",
+        "object_kind",
+        "observed_facts",
+        "reason",
+        "proposed_diff_scope",
+        "required_qa_gate"
+      ],
+      "title": "StateHygieneFinding",
+      "type": "object"
+    },
+    "StateHygieneFindingType": {
+      "description": "The bounded class of State issue identified by the hygiene report.",
+      "enum": [
+        "unsupported_high_confidence",
+        "invalid_dependency",
+        "orphan_object",
+        "stale_open_question",
+        "relation_revision_inconsistency"
+      ],
+      "title": "StateHygieneFindingType",
+      "type": "string"
+    },
+    "StateHygieneRepairProposal": {
+      "additionalProperties": false,
+      "description": "A bounded, non-executable proposal for a human-reviewed State diff.",
+      "properties": {
+        "finding_id": {
+          "pattern": "^state-hygiene-finding-[0-9a-f]{24}$",
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "finding_type": {
+          "$ref": "#/$defs/StateHygieneFindingType"
+        },
+        "observed_facts": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Observed Facts",
+          "type": "array"
+        },
+        "proposed_diff_scope": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Proposed Diff Scope",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "repair_proposal_id": {
+          "pattern": "^state-hygiene-repair-[0-9a-f]{24}$",
+          "title": "Repair Proposal Id",
+          "type": "string"
+        },
+        "required_qa_gate": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Required Qa Gate",
+          "type": "array"
+        },
+        "resolution": {
+          "$ref": "#/$defs/StateHygieneResolution"
+        },
+        "source_bindings": {
+          "items": {
+            "$ref": "#/$defs/StateHygieneSourceBinding"
+          },
+          "minItems": 1,
+          "title": "Source Bindings",
+          "type": "array"
+        },
+        "target_object_id": {
+          "minLength": 1,
+          "title": "Target Object Id",
+          "type": "string"
+        },
+        "target_revision": {
+          "minimum": 1,
+          "title": "Target Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "repair_proposal_id",
+        "finding_id",
+        "finding_type",
+        "resolution",
+        "target_object_id",
+        "target_revision",
+        "source_bindings",
+        "observed_facts",
+        "reason",
+        "proposed_diff_scope",
+        "required_qa_gate"
+      ],
+      "title": "StateHygieneRepairProposal",
+      "type": "object"
+    },
+    "StateHygieneResolution": {
+      "description": "Whether the finding is confirmed from State or remains unresolved.",
+      "enum": [
+        "confirmed_absence",
+        "unresolved"
+      ],
+      "title": "StateHygieneResolution",
+      "type": "string"
+    },
+    "StateHygieneSourceBinding": {
+      "additionalProperties": false,
+      "description": "A revision-qualified State object used to ground a repair proposal.",
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "object_id": {
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "path_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path Id"
+        },
+        "relation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LinkRelation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision"
+      ],
+      "title": "StateHygieneSourceBinding",
+      "type": "object"
+    },
+    "StateHygieneSummary": {
+      "additionalProperties": false,
+      "description": "Stable counts that make the hygiene report auditable.",
+      "properties": {
+        "active_object_count": {
+          "minimum": 0,
+          "title": "Active Object Count",
+          "type": "integer"
+        },
+        "confirmed_absence_count": {
+          "minimum": 0,
+          "title": "Confirmed Absence Count",
+          "type": "integer"
+        },
+        "finding_count": {
+          "minimum": 0,
+          "title": "Finding Count",
+          "type": "integer"
+        },
+        "repair_proposal_count": {
+          "minimum": 0,
+          "title": "Repair Proposal Count",
+          "type": "integer"
+        },
+        "unresolved_count": {
+          "minimum": 0,
+          "title": "Unresolved Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "active_object_count",
+        "finding_count",
+        "repair_proposal_count",
+        "confirmed_absence_count",
+        "unresolved_count"
+      ],
+      "title": "StateHygieneSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Stable JSON envelope for the read-only State hygiene CLI.",
+  "properties": {
+    "explanation": {
+      "minLength": 1,
+      "title": "Explanation",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/StateHygieneFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "repair_proposals": {
+      "items": {
+        "$ref": "#/$defs/StateHygieneRepairProposal"
+      },
+      "title": "Repair Proposals",
+      "type": "array"
+    },
+    "state_version": {
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    },
+    "status": {
+      "pattern": "^(ok|empty)$",
+      "title": "Status",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/StateHygieneSummary"
+    },
+    "topic_id": {
+      "minLength": 1,
+      "title": "Topic Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "topic_id",
+    "state_version",
+    "summary",
+    "explanation"
+  ],
+  "title": "StateHygieneResult",
+  "type": "object"
+}

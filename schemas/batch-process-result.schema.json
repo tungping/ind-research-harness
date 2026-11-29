@@ -1,0 +1,790 @@
+{
+  "$defs": {
+    "BatchItemRecord": {
+      "additionalProperties": false,
+      "description": "Persisted output of the W4 ordered pipeline for one input.",
+      "properties": {
+        "active_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Active Seconds",
+          "type": "integer"
+        },
+        "batch_id": {
+          "minLength": 1,
+          "title": "Batch Id",
+          "type": "string"
+        },
+        "byte_size": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Byte Size",
+          "type": "integer"
+        },
+        "canonical_url": {
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "dedup_representative": {
+          "default": false,
+          "title": "Dedup Representative",
+          "type": "boolean"
+        },
+        "deferred_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deferred Reason"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        },
+        "extracted_artifact_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extracted Artifact Hash"
+        },
+        "extracted_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extracted Sha256"
+        },
+        "http_cache_identity": {
+          "title": "Http Cache Identity",
+          "type": "string"
+        },
+        "item_id": {
+          "minLength": 1,
+          "title": "Item Id",
+          "type": "string"
+        },
+        "locator": {
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        },
+        "observation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation Id"
+        },
+        "provenance_group_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provenance Group Id"
+        },
+        "raw_artifact_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Artifact Hash"
+        },
+        "raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Sha256"
+        },
+        "result_class": {
+          "$ref": "#/$defs/FetchResultClass"
+        },
+        "snapshot_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Snapshot Id"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/BatchItemState"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "updated_at": {
+          "title": "Updated At",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "batch_id",
+        "source_id",
+        "url",
+        "canonical_url",
+        "http_cache_identity",
+        "locator",
+        "state",
+        "result_class",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "BatchItemRecord",
+      "type": "object"
+    },
+    "BatchItemState": {
+      "description": "Durable lifecycle of one batch input.",
+      "enum": [
+        "queued",
+        "deferred",
+        "processed",
+        "exact_duplicate",
+        "no_change",
+        "failed",
+        "partial"
+      ],
+      "title": "BatchItemState",
+      "type": "string"
+    },
+    "BatchQuota": {
+      "additionalProperties": false,
+      "description": "Hard per-batch limits persisted with the batch control row.",
+      "properties": {
+        "max_active_seconds": {
+          "default": 3600,
+          "minimum": 1,
+          "title": "Max Active Seconds",
+          "type": "integer"
+        },
+        "max_downstream_research_count": {
+          "default": 10,
+          "minimum": 0,
+          "title": "Max Downstream Research Count",
+          "type": "integer"
+        },
+        "max_total_bytes": {
+          "default": 50000000,
+          "minimum": 1,
+          "title": "Max Total Bytes",
+          "type": "integer"
+        },
+        "max_url_count": {
+          "default": 100,
+          "minimum": 1,
+          "title": "Max Url Count",
+          "type": "integer"
+        }
+      },
+      "title": "BatchQuota",
+      "type": "object"
+    },
+    "BatchRun": {
+      "additionalProperties": false,
+      "description": "Durable W4 batch summary and quota ledger.",
+      "properties": {
+        "active_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Active Seconds",
+          "type": "integer"
+        },
+        "batch_id": {
+          "minLength": 1,
+          "title": "Batch Id",
+          "type": "string"
+        },
+        "candidate_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Candidate Count",
+          "type": "integer"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "dedup_policy": {
+          "$ref": "#/$defs/DedupPolicy"
+        },
+        "deferred_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Deferred Count",
+          "type": "integer"
+        },
+        "downstream_research_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Downstream Research Count",
+          "type": "integer"
+        },
+        "exact_duplicate_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Exact Duplicate Count",
+          "type": "integer"
+        },
+        "failed_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Failed Count",
+          "type": "integer"
+        },
+        "independent_source_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Independent Source Count",
+          "type": "integer"
+        },
+        "near_duplicate_group_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Near Duplicate Group Count",
+          "type": "integer"
+        },
+        "no_change_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "No Change Count",
+          "type": "integer"
+        },
+        "quotas": {
+          "$ref": "#/$defs/BatchQuota"
+        },
+        "status": {
+          "$ref": "#/$defs/BatchStatus",
+          "default": "empty"
+        },
+        "success_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Success Count",
+          "type": "integer"
+        },
+        "total_bytes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Total Bytes",
+          "type": "integer"
+        },
+        "updated_at": {
+          "title": "Updated At",
+          "type": "string"
+        },
+        "url_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Url Count",
+          "type": "integer"
+        },
+        "window_id": {
+          "minLength": 1,
+          "title": "Window Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "batch_id",
+        "window_id",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "BatchRun",
+      "type": "object"
+    },
+    "BatchStatus": {
+      "description": "Terminal classification for one W4 batch.",
+      "enum": [
+        "empty",
+        "no_change",
+        "completed",
+        "partial",
+        "failed"
+      ],
+      "title": "BatchStatus",
+      "type": "string"
+    },
+    "DedupCandidateRecord": {
+      "additionalProperties": false,
+      "description": "Persisted exact/near candidate with explicit anti-assertion flags.",
+      "properties": {
+        "algorithm_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Algorithm Version",
+          "type": "string"
+        },
+        "batch_item_id": {
+          "minLength": 1,
+          "title": "Batch Item Id",
+          "type": "string"
+        },
+        "candidate_group_id": {
+          "minLength": 1,
+          "title": "Candidate Group Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "counts_as_independent_source": {
+          "default": false,
+          "title": "Counts As Independent Source",
+          "type": "boolean"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "matched_item_id": {
+          "minLength": 1,
+          "title": "Matched Item Id",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/DedupRelation"
+        },
+        "same_event_asserted": {
+          "default": false,
+          "title": "Same Event Asserted",
+          "type": "boolean"
+        },
+        "same_fact_asserted": {
+          "default": false,
+          "title": "Same Fact Asserted",
+          "type": "boolean"
+        },
+        "score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "threshold": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "batch_item_id",
+        "matched_item_id",
+        "relation",
+        "score",
+        "threshold",
+        "algorithm_version",
+        "candidate_group_id",
+        "created_at"
+      ],
+      "title": "DedupCandidateRecord",
+      "type": "object"
+    },
+    "DedupPolicy": {
+      "additionalProperties": false,
+      "description": "Immutable policy inputs used by the W4 candidate graph.",
+      "properties": {
+        "algorithm_version": {
+          "default": "char-ngram-simhash-jaccard-v1",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Algorithm Version",
+          "type": "string"
+        },
+        "ngram_size": {
+          "default": 3,
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Ngram Size",
+          "type": "integer"
+        },
+        "normalization_version": {
+          "default": "nfkc-casefold-whitespace-v1",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Normalization Version",
+          "type": "string"
+        },
+        "policy_version": {
+          "default": "w4-dedup-policy-v2",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "score_composition": {
+          "default": "mean(jaccard,simhash_hamming_similarity)",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Score Composition",
+          "type": "string"
+        },
+        "threshold": {
+          "default": 0.82,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "title": "DedupPolicy",
+      "type": "object"
+    },
+    "DedupRelation": {
+      "description": "A candidate relationship, never a semantic assertion.",
+      "enum": [
+        "exact_duplicate",
+        "near_duplicate"
+      ],
+      "title": "DedupRelation",
+      "type": "string"
+    },
+    "FetchResultClass": {
+      "enum": [
+        "success",
+        "no_change",
+        "retryable",
+        "failed",
+        "rejected",
+        "unknown_acceptance"
+      ],
+      "title": "FetchResultClass",
+      "type": "string"
+    },
+    "ProvenanceGroupRecord": {
+      "additionalProperties": false,
+      "description": "Persisted source relationship classification with an explanation.",
+      "properties": {
+        "algorithm_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Algorithm Version",
+          "type": "string"
+        },
+        "attribution_source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attribution Source Id"
+        },
+        "batch_item_id": {
+          "minLength": 1,
+          "title": "Batch Item Id",
+          "type": "string"
+        },
+        "canonical_link": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Link"
+        },
+        "canonical_url": {
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "group_id": {
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "rationale": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "related_source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Related Source Id"
+        },
+        "relation": {
+          "$ref": "#/$defs/ProvenanceRelation"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "batch_item_id",
+        "source_id",
+        "relation",
+        "canonical_url",
+        "rationale",
+        "algorithm_version",
+        "created_at"
+      ],
+      "title": "ProvenanceGroupRecord",
+      "type": "object"
+    },
+    "ProvenanceRelation": {
+      "description": "Explicitly separated source/provenance relationships.",
+      "enum": [
+        "none",
+        "same_site_update",
+        "cross_site_repost",
+        "explicit_attribution",
+        "possible_syndication"
+      ],
+      "title": "ProvenanceRelation",
+      "type": "string"
+    },
+    "TriageAction": {
+      "description": "Categorization action resulting from observation triage.",
+      "enum": [
+        "ignore",
+        "record",
+        "analyze",
+        "research",
+        "defer"
+      ],
+      "title": "TriageAction",
+      "type": "string"
+    },
+    "TriageDispatchState": {
+      "description": "Whether a triage decision was safely handed to an existing pipeline.",
+      "enum": [
+        "auto_terminal",
+        "pending_downstream",
+        "dispatching",
+        "pending_reconciliation",
+        "dispatched",
+        "rejected"
+      ],
+      "title": "TriageDispatchState",
+      "type": "string"
+    },
+    "TriageRecord": {
+      "additionalProperties": false,
+      "description": "Versioned, explainable W4 triage decision.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/TriageAction"
+        },
+        "batch_item_id": {
+          "minLength": 1,
+          "title": "Batch Item Id",
+          "type": "string"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "decision_id": {
+          "minLength": 1,
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "dispatch_key": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Dispatch Key",
+          "type": "string"
+        },
+        "dispatch_state": {
+          "$ref": "#/$defs/TriageDispatchState"
+        },
+        "downstream_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Downstream Run Id"
+        },
+        "input_digest": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Input Digest",
+          "type": "string"
+        },
+        "observation_id": {
+          "minLength": 1,
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "rule_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Rule Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision_id",
+        "batch_item_id",
+        "observation_id",
+        "action",
+        "rule_id",
+        "rule_version",
+        "input_digest",
+        "reason",
+        "dispatch_state",
+        "dispatch_key",
+        "created_at"
+      ],
+      "title": "TriageRecord",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Stable result returned by one idempotent W4 batch pass.",
+  "properties": {
+    "batch": {
+      "$ref": "#/$defs/BatchRun"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/DedupCandidateRecord"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/BatchItemRecord"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "provenance_groups": {
+      "items": {
+        "$ref": "#/$defs/ProvenanceGroupRecord"
+      },
+      "title": "Provenance Groups",
+      "type": "array"
+    },
+    "stage_trace": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Stage Trace",
+      "type": "object"
+    },
+    "triage": {
+      "items": {
+        "$ref": "#/$defs/TriageRecord"
+      },
+      "title": "Triage",
+      "type": "array"
+    }
+  },
+  "required": [
+    "batch"
+  ],
+  "title": "BatchProcessResult",
+  "type": "object"
+}

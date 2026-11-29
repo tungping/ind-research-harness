@@ -1,0 +1,116 @@
+# Built-in DomainPack: patent invalidity, FTO, and technical due-diligence research.
+
+schema_version = "irh-domain-pack.v1"
+domain_id = "patent-tech-dd"
+playbook_id = "patent-tech-dd-claims"
+playbook_version = "patent-tech-dd-v0.1.0"
+name = "专利无效宣告与技术尽职调查"
+analyst_role = "patent invalidity, FTO, and technical due-diligence analyst"
+
+[triage]
+falsifier = [
+  "invalidated",
+  "prior art",
+  "post-filing disclosure",
+  "non-infringement",
+  "rejected under 102",
+  "rejected under 103",
+  "claim cancelled",
+  "无效宣告",
+  "全部无效",
+  "现有技术抗辩",
+  "不侵权",
+  "公开日存疑",
+]
+analyze = [
+  "independent claim",
+  "claim 1",
+  "priority date",
+  "filing date",
+  "embodiment",
+  "distinguishing feature",
+  "royalty rate",
+  "独立权利要求",
+  "优先权日",
+  "申请日",
+  "区别技术特征",
+  "技术效果",
+  "实施例",
+]
+record = [
+  "uspto",
+  "cnipa",
+  "epo",
+  "wipo",
+  "ptab",
+  "ipc",
+  "cpc",
+  "assignee",
+  "examiner",
+  "审查意见",
+  "同族专利",
+  "对比文件",
+  "专利权人",
+]
+
+[normalization]
+default_fiscal_quarter_offset = 0
+
+[normalization.fiscal_quarter_offsets]
+
+[normalization.units]
+"nm"  = { group = "length_scale", scale = "1" }
+"um"  = { group = "length_scale", scale = "1000" }
+"mm"  = { group = "length_scale", scale = "1000000" }
+"hz"  = { group = "frequency_hz", scale = "1" }
+"khz" = { group = "frequency_hz", scale = "1000" }
+"mhz" = { group = "frequency_hz", scale = "1000000" }
+"ghz" = { group = "frequency_hz", scale = "1000000000" }
+"%"   = { group = "ratio_pct", scale = "1" }
+"pct" = { group = "ratio_pct", scale = "1" }
+"bps" = { group = "ratio_pct", scale = "0.01" }
+
+[normalization.share]
+max_total = "100.5"
+markers = ["royalty share", "patent pool share", "专利池份额", "许可份额"]
+units = ["%"]
+
+[anomaly]
+threshold_id = "patent-tech-dd-relative-change"
+threshold_version = "patent-tech-dd-v0.1.0"
+comparison = "absolute_relative_change"
+minimum_relative_change = "0.15"
+
+[anomaly.label_thresholds]
+"royalty rate" = "0.05"
+"claim scope" = "0.10"
+
+[[checks]]
+check_slug = "subject-identity"
+category = "subject_identity"
+instruction = "Identify the patent publication number, jurisdiction, assignee, and target product or reference document before comparing claims."
+completion_evidence = "A dated locator and a written result for the subject_identity check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "claim-element-mapping"
+category = "core_specification"
+instruction = "Map each independent claim element and technical feature against the cited specification embodiment or prior-art disclosure."
+completion_evidence = "A dated locator and a written result for the core_specification check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "priority-date-cutoff"
+category = "time_basis"
+instruction = "Verify that any prior-art reference cited against novelty/inventive step was publicly available before the target patent priority or filing date."
+completion_evidence = "A dated locator and a written result for the time_basis check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "metric-units"
+category = "metric_units"
+instruction = "Preserve exact numerical ranges, physical dimensions, frequencies, and tolerances recited in the claims and embodiments."
+completion_evidence = "A dated locator and a written result for the metric_units check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "first-party-priority"
+category = "first_party_priority"
+instruction = "Prioritize official patent register grants, file wrappers, PTAB/CNIPA decisions, and IEEE/standard specifications over secondary summaries."
+completion_evidence = "A dated locator and a written result for the first_party_priority check, or an explicit not-applicable explanation."

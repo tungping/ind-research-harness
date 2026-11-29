@@ -1,0 +1,366 @@
+{
+  "$defs": {
+    "CanonicalLink": {
+      "additionalProperties": false,
+      "description": "Directed link from owner (dependent) to target (dependency).",
+      "properties": {
+        "owner_id": {
+          "title": "Owner Id",
+          "type": "string"
+        },
+        "owner_revision": {
+          "minimum": 1,
+          "title": "Owner Revision",
+          "type": "integer"
+        },
+        "qa_record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qa Record Id"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/LinkRelation"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "target_revision": {
+          "minimum": 1,
+          "title": "Target Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "owner_id",
+        "owner_revision",
+        "target_id",
+        "target_revision",
+        "relation",
+        "rationale"
+      ],
+      "title": "CanonicalLink",
+      "type": "object"
+    },
+    "CanonicalRevision": {
+      "additionalProperties": false,
+      "description": "A versioned snapshot of a canonical knowledge object.",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceLevel",
+          "default": "unknown"
+        },
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        },
+        "retraction_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retraction Reason"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "search_text": {
+          "default": "",
+          "title": "Search Text",
+          "type": "string"
+        },
+        "superseded_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Superseded By"
+        },
+        "topic_id": {
+          "title": "Topic Id",
+          "type": "string"
+        },
+        "validity": {
+          "$ref": "#/$defs/ValidityStatus",
+          "default": "active"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "kind",
+        "topic_id",
+        "payload"
+      ],
+      "title": "CanonicalRevision",
+      "type": "object"
+    },
+    "ConfidenceLevel": {
+      "description": "Discrete ordered confidence level.",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceLevel",
+      "type": "string"
+    },
+    "CreateRevisionOp": {
+      "additionalProperties": false,
+      "description": "Operation creating or updating a canonical revision with its explicit links.",
+      "properties": {
+        "links": {
+          "items": {
+            "$ref": "#/$defs/CanonicalLink"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "op": {
+          "const": "create_revision",
+          "default": "create_revision",
+          "title": "Op",
+          "type": "string"
+        },
+        "revision": {
+          "$ref": "#/$defs/CanonicalRevision"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "title": "CreateRevisionOp",
+      "type": "object"
+    },
+    "LinkRelation": {
+      "description": "Semantic relation from owner (dependent) to target (dependency).",
+      "enum": [
+        "supports",
+        "contradicts",
+        "qualifies",
+        "depends_on"
+      ],
+      "title": "LinkRelation",
+      "type": "string"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "RetractOp": {
+      "additionalProperties": false,
+      "description": "Operation retracting an existing canonical object.",
+      "properties": {
+        "justifying_evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Justifying Evidence Id"
+        },
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "retract",
+          "default": "retract",
+          "title": "Op",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "target_revision": {
+          "minimum": 1,
+          "title": "Target Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "object_id",
+        "target_revision",
+        "reason"
+      ],
+      "title": "RetractOp",
+      "type": "object"
+    },
+    "SupersedeOp": {
+      "additionalProperties": false,
+      "description": "Operation replacing an existing canonical object with another.",
+      "properties": {
+        "new_object_id": {
+          "title": "New Object Id",
+          "type": "string"
+        },
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "old_revision": {
+          "minimum": 1,
+          "title": "Old Revision",
+          "type": "integer"
+        },
+        "op": {
+          "const": "supersede",
+          "default": "supersede",
+          "title": "Op",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_id",
+        "old_revision",
+        "new_object_id",
+        "reason"
+      ],
+      "title": "SupersedeOp",
+      "type": "object"
+    },
+    "ValidityStatus": {
+      "description": "Validity state of a canonical revision.",
+      "enum": [
+        "active",
+        "needs_review",
+        "retracted",
+        "superseded"
+      ],
+      "title": "ValidityStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Atomic proposal of state changes against a base state version.",
+  "properties": {
+    "base_state_version": {
+      "minimum": 0,
+      "title": "Base State Version",
+      "type": "integer"
+    },
+    "diff_id": {
+      "title": "Diff Id",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "operations": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "create_revision": "#/$defs/CreateRevisionOp",
+            "retract": "#/$defs/RetractOp",
+            "supersede": "#/$defs/SupersedeOp"
+          },
+          "propertyName": "op"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/CreateRevisionOp"
+          },
+          {
+            "$ref": "#/$defs/RetractOp"
+          },
+          {
+            "$ref": "#/$defs/SupersedeOp"
+          }
+        ]
+      },
+      "title": "Operations",
+      "type": "array"
+    },
+    "policy_version": {
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "qa_record_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Qa Record Digest"
+    },
+    "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+    },
+    "simulated": {
+      "default": false,
+      "title": "Simulated",
+      "type": "boolean"
+    },
+    "topic_id": {
+      "title": "Topic Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "diff_id",
+    "topic_id",
+    "base_state_version",
+    "policy_version",
+    "idempotency_key"
+  ],
+  "title": "StateDiff",
+  "type": "object"
+}

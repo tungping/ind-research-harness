@@ -1,0 +1,238 @@
+{
+  "$defs": {
+    "FailureCause": {
+      "additionalProperties": false,
+      "description": "One analyst-assigned cause with structured RunRecord evidence.",
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/FailureCauseCategory"
+        },
+        "evidence_record_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Record Ids",
+          "type": "array"
+        },
+        "rationale": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "rationale",
+        "evidence_record_ids"
+      ],
+      "title": "FailureCause",
+      "type": "object"
+    },
+    "FailureCauseCategory": {
+      "enum": [
+        "retrieval",
+        "contract",
+        "executor",
+        "qa",
+        "state",
+        "policy"
+      ],
+      "title": "FailureCauseCategory",
+      "type": "string"
+    },
+    "FailureEventKind": {
+      "enum": [
+        "failure",
+        "partial_success",
+        "false_acceptance"
+      ],
+      "title": "FailureEventKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Caller-authored failure assessment; it never changes Research State.",
+  "properties": {
+    "attempt_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Attempt Count",
+      "type": "integer"
+    },
+    "classification_change_reason": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Classification Change Reason"
+    },
+    "contract_id": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Contract Id"
+    },
+    "contract_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Contract Version"
+    },
+    "contributing_causes": {
+      "items": {
+        "$ref": "#/$defs/FailureCause"
+      },
+      "title": "Contributing Causes",
+      "type": "array"
+    },
+    "cost_amount": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cost Amount"
+    },
+    "cost_currency": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Z]{3}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cost Currency"
+    },
+    "event_kind": {
+      "$ref": "#/$defs/FailureEventKind"
+    },
+    "failure_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Failure Id",
+      "type": "string"
+    },
+    "incident_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Incident Ids",
+      "type": "array"
+    },
+    "next_step": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Next Step",
+      "type": "string"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "policy_id": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy Id"
+    },
+    "policy_version": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy Version"
+    },
+    "primary_cause": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FailureCause"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "run_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "unattributed_reason": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unattributed Reason"
+    }
+  },
+  "required": [
+    "failure_id",
+    "run_id",
+    "event_kind",
+    "occurred_at",
+    "next_step"
+  ],
+  "title": "FailureAttributionRequest",
+  "type": "object"
+}

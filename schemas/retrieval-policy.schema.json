@@ -1,0 +1,97 @@
+{
+  "additionalProperties": false,
+  "description": "Bounded request policy for one probe operation.\n\n``allow_insecure_loopback_http_for_tests`` is deliberately false by\ndefault and only has an effect together with the source's persisted\ntest-only flag.  It is never inferred from the workspace mode.",
+  "properties": {
+    "allow_insecure_loopback_http_for_tests": {
+      "default": false,
+      "title": "Allow Insecure Loopback Http For Tests",
+      "type": "boolean"
+    },
+    "max_candidates_per_probe": {
+      "default": 256,
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Max Candidates Per Probe",
+      "type": "integer"
+    },
+    "max_dns_resolutions_per_probe": {
+      "default": 1024,
+      "maximum": 20000,
+      "minimum": 1,
+      "title": "Max Dns Resolutions Per Probe",
+      "type": "integer"
+    },
+    "max_redirects": {
+      "default": 5,
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Max Redirects",
+      "type": "integer"
+    },
+    "max_requests_per_probe": {
+      "default": 8,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Requests Per Probe",
+      "type": "integer"
+    },
+    "max_response_header_value_length": {
+      "default": 512,
+      "maximum": 8192,
+      "minimum": 1,
+      "title": "Max Response Header Value Length",
+      "type": "integer"
+    },
+    "max_retry_after_seconds": {
+      "default": 86400,
+      "maximum": 86400,
+      "minimum": 1,
+      "title": "Max Retry After Seconds",
+      "type": "integer"
+    },
+    "max_robots_bytes": {
+      "default": 256000,
+      "exclusiveMinimum": 0,
+      "maximum": 2000000,
+      "title": "Max Robots Bytes",
+      "type": "integer"
+    },
+    "per_host_interval_seconds": {
+      "default": 0.0,
+      "maximum": 3600,
+      "minimum": 0,
+      "title": "Per Host Interval Seconds",
+      "type": "number"
+    },
+    "request_timeout_seconds": {
+      "default": 15.0,
+      "exclusiveMinimum": 0,
+      "maximum": 120,
+      "title": "Request Timeout Seconds",
+      "type": "number"
+    },
+    "retry_after_default_seconds": {
+      "default": 60,
+      "maximum": 86400,
+      "minimum": 1,
+      "title": "Retry After Default Seconds",
+      "type": "integer"
+    },
+    "robots_cache_ttl_seconds": {
+      "default": 86400,
+      "maximum": 604800,
+      "minimum": 0,
+      "title": "Robots Cache Ttl Seconds",
+      "type": "integer"
+    },
+    "user_agent": {
+      "default": "irh/0.2",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "User Agent",
+      "type": "string"
+    }
+  },
+  "title": "RetrievalPolicy",
+  "type": "object"
+}

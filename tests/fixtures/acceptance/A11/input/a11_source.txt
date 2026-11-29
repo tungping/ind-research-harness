@@ -1,0 +1,1 @@
+Valid claims accepted while unverified claims are dropped.

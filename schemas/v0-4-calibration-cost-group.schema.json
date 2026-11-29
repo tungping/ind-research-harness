@@ -1,0 +1,84 @@
+{
+  "additionalProperties": false,
+  "description": "Exact amounts for supplied, persistence-verified rows sharing one ledger grain.",
+  "properties": {
+    "actual_total": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Actual Total"
+    },
+    "actual_unparsed_count": {
+      "minimum": 0,
+      "title": "Actual Unparsed Count",
+      "type": "integer"
+    },
+    "kind": {
+      "minLength": 1,
+      "title": "Kind",
+      "type": "string"
+    },
+    "ledger_status": {
+      "minLength": 1,
+      "title": "Ledger Status",
+      "type": "string"
+    },
+    "record_count": {
+      "minimum": 1,
+      "title": "Record Count",
+      "type": "integer"
+    },
+    "reserved_total": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reserved Total"
+    },
+    "reserved_unparsed_count": {
+      "minimum": 0,
+      "title": "Reserved Unparsed Count",
+      "type": "integer"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "unit": {
+      "minLength": 1,
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "kind",
+    "unit",
+    "ledger_status",
+    "record_count",
+    "reserved_total",
+    "actual_total",
+    "reserved_unparsed_count",
+    "actual_unparsed_count"
+  ],
+  "title": "V04CalibrationCostGroup",
+  "type": "object"
+}

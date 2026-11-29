@@ -1,0 +1,31 @@
+{
+  "$defs": {
+    "V04CalibrationContinuityJudgment": {
+      "enum": [
+        "VERIFIED",
+        "FAILED",
+        "UNRESOLVED"
+      ],
+      "title": "V04CalibrationContinuityJudgment",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Observed independent verification for a preregistered critical question.",
+  "properties": {
+    "judgment": {
+      "$ref": "#/$defs/V04CalibrationContinuityJudgment"
+    },
+    "question_id": {
+      "minLength": 1,
+      "title": "Question Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "question_id",
+    "judgment"
+  ],
+  "title": "V04CalibrationContinuityResult",
+  "type": "object"
+}

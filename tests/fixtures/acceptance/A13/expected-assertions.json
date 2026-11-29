@@ -1,0 +1,35 @@
+{
+  "case_id": "A13",
+  "expected_lifecycle": "FINISHED",
+  "expected_resolution": "REJECTED",
+  "expected_disposition": "REJECTED",
+  "assertions": [
+    {
+      "type": "resolution_equals",
+      "expected_value": "REJECTED"
+    },
+    {
+      "type": "disposition_equals",
+      "expected_value": "REJECTED"
+    },
+    {
+      "type": "gate_verified",
+      "target_id": "INGEST-PATH-TRAVERSAL"
+    },
+    {
+      "type": "gate_verified",
+      "target_id": "EXCHANGE-GUARD-01"
+    },
+    {
+      "type": "max_active_count",
+      "expected_value": 0
+    }
+  ],
+  "not_run": [
+    "G-REAL-01",
+    "G-REAL-02",
+    "G-REAL-03",
+    "G-REAL-04",
+    "G-REAL-05"
+  ]
+}

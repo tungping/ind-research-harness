@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "Independent pre-outcome attestation bound to the exact evaluation-set bytes.",
+  "properties": {
+    "attested_at": {
+      "format": "date-time",
+      "title": "Attested At",
+      "type": "string"
+    },
+    "contract_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Contract Sha256",
+      "type": "string"
+    },
+    "decision": {
+      "const": "PRE_OUTCOME_SCOPE_CONFIRMED",
+      "title": "Decision",
+      "type": "string"
+    },
+    "evaluation_set_id": {
+      "minLength": 1,
+      "title": "Evaluation Set Id",
+      "type": "string"
+    },
+    "evaluation_set_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Evaluation Set Sha256",
+      "type": "string"
+    },
+    "independent_reviewer_id": {
+      "minLength": 1,
+      "title": "Independent Reviewer Id",
+      "type": "string"
+    },
+    "independent_reviewer_record_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Independent Reviewer Record Sha256",
+      "type": "string"
+    },
+    "independent_reviewer_reference": {
+      "minLength": 1,
+      "title": "Independent Reviewer Reference",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "v0.4.wp4.evaluation-set-attestation.v1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "evaluation_set_id",
+    "evaluation_set_sha256",
+    "contract_sha256",
+    "independent_reviewer_id",
+    "attested_at",
+    "decision",
+    "independent_reviewer_reference",
+    "independent_reviewer_record_sha256"
+  ],
+  "title": "V04CalibrationEvaluationSetAttestation",
+  "type": "object"
+}

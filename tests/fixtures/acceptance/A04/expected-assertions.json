@@ -1,0 +1,31 @@
+{
+  "case_id": "A04",
+  "expected_lifecycle": "FINISHED",
+  "expected_resolution": "COMMITTED",
+  "expected_disposition": "committed",
+  "assertions": [
+    {
+      "type": "object_active",
+      "target_id": "clm-a04"
+    },
+    {
+      "type": "min_active_count",
+      "expected_value": 2
+    },
+    {
+      "type": "gate_verified",
+      "target_id": "TEMPORAL-ASOF-01"
+    },
+    {
+      "type": "disposition_equals",
+      "expected_value": "committed"
+    }
+  ],
+  "not_run": [
+    "G-REAL-01",
+    "G-REAL-02",
+    "G-REAL-03",
+    "G-REAL-04",
+    "G-REAL-05"
+  ]
+}

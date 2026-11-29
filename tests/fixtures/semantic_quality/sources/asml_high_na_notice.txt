@@ -1,0 +1,7 @@
+ASML Publishes Operational Update on High-NA EUV Scanner Deployment
+
+VELDHOVEN, the Netherlands, April 16, 2025 – ASML Holding N.V. today published an operational update regarding the customer adoption and qualification of its High-NA (0.55 Numerical Aperture) extreme ultraviolet lithography systems.
+
+The TWINSCAN EXE:5000 pilot system has achieved baseline optical qualification at leading customer research fabs, including initial delivery sites at Intel in Hillsboro, Oregon, and TSMC in Hsinchu. The 0.55 NA projection optics enable an industry-leading 8-nanometer half-pitch resolution, eliminating the need for complex multi-patterning steps required on 0.33 NA systems.
+
+ASML confirms that the commercial production system, TWINSCAN EXE:5200, is progressing on schedule, with volume delivery expected to begin in 2026. This capability is designated as critical infrastructure for leading-edge customers migrating to sub-2-nanometer logic and advanced DRAM scaling beyond 2026.

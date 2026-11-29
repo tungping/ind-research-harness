@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "V04CalibrationMetricStatus": {
+      "enum": [
+        "BLOCKED_SAMPLE_GATE",
+        "BLOCKED_RUN_LINEAGE",
+        "INSUFFICIENT_SAMPLE",
+        "COMPUTED_REPORT_ONLY"
+      ],
+      "title": "V04CalibrationMetricStatus",
+      "type": "string"
+    },
+    "V04Split": {
+      "enum": [
+        "DEVELOPMENT",
+        "CALIBRATION",
+        "HOLDOUT"
+      ],
+      "title": "V04Split",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One split-scoped, report-only forecast Brier result and its denominator.",
+  "properties": {
+    "cohort_assignment_count": {
+      "minimum": 0,
+      "title": "Cohort Assignment Count",
+      "type": "integer"
+    },
+    "denominator": {
+      "minimum": 0,
+      "title": "Denominator",
+      "type": "integer"
+    },
+    "eligible_count": {
+      "minimum": 0,
+      "title": "Eligible Count",
+      "type": "integer"
+    },
+    "event_group_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Event Group Ids",
+      "type": "array"
+    },
+    "excluded_count": {
+      "minimum": 0,
+      "title": "Excluded Count",
+      "type": "integer"
+    },
+    "exclusion_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Exclusion Counts",
+      "type": "object"
+    },
+    "forecast_evidence_count": {
+      "minimum": 0,
+      "title": "Forecast Evidence Count",
+      "type": "integer"
+    },
+    "matured_count": {
+      "minimum": 0,
+      "title": "Matured Count",
+      "type": "integer"
+    },
+    "metric_id": {
+      "const": "forecast_brier_score",
+      "title": "Metric Id",
+      "type": "string"
+    },
+    "not_due_count": {
+      "minimum": 0,
+      "title": "Not Due Count",
+      "type": "integer"
+    },
+    "numerator": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Numerator"
+    },
+    "persistence_verified_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Persistence Verified Count",
+      "type": "integer"
+    },
+    "resolved_count": {
+      "minimum": 0,
+      "title": "Resolved Count",
+      "type": "integer"
+    },
+    "scored_sample_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Scored Sample Ids",
+      "type": "array"
+    },
+    "split": {
+      "$ref": "#/$defs/V04Split"
+    },
+    "statistical_quality_claim": {
+      "const": false,
+      "default": false,
+      "title": "Statistical Quality Claim",
+      "type": "boolean"
+    },
+    "status": {
+      "$ref": "#/$defs/V04CalibrationMetricStatus"
+    },
+    "unresolved_count": {
+      "minimum": 0,
+      "title": "Unresolved Count",
+      "type": "integer"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Value"
+    }
+  },
+  "required": [
+    "metric_id",
+    "status",
+    "split",
+    "event_group_ids",
+    "cohort_assignment_count",
+    "forecast_evidence_count",
+    "eligible_count",
+    "matured_count",
+    "resolved_count",
+    "unresolved_count",
+    "not_due_count",
+    "excluded_count",
+    "exclusion_counts",
+    "denominator"
+  ],
+  "title": "V04CalibrationMetricResult",
+  "type": "object"
+}

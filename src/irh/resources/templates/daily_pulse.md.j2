@@ -1,0 +1,198 @@
+# Industry Research Harness - Daily Pulse
+
+**主题**: {{ header.topic_name }} (`{{ header.topic_id }}`)  
+**工作空间模式**: `{{ header.mode.value }}`  
+**报告时间窗口**: `{{ header.window }}`  
+**时区**: `{{ header.timezone }}`  
+**知识截止时间**: `{{ header.knowledge_cutoff }}`  
+**基准状态版本**: `v{{ header.state_version }}`  
+**生成时间**: `{{ header.build_time }}`  
+{% if header.incremental %}
+**有效窗口**: [{{ header.window_start }}, {{ header.window_end }})；cutoff 之后不计入已知结果。
+**不可变构建 ID**: `{{ build_id }}`；模板 window-1.0
+{% endif %}
+
+{% if synthetic_sample_disclaimer %}
+> [!IMPORTANT]
+> **【合成样本声明】** 本报告包含基于离线测试集或模拟数据生成的内容，仅用于协议与状态验证，不构成真实市场分析或投资建议。
+{% endif %}
+{% if offline_boundary_disclaimer %}
+> [!NOTE]
+> **【离线工程边界声明】** 本工作空间运行于离线工程模式，未连接实时网络及外部大模型执行器。所有认知演进均基于本地摄取与受控交接。
+{% endif %}
+
+---
+
+## 1. 摄取与研究覆盖度 (Coverage Status)
+
+- **覆盖状态判定**: `{{ coverage.category.value }}`
+{% if header.incremental %}
+- **说明**: {{ coverage.summary_text }}
+{% else %}
+{% if coverage.category.value == "NO_NEW_MATERIALS" %}
+- **说明**: 本窗口期内未扫描或导入新的输入资料。
+{% elif coverage.category.value == "UNVERIFIED_MATERIALS" %}
+- **说明**: 本窗口期内发现新增原始材料，但尚未完成确定性核验或仍在等待研究处理。
+{% elif coverage.category.value == "RESEARCHED_NO_CHANGE" %}
+- **说明**: 本窗口期内已对输入资料完成完整研究与 QA 核验，确认现有认知充分，无重大状态变化。
+{% elif coverage.category.value == "CHANGES_CONFIRMED" %}
+- **说明**: 本窗口期内完成研究与验证，确认认知状态发生推进或更正。
+{% endif %}
+{% endif %}
+- **扫描资料总数**: {{ coverage.scanned_sources_count }}
+- **成功入库快照**: {{ coverage.ingested_count }}
+- **处理失败资料**: {{ coverage.failed_count }}
+- **执行研究 Run 数量**: {{ coverage.total_runs_count }}
+{% if coverage.pending_relay_runs %}
+- **等待外部交接/评审的任务 (WAITING)**:
+{% for prun in coverage.pending_relay_runs %}
+  - `{{ prun }}`
+{% endfor %}
+{% endif %}
+
+---
+
+## 2. 本期确认的状态变化 (Confirmed Cognition Changes)
+
+{% if confirmed_changes %}
+| 对象 ID | 类型 | 变更性质 | 有效性 | 信心等级 | 依据与理由 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+{% for ch in confirmed_changes %}
+| `{{ ch.object_id }}` (r{{ ch.revision }}) | {{ ch.kind.value }} | {{ ch.change_kind }} | `{{ ch.new_validity.value }}` | `{{ ch.new_confidence.value }}` | {{ ch.statement }} {% if ch.rationale %}(*{{ ch.rationale }}*){% endif %} |
+{% endfor %}
+
+### 依据定位与证据出处
+{% for ch in confirmed_changes %}
+{% if ch.supporting_evidence_locators %}
+- **`{{ ch.object_id }}`**:
+{% for loc in ch.supporting_evidence_locators %}
+  - 定位: `{{ loc }}`
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% else %}
+*本期未产生新增或更正的认知对象。*
+{% endif %}
+
+---
+
+## 3. 投资研究边界与含义 (Investment Research Boundary)
+
+> [!CAUTION]
+> **行业事实与投资含义严格隔离**：IRH 系统严格区分行业运行客观事实与资本市场估值判断。
+
+{% if investment_boundary.has_investment_basis %}
+### 投资含义分析
+{% for obs in investment_boundary.observations %}
+- {{ obs }}
+{% endfor %}
+{% else %}
+- **当前状态**: **未决 (UNRESOLVED)**
+- **未决原因**: {{ investment_boundary.unresolved_reason }}
+- **禁止推断**: 严禁由行业供需或技术事实直接推导买入/卖出评级、目标价或高估/低估结论。
+{% endif %}
+
+---
+
+## 4. 当前核心认知与假设 (Active Theses)
+{% if header.incremental %}
+*以下仅为 cutoff / v{{ header.state_version }} 时点背景，不是本期新增结论。*
+{% endif %}
+
+{% if active_theses %}
+{% for t in active_theses %}
+### 核心论点 `{{ t.thesis_id }}` (r{{ t.revision }})
+- **论点陈述**: {{ t.statement }}
+- **核心假说**: {{ t.hypothesis }}
+- **状态与信心**: 有效性 `{{ t.validity.value }}` | 信心等级 `{{ t.confidence.value }}`
+{% if t.competing_hypotheses %}
+- **竞争性假说**:
+{% for comp in t.competing_hypotheses %}
+  - {{ comp }}
+{% endfor %}
+{% endif %}
+{% if t.falsifiers %}
+- **证伪条件 (Falsifiers)**:
+{% for f in t.falsifiers %}
+  - ⚠️ {{ f }}
+{% endfor %}
+{% endif %}
+{% if t.supporting_claims %}
+- **支持性命题 (Claims)**: `{{ t.supporting_claims | join(', ') }}`
+{% endif %}
+{% if t.counter_claims %}
+- **矛盾/冲突命题**: `{{ t.counter_claims | join(', ') }}`
+{% endif %}
+
+{% endfor %}
+{% else %}
+*当前无活跃的核心论点。*
+{% endif %}
+
+---
+
+## 5. 反证与证伪监控清单 (Counter-Evidence Watchlist)
+
+{% if counter_evidence %}
+| 矛盾命题 ID | 目标论点/命题 | 反证内容 | 证据定位 | 矛盾理由 |
+| :--- | :--- | :--- | :--- | :--- |
+{% for ce in counter_evidence %}
+| `{{ ce.owner_id }}` | `{{ ce.target_id }}` | {{ ce.statement }} | `{{ ce.locator }}` | {{ ce.rationale }} |
+{% endfor %}
+{% else %}
+*当前未记录活跃的直接反证关系。*
+{% endif %}
+
+---
+
+## 6. 未决问题与触发条件 (Open Questions)
+
+{% if open_questions %}
+{% for q in open_questions %}
+- **问题 `{{ q.question_id }}`**: {{ q.question_text }}
+  - **所需证据**: {{ q.required_evidence }}
+  - **触发/解决条件**: {{ q.trigger_condition }}
+{% endfor %}
+{% else %}
+*当前无未决研究问题。*
+{% endif %}
+
+---
+{% if header.incremental %}
+## 7. 本期新增与修订材料（不是新事件或已确认结论）
+{% for m in materials %}
+- {{ m.title }} — `{{ m.snapshot_id }}` / `{{ m.source_id }}`
+  - {{ m.disposition }} / {{ m.material_status }}；publisher={{ m.publisher }}；URL={{ m.url }}
+  - published={{ m.published_temporal }}；acquired={{ m.acquired_at }}；available={{ m.available_at }}
+  - raw={{ m.raw_locator }}；raw_hash={{ m.raw_hash }}；body_hash={{ m.body_hash }}；observations={{ m.observation_ids }}
+  - integrity={{ m.artifacts_intact }}；limitations={{ m.limitations }}
+{% else %}
+*本期无可归入窗口的保存材料；不等于确认没有变化。*
+{% endfor %}
+
+### 时间未知（不计入本期分母）
+{% for m in unknown_time_materials %}
+- `{{ m.snapshot_id }}`：{{ m.title }} / {{ m.material_status }}；acquired={{ m.acquired_at }}；available={{ m.available_at }}
+{% else %}
+*无未知时间材料。*
+{% endfor %}
+
+## 8. 研究待办（不派发、不确认）
+{% for todo in research_todos %}
+- {{ todo }}
+{% else %}
+*无待办；不等于已完成研究。*
+{% endfor %}
+
+## 9. 窗口采集结果与分母
+- 分类计数：{{ collection_summary }}
+{% for row in collection_results %}
+- {{ row }}
+{% else %}
+*无本期采集记录；不可推断采集成功或 no-change。*
+{% endfor %}
+{% for limit in window_limits %}
+- 限制：{{ limit }}
+{% endfor %}
+{% endif %}
+{% if header.incremental %}*Generated by Industry Research Harness (IRH) Report Engine window-1.0*{% else %}*Generated by Industry Research Harness (IRH) Report Engine v1.0*{% endif %}

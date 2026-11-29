@@ -1,0 +1,119 @@
+# Built-in DomainPack: hardware and consumer electronics failure root-cause analysis (FA/RCA).
+
+schema_version = "irh-domain-pack.v1"
+domain_id = "failure-rca-qa"
+playbook_id = "failure-rca-qa-8d"
+playbook_version = "failure-rca-qa-v0.1.0"
+name = "硬件与消费电子失效根因分析（FA/RCA）"
+analyst_role = "hardware failure analysis (FA) and root-cause quality engineer"
+
+[triage]
+falsifier = [
+  "cannot reproduce",
+  "no fault found",
+  "nff",
+  "control group failed",
+  "capa ineffective",
+  "recurrence",
+  "未能复现",
+  "对照实验失败",
+  "改善无效",
+  "批次复发",
+]
+analyze = [
+  "failure rate",
+  "dppm",
+  "thd",
+  "impedance",
+  "insertion loss",
+  "snr",
+  "delamination",
+  "solder crack",
+  "root cause",
+  "失效率",
+  "不良率",
+  "频响",
+  "阻抗",
+  "总谐波失真",
+  "根因",
+  "机理",
+]
+record = [
+  "8d report",
+  "capa",
+  "fmea",
+  "lot number",
+  "x-ray",
+  "sem",
+  "acoustic chamber",
+  "burn-in",
+  "失效分析报告",
+  "批次号",
+  "消音室",
+  "可靠性测试",
+  "纠正预防措施",
+]
+
+[normalization]
+default_fiscal_quarter_offset = 0
+
+[normalization.fiscal_quarter_offsets]
+
+[normalization.units]
+"dppm"  = { group = "defect_ratio", scale = "1" }
+"ppm"   = { group = "defect_ratio", scale = "1" }
+"%"     = { group = "defect_ratio", scale = "10000" }
+"pct"   = { group = "defect_ratio", scale = "10000" }
+"db"    = { group = "acoustic_db", scale = "1" }
+"dbspl" = { group = "acoustic_db", scale = "1" }
+"mohm"  = { group = "electrical_ohm", scale = "0.001" }
+"ohm"   = { group = "electrical_ohm", scale = "1" }
+"kohm"  = { group = "electrical_ohm", scale = "1000" }
+"hz"    = { group = "frequency_hz", scale = "1" }
+"khz"   = { group = "frequency_hz", scale = "1000" }
+
+[normalization.share]
+max_total = "100.5"
+markers = ["defect mode share", "pareto share", "不良模式占比", "失效分布占比"]
+units = ["%"]
+
+[anomaly]
+threshold_id = "failure-rca-qa-relative-change"
+threshold_version = "failure-rca-qa-v0.1.0"
+comparison = "absolute_relative_change"
+minimum_relative_change = "0.10"
+
+[anomaly.label_thresholds]
+"dppm" = "0.05"
+"failure rate" = "0.05"
+"thd" = "0.05"
+
+[[checks]]
+check_slug = "subject-identity"
+category = "subject_identity"
+instruction = "Identify the hardware SKU, component lot/date code, supplier, and test station before comparing failure evidence."
+completion_evidence = "A dated locator and a written result for the subject_identity check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "failure-mode-mechanism"
+category = "core_specification"
+instruction = "Record the exact physical failure mode, stress condition, acoustic/electrical signature, and reproduction path."
+completion_evidence = "A dated locator and a written result for the core_specification check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "time-basis"
+category = "time_basis"
+instruction = "Separate manufacturing lot date, stress-test duration/cycles, field return date, and CAPA cut-in lot effective date."
+completion_evidence = "A dated locator and a written result for the time_basis check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "metric-units"
+category = "metric_units"
+instruction = "Preserve exact measurement units (DPPM, %, dB, Ohm, Hz), sample size, and test fixture conditions."
+completion_evidence = "A dated locator and a written result for the metric_units check, or an explicit not-applicable explanation."
+
+[[checks]]
+check_slug = "first-party-priority"
+category = "first_party_priority"
+instruction = "Prioritize raw lab bench logs, 8D/FA reports, X-ray/SEM micrographs, and controlled A-B-A swap results over unverified verbal descriptions."
+completion_evidence = "A dated locator and a written result for the first_party_priority check, or an explicit not-applicable explanation."

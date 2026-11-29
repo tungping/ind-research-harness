@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "description": "Immutable policy inputs used by the W4 candidate graph.",
+  "properties": {
+    "algorithm_version": {
+      "default": "char-ngram-simhash-jaccard-v1",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Algorithm Version",
+      "type": "string"
+    },
+    "ngram_size": {
+      "default": 3,
+      "maximum": 64,
+      "minimum": 1,
+      "title": "Ngram Size",
+      "type": "integer"
+    },
+    "normalization_version": {
+      "default": "nfkc-casefold-whitespace-v1",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Normalization Version",
+      "type": "string"
+    },
+    "policy_version": {
+      "default": "w4-dedup-policy-v2",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "score_composition": {
+      "default": "mean(jaccard,simhash_hamming_similarity)",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Score Composition",
+      "type": "string"
+    },
+    "threshold": {
+      "default": 0.82,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Threshold",
+      "type": "number"
+    }
+  },
+  "title": "DedupPolicy",
+  "type": "object"
+}

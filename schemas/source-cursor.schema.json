@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "BreakerState": {
+      "enum": [
+        "closed",
+        "open",
+        "half_open"
+      ],
+      "title": "BreakerState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Per-source HTTP cache and circuit-breaker state.",
+  "properties": {
+    "breaker_open_until": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Breaker Open Until"
+    },
+    "breaker_probe_until": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Breaker Probe Until"
+    },
+    "breaker_state": {
+      "$ref": "#/$defs/BreakerState",
+      "default": "closed"
+    },
+    "consecutive_failures": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Consecutive Failures",
+      "type": "integer"
+    },
+    "etag": {
+      "anyOf": [
+        {
+          "maxLength": 512,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Etag"
+    },
+    "last_attempt_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Attempt At"
+    },
+    "last_content_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Content Hash"
+    },
+    "last_modified": {
+      "anyOf": [
+        {
+          "maxLength": 512,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Modified"
+    },
+    "last_success_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Success At"
+    },
+    "next_eligible_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Next Eligible At"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_id"
+  ],
+  "title": "SourceCursor",
+  "type": "object"
+}

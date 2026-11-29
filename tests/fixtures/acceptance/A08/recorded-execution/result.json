@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a08",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a08",
+      "title": "Title A08",
+      "statement": "Server OEM cancels projected high-density memory orders.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a08:2026-09",
+          "snapshot_id": "snap-a08",
+          "locator": "p.1",
+          "text_hash": "3ef41e4ba3a5ba920c8b8b99a21e4daff4edcdc7ad49e839a436c17786ff85ab",
+          "quote": "Server OEM cancels projected high-density memory orders."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a08",
+      "title": "Thesis A08",
+      "statement": "Core conclusion for A08: Server OEM cancels projected high-density memory orders.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A08"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a08",
+      "target_id": "clm-a08",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A08"
+}

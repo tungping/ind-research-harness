@@ -1,0 +1,1 @@
+Coverage manifest documents complete and missing file scans.

@@ -1,0 +1,99 @@
+{
+  "$defs": {
+    "FetchTaskState": {
+      "enum": [
+        "queued",
+        "leased",
+        "completed",
+        "deferred",
+        "failed",
+        "paused"
+      ],
+      "title": "FetchTaskState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Durable unit of source retrieval work.",
+  "properties": {
+    "attempt_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Attempt Count",
+      "type": "integer"
+    },
+    "canonical_url": {
+      "minLength": 1,
+      "title": "Canonical Url",
+      "type": "string"
+    },
+    "lease_owner": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lease Owner"
+    },
+    "lease_until": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lease Until"
+    },
+    "lease_version": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Lease Version",
+      "type": "integer"
+    },
+    "priority": {
+      "default": 0,
+      "title": "Priority",
+      "type": "integer"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/FetchTaskState",
+      "default": "queued"
+    },
+    "task_id": {
+      "minLength": 1,
+      "title": "Task Id",
+      "type": "string"
+    },
+    "url": {
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "window_id": {
+      "minLength": 1,
+      "title": "Window Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "task_id",
+    "source_id",
+    "window_id",
+    "url",
+    "canonical_url"
+  ],
+  "title": "FetchTask",
+  "type": "object"
+}

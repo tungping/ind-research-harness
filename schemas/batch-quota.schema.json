@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "description": "Hard per-batch limits persisted with the batch control row.",
+  "properties": {
+    "max_active_seconds": {
+      "default": 3600,
+      "minimum": 1,
+      "title": "Max Active Seconds",
+      "type": "integer"
+    },
+    "max_downstream_research_count": {
+      "default": 10,
+      "minimum": 0,
+      "title": "Max Downstream Research Count",
+      "type": "integer"
+    },
+    "max_total_bytes": {
+      "default": 50000000,
+      "minimum": 1,
+      "title": "Max Total Bytes",
+      "type": "integer"
+    },
+    "max_url_count": {
+      "default": 100,
+      "minimum": 1,
+      "title": "Max Url Count",
+      "type": "integer"
+    }
+  },
+  "title": "BatchQuota",
+  "type": "object"
+}

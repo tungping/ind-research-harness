@@ -1,0 +1,1 @@
+Manifest checks reject forbidden relative path traversal.

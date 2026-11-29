@@ -1,0 +1,457 @@
+{
+  "$defs": {
+    "ConfidenceLevel": {
+      "description": "Discrete ordered confidence level.",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceLevel",
+      "type": "string"
+    },
+    "IndustryGraphEdge": {
+      "additionalProperties": false,
+      "description": "An explicit CanonicalLink and its current target-resolution status.",
+      "properties": {
+        "owner_id": {
+          "minLength": 1,
+          "title": "Owner Id",
+          "type": "string"
+        },
+        "owner_revision": {
+          "minimum": 1,
+          "title": "Owner Revision",
+          "type": "integer"
+        },
+        "qa_record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qa Record Id"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/LinkRelation"
+        },
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        },
+        "target_revision": {
+          "minimum": 1,
+          "title": "Target Revision",
+          "type": "integer"
+        },
+        "target_status": {
+          "$ref": "#/$defs/IndustryGraphTargetStatus"
+        },
+        "unresolved_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IndustryGraphUnresolvedReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "owner_id",
+        "owner_revision",
+        "target_id",
+        "target_revision",
+        "relation",
+        "rationale",
+        "target_status"
+      ],
+      "title": "IndustryGraphEdge",
+      "type": "object"
+    },
+    "IndustryGraphEvidencePath": {
+      "additionalProperties": false,
+      "description": "A deterministic owner-to-target trace from Claim/Thesis to provenance.",
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/IndustryGraphEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "explanation": {
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/IndustryGraphNodeRef"
+          },
+          "minItems": 1,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "path_id": {
+          "pattern": "^graph-path-[0-9a-f]{24}$",
+          "title": "Path Id",
+          "type": "string"
+        },
+        "start_kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "start_object_id": {
+          "minLength": 1,
+          "title": "Start Object Id",
+          "type": "string"
+        },
+        "start_revision": {
+          "minimum": 1,
+          "title": "Start Revision",
+          "type": "integer"
+        },
+        "status": {
+          "$ref": "#/$defs/IndustryGraphPathStatus"
+        },
+        "terminal_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "terminal_object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Terminal Object Id"
+        },
+        "terminal_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Terminal Revision"
+        },
+        "unresolved_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IndustryGraphUnresolvedReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unresolved_target_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unresolved Target Id"
+        },
+        "unresolved_target_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unresolved Target Revision"
+        }
+      },
+      "required": [
+        "path_id",
+        "start_object_id",
+        "start_revision",
+        "start_kind",
+        "status",
+        "nodes",
+        "explanation"
+      ],
+      "title": "IndustryGraphEvidencePath",
+      "type": "object"
+    },
+    "IndustryGraphNode": {
+      "additionalProperties": false,
+      "description": "A current active canonical object in the graph snapshot.",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceLevel"
+        },
+        "display_text": {
+          "minLength": 1,
+          "title": "Display Text",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "object_id": {
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "topic_id": {
+          "minLength": 1,
+          "title": "Topic Id",
+          "type": "string"
+        },
+        "validity": {
+          "$ref": "#/$defs/ValidityStatus"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "kind",
+        "topic_id",
+        "validity",
+        "confidence",
+        "display_text"
+      ],
+      "title": "IndustryGraphNode",
+      "type": "object"
+    },
+    "IndustryGraphNodeRef": {
+      "additionalProperties": false,
+      "description": "A compact revision-qualified node reference used in evidence paths.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "object_id": {
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "kind"
+      ],
+      "title": "IndustryGraphNodeRef",
+      "type": "object"
+    },
+    "IndustryGraphPathStatus": {
+      "description": "Whether an evidence path reaches a real provenance object.",
+      "enum": [
+        "observed",
+        "unresolved"
+      ],
+      "title": "IndustryGraphPathStatus",
+      "type": "string"
+    },
+    "IndustryGraphSummary": {
+      "additionalProperties": false,
+      "description": "Stable counts explaining what the graph snapshot contains and omits.",
+      "properties": {
+        "edge_count": {
+          "minimum": 0,
+          "title": "Edge Count",
+          "type": "integer"
+        },
+        "excluded_object_count": {
+          "minimum": 0,
+          "title": "Excluded Object Count",
+          "type": "integer"
+        },
+        "node_count": {
+          "minimum": 0,
+          "title": "Node Count",
+          "type": "integer"
+        },
+        "observed_path_count": {
+          "minimum": 0,
+          "title": "Observed Path Count",
+          "type": "integer"
+        },
+        "unresolved_edge_count": {
+          "minimum": 0,
+          "title": "Unresolved Edge Count",
+          "type": "integer"
+        },
+        "unresolved_path_count": {
+          "minimum": 0,
+          "title": "Unresolved Path Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node_count",
+        "edge_count",
+        "observed_path_count",
+        "unresolved_path_count",
+        "unresolved_edge_count",
+        "excluded_object_count"
+      ],
+      "title": "IndustryGraphSummary",
+      "type": "object"
+    },
+    "IndustryGraphTargetStatus": {
+      "description": "Whether an explicit edge target resolves to the current graph snapshot.",
+      "enum": [
+        "present",
+        "unresolved"
+      ],
+      "title": "IndustryGraphTargetStatus",
+      "type": "string"
+    },
+    "IndustryGraphUnresolvedReason": {
+      "description": "Why an explicit graph edge or evidence path cannot be resolved.",
+      "enum": [
+        "missing_object",
+        "stale_revision",
+        "inactive_object",
+        "cross_topic_object",
+        "no_provenance_terminal",
+        "cycle_detected"
+      ],
+      "title": "IndustryGraphUnresolvedReason",
+      "type": "string"
+    },
+    "LinkRelation": {
+      "description": "Semantic relation from owner (dependent) to target (dependency).",
+      "enum": [
+        "supports",
+        "contradicts",
+        "qualifies",
+        "depends_on"
+      ],
+      "title": "LinkRelation",
+      "type": "string"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "ValidityStatus": {
+      "description": "Validity state of a canonical revision.",
+      "enum": [
+        "active",
+        "needs_review",
+        "retracted",
+        "superseded"
+      ],
+      "title": "ValidityStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Stable JSON envelope for the read-only industry graph CLI.",
+  "properties": {
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/IndustryGraphEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "evidence_paths": {
+      "items": {
+        "$ref": "#/$defs/IndustryGraphEvidencePath"
+      },
+      "title": "Evidence Paths",
+      "type": "array"
+    },
+    "explanation": {
+      "minLength": 1,
+      "title": "Explanation",
+      "type": "string"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/IndustryGraphNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "state_version": {
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    },
+    "status": {
+      "pattern": "^(ok|empty)$",
+      "title": "Status",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/IndustryGraphSummary"
+    },
+    "topic_id": {
+      "minLength": 1,
+      "title": "Topic Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "topic_id",
+    "state_version",
+    "summary",
+    "explanation"
+  ],
+  "title": "IndustryGraphResult",
+  "type": "object"
+}

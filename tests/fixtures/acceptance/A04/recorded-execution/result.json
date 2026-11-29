@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a04",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a04",
+      "title": "Title A04",
+      "statement": "Product specification sheet revised for rev 2 in Q3.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a04:2026-09",
+          "snapshot_id": "snap-a04",
+          "locator": "p.1",
+          "text_hash": "74c540eae8b90a720cf569e59e2433fc2d4eb88844b95a7e16144cd5ad208408",
+          "quote": "Product specification sheet revised for rev 2 in Q3."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a04",
+      "title": "Thesis A04",
+      "statement": "Core conclusion for A04: Product specification sheet revised for rev 2 in Q3.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A04"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a04",
+      "target_id": "clm-a04",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A04"
+}

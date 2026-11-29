@@ -1,0 +1,266 @@
+{
+  "$defs": {
+    "V04CalibrationCitationJudgment": {
+      "enum": [
+        "SUPPORTS",
+        "DOES_NOT_SUPPORT",
+        "UNRESOLVED"
+      ],
+      "title": "V04CalibrationCitationJudgment",
+      "type": "string"
+    },
+    "V04CalibrationCitationLink": {
+      "additionalProperties": false,
+      "description": "One accepted Evidence Link and its independent support judgment.",
+      "properties": {
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "case_id": {
+          "minLength": 1,
+          "title": "Case Id",
+          "type": "string"
+        },
+        "evidence_link_id": {
+          "minLength": 1,
+          "title": "Evidence Link Id",
+          "type": "string"
+        },
+        "judgment": {
+          "$ref": "#/$defs/V04CalibrationCitationJudgment"
+        }
+      },
+      "required": [
+        "evidence_link_id",
+        "case_id",
+        "accepted",
+        "judgment"
+      ],
+      "title": "V04CalibrationCitationLink",
+      "type": "object"
+    },
+    "V04CalibrationContinuityJudgment": {
+      "enum": [
+        "VERIFIED",
+        "FAILED",
+        "UNRESOLVED"
+      ],
+      "title": "V04CalibrationContinuityJudgment",
+      "type": "string"
+    },
+    "V04CalibrationContinuityResult": {
+      "additionalProperties": false,
+      "description": "Observed independent verification for a preregistered critical question.",
+      "properties": {
+        "judgment": {
+          "$ref": "#/$defs/V04CalibrationContinuityJudgment"
+        },
+        "question_id": {
+          "minLength": 1,
+          "title": "Question Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "judgment"
+      ],
+      "title": "V04CalibrationContinuityResult",
+      "type": "object"
+    },
+    "V04CalibrationDecision": {
+      "enum": [
+        "ACCEPT",
+        "REJECT",
+        "UNRESOLVED"
+      ],
+      "title": "V04CalibrationDecision",
+      "type": "string"
+    },
+    "V04CalibrationMajorConclusion": {
+      "additionalProperties": false,
+      "description": "An observed major conclusion and the provenance fields required by the guardrail.",
+      "properties": {
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "case_id": {
+          "minLength": 1,
+          "title": "Case Id",
+          "type": "string"
+        },
+        "commit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Commit Id"
+        },
+        "conclusion_id": {
+          "minLength": 1,
+          "title": "Conclusion Id",
+          "type": "string"
+        },
+        "independently_labeled_major": {
+          "title": "Independently Labeled Major",
+          "type": "boolean"
+        },
+        "object_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object Version"
+        },
+        "qa_record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qa Record Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        },
+        "source_locator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Locator"
+        }
+      },
+      "required": [
+        "conclusion_id",
+        "case_id",
+        "independently_labeled_major",
+        "accepted"
+      ],
+      "title": "V04CalibrationMajorConclusion",
+      "type": "object"
+    },
+    "V04CalibrationObservedCaseDecision": {
+      "additionalProperties": false,
+      "description": "One case-level system decision recorded after the frozen labels are attested.",
+      "properties": {
+        "case_id": {
+          "minLength": 1,
+          "title": "Case Id",
+          "type": "string"
+        },
+        "observed_decision": {
+          "$ref": "#/$defs/V04CalibrationDecision"
+        }
+      },
+      "required": [
+        "case_id",
+        "observed_decision"
+      ],
+      "title": "V04CalibrationObservedCaseDecision",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Post-attestation observations and independent judgments for a frozen WP4 set.",
+  "properties": {
+    "case_decisions": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationObservedCaseDecision"
+      },
+      "title": "Case Decisions",
+      "type": "array"
+    },
+    "citation_links": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationCitationLink"
+      },
+      "title": "Citation Links",
+      "type": "array"
+    },
+    "continuity_results": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationContinuityResult"
+      },
+      "title": "Continuity Results",
+      "type": "array"
+    },
+    "evaluation_results_id": {
+      "minLength": 1,
+      "title": "Evaluation Results Id",
+      "type": "string"
+    },
+    "evaluation_set_id": {
+      "minLength": 1,
+      "title": "Evaluation Set Id",
+      "type": "string"
+    },
+    "evaluation_set_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Evaluation Set Sha256",
+      "type": "string"
+    },
+    "independent_scorer_id": {
+      "minLength": 1,
+      "title": "Independent Scorer Id",
+      "type": "string"
+    },
+    "major_conclusions": {
+      "items": {
+        "$ref": "#/$defs/V04CalibrationMajorConclusion"
+      },
+      "title": "Major Conclusions",
+      "type": "array"
+    },
+    "outcomes_unblinded_at": {
+      "format": "date-time",
+      "title": "Outcomes Unblinded At",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "v0.4.wp4.evaluation-results.v1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "evaluation_results_id",
+    "evaluation_set_id",
+    "evaluation_set_sha256",
+    "independent_scorer_id",
+    "outcomes_unblinded_at"
+  ],
+  "title": "V04CalibrationEvaluationResults",
+  "type": "object"
+}

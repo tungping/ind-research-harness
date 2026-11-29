@@ -1,0 +1,303 @@
+{
+  "components": {
+    "schemas": {
+      "DomainListResponse": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "domains": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "count",
+          "domains"
+        ],
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "builtin_domain_count": {
+            "type": "integer"
+          },
+          "builtin_domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "builtin_domains"
+        ],
+        "type": "object"
+      },
+      "QAEvaluateRequest": {
+        "properties": {
+          "contract": {
+            "type": "object"
+          },
+          "persist": {
+            "default": false,
+            "type": "boolean"
+          },
+          "result_package": {
+            "type": "object"
+          },
+          "workspace_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "result_package"
+        ],
+        "type": "object"
+      },
+      "ResearchAskRequest": {
+        "properties": {
+          "auto_web_search": {
+            "default": false,
+            "type": "boolean"
+          },
+          "depth": {
+            "default": "standard",
+            "enum": [
+              "quick",
+              "standard",
+              "deep"
+            ],
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "workspace_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "RESTful & Dify Custom Tool adapter for Industry Research Harness (IRH): read-only Canonical State inspection, multi-industry DomainPacks, competing scenarios (Bull/Base/Bear) & cross-period metric matrix, and 5-stage deterministic QA verification.",
+    "title": "IRH Epistemic Research Harness Tool Service",
+    "version": "0.6.1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/domains": {
+      "get": {
+        "operationId": "listIrhDomainPacks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainListResponse"
+                }
+              }
+            },
+            "description": "List of available DomainPacks"
+          }
+        },
+        "summary": "List built-in declarative industry DomainPacks"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getIrhServiceHealth",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Service health and built-in DomainPack IDs"
+          }
+        },
+        "summary": "Check IRH service health and available DomainPacks"
+      }
+    },
+    "/qa/evaluate": {
+      "post": {
+        "operationId": "evaluateIrhDeterministicQa",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QAEvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Structured 5-stage QA report"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Run 5-stage deterministic QA on a ResearchContract and ResultPackage"
+      }
+    },
+    "/research/ask": {
+      "post": {
+        "operationId": "runIrhBoundedInquiry",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchAskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Research workflow execution result and state transition"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Trigger a bounded 5-stage research inquiry in an IRH workspace"
+      }
+    },
+    "/workspace/scenarios-matrix": {
+      "get": {
+        "operationId": "getIrhScenariosAndMetricMatrix",
+        "parameters": [
+          {
+            "description": "Filesystem path to the target IRH workspace directory",
+            "in": "query",
+            "name": "workspace_path",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional state version number (defaults to head)",
+            "in": "query",
+            "name": "state_version",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Competing scenarios and cross-period metric matrix"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Get competing scenarios (Bull/Base/Bear) and Entity x Metric x Period matrix"
+      }
+    },
+    "/workspace/status": {
+      "get": {
+        "operationId": "getIrhWorkspaceStatus",
+        "parameters": [
+          {
+            "description": "Filesystem path to the target IRH workspace directory",
+            "in": "query",
+            "name": "workspace_path",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Workspace status summary"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Query read-only workspace state version, materials, and active DomainPack"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000"
+    }
+  ]
+}

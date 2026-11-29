@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "ProvenanceRelation": {
+      "description": "Explicitly separated source/provenance relationships.",
+      "enum": [
+        "none",
+        "same_site_update",
+        "cross_site_repost",
+        "explicit_attribution",
+        "possible_syndication"
+      ],
+      "title": "ProvenanceRelation",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Persisted source relationship classification with an explanation.",
+  "properties": {
+    "algorithm_version": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Algorithm Version",
+      "type": "string"
+    },
+    "attribution_source_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Attribution Source Id"
+    },
+    "batch_item_id": {
+      "minLength": 1,
+      "title": "Batch Item Id",
+      "type": "string"
+    },
+    "canonical_link": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Canonical Link"
+    },
+    "canonical_url": {
+      "title": "Canonical Url",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "group_id": {
+      "minLength": 1,
+      "title": "Group Id",
+      "type": "string"
+    },
+    "rationale": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "related_source_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Related Source Id"
+    },
+    "relation": {
+      "$ref": "#/$defs/ProvenanceRelation"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "group_id",
+    "batch_item_id",
+    "source_id",
+    "relation",
+    "canonical_url",
+    "rationale",
+    "algorithm_version",
+    "created_at"
+  ],
+  "title": "ProvenanceGroupRecord",
+  "type": "object"
+}

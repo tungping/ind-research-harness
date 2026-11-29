@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a15",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a15",
+      "title": "Title A15",
+      "statement": "Coverage manifest documents complete and missing file scans.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a15:2026-09",
+          "snapshot_id": "snap-a15",
+          "locator": "p.1",
+          "text_hash": "8ff5a5a2a1e1ed2ddd0dc716a5130e14f1f145cbaafca0f294fd5c1cf39725c0",
+          "quote": "Coverage manifest documents complete and missing file scans."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a15",
+      "title": "Thesis A15",
+      "statement": "Core conclusion for A15: Coverage manifest documents complete and missing file scans.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A15"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a15",
+      "target_id": "clm-a15",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A15"
+}

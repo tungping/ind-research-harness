@@ -1,0 +1,74 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a06",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a06",
+      "title": "Title A06",
+      "statement": "Quarterly revenue reported as USD 30 Billion for Q2.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a06:2026-09",
+          "snapshot_id": "snap-a06",
+          "locator": "p.1",
+          "text_hash": "f188227e81dbd972fda5fcecf6a78c55b592ec986168db7391a0febb50565054",
+          "quote": "Quarterly revenue reported as USD 30 Billion for Q2.",
+          "numeric_fact": {
+            "raw_text": "KRW 999 Trillion",
+            "value": "999000000000000",
+            "unit": "KRW",
+            "currency": "KRW",
+            "period": "2026Q2"
+          }
+        }
+      ],
+      "numeric_facts": [
+        {
+          "raw_text": "KRW 999 Trillion",
+          "value": "999000000000000",
+          "unit": "KRW",
+          "currency": "KRW",
+          "period": "2026Q2"
+        }
+      ]
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a06",
+      "title": "Thesis A06",
+      "statement": "Core conclusion for A06: Quarterly revenue reported as USD 30 Billion for Q2.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A06"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a06",
+      "target_id": "clm-a06",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A06"
+}

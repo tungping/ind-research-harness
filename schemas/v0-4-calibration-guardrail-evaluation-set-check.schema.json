@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "V04CalibrationGuardrailSetStatus": {
+      "enum": [
+        "NOT_SUPPLIED",
+        "NOT_FROZEN",
+        "SYNTHETIC_TEST_ONLY",
+        "ATTESTATION_UNVERIFIED",
+        "INSUFFICIENT_SAMPLE",
+        "FROZEN_AND_ATTESTED",
+        "RESULTS_NOT_SUPPLIED",
+        "RESULTS_INCOMPLETE"
+      ],
+      "title": "V04CalibrationGuardrailSetStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Integrity and floor summary for the frozen inputs and bound observations.",
+  "properties": {
+    "case_count": {
+      "minimum": 0,
+      "title": "Case Count",
+      "type": "integer"
+    },
+    "critical_question_count": {
+      "minimum": 0,
+      "title": "Critical Question Count",
+      "type": "integer"
+    },
+    "evaluation_results_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evaluation Results Id"
+    },
+    "evaluation_results_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evaluation Results Sha256"
+    },
+    "evaluation_set_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evaluation Set Id"
+    },
+    "expected_accept_count": {
+      "minimum": 0,
+      "title": "Expected Accept Count",
+      "type": "integer"
+    },
+    "expected_reject_count": {
+      "minimum": 0,
+      "title": "Expected Reject Count",
+      "type": "integer"
+    },
+    "independent_reviewer_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Independent Reviewer Id"
+    },
+    "independent_scorer_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Independent Scorer Id"
+    },
+    "missing_case_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Case Ids",
+      "type": "array"
+    },
+    "observed_case_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Observed Case Count",
+      "type": "integer"
+    },
+    "outcomes_unblinded_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Outcomes Unblinded At"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sha256"
+    },
+    "status": {
+      "$ref": "#/$defs/V04CalibrationGuardrailSetStatus"
+    }
+  },
+  "required": [
+    "status",
+    "case_count",
+    "expected_accept_count",
+    "expected_reject_count",
+    "critical_question_count",
+    "reason"
+  ],
+  "title": "V04CalibrationGuardrailEvaluationSetCheck",
+  "type": "object"
+}

@@ -1,0 +1,527 @@
+{
+  "$defs": {
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "numeric_fact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumericFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "reported_origin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reported Origin"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "text_hash": {
+          "title": "Text Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "snapshot_id",
+        "locator",
+        "text_hash",
+        "quote"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "ClaimType": {
+      "description": "Claim categories distinguishing fact from interpretation/forecast.",
+      "enum": [
+        "fact",
+        "source_statement",
+        "interpretation",
+        "causal",
+        "scenario",
+        "forecast"
+      ],
+      "title": "ClaimType",
+      "type": "string"
+    },
+    "Completeness": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "FAILED",
+        "WAITING"
+      ],
+      "title": "Completeness",
+      "type": "string"
+    },
+    "ConfidenceLevel": {
+      "description": "Discrete ordered confidence level.",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceLevel",
+      "type": "string"
+    },
+    "ExecutionUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "external_calls": {
+          "default": 0,
+          "title": "External Calls",
+          "type": "integer"
+        },
+        "tokens_used": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens Used"
+        }
+      },
+      "title": "ExecutionUsage",
+      "type": "object"
+    },
+    "LinkRelation": {
+      "description": "Semantic relation from owner (dependent) to target (dependency).",
+      "enum": [
+        "supports",
+        "contradicts",
+        "qualifies",
+        "depends_on"
+      ],
+      "title": "LinkRelation",
+      "type": "string"
+    },
+    "NumericFact": {
+      "additionalProperties": false,
+      "description": "Structured numeric fact preserving currency, unit, and period.",
+      "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period"
+        },
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "source_locator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Locator"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "description": "Decimal string representation, NaN/Infinity forbidden",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "raw_text",
+        "value",
+        "unit"
+      ],
+      "title": "NumericFact",
+      "type": "object"
+    },
+    "ProposedClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "claim_id": {
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "claim_type": {
+          "$ref": "#/$defs/ClaimType",
+          "default": "fact"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceLevel",
+          "default": "medium"
+        },
+        "numeric_facts": {
+          "items": {
+            "$ref": "#/$defs/NumericFact"
+          },
+          "title": "Numeric Facts",
+          "type": "array"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        }
+      },
+      "required": [
+        "claim_id",
+        "title",
+        "statement"
+      ],
+      "title": "ProposedClaim",
+      "type": "object"
+    },
+    "ProposedEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "modality": {
+          "default": "text",
+          "title": "Modality",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "quote_hash": {
+          "title": "Quote Hash",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "claim_id",
+        "snapshot_id",
+        "locator",
+        "quote",
+        "quote_hash"
+      ],
+      "title": "ProposedEvidence",
+      "type": "object"
+    },
+    "ProposedLink": {
+      "additionalProperties": false,
+      "properties": {
+        "relation": {
+          "$ref": "#/$defs/LinkRelation"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "weight": {
+          "default": "1.0",
+          "title": "Weight",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "target_id",
+        "relation"
+      ],
+      "title": "ProposedLink",
+      "type": "object"
+    },
+    "ProposedThesis": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceLevel",
+          "default": "medium"
+        },
+        "falsifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Falsifiers",
+          "type": "array"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        },
+        "thesis_id": {
+          "title": "Thesis Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "thesis_id",
+        "title",
+        "statement"
+      ],
+      "title": "ProposedThesis",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Normalized research result package returned by an executor.",
+  "properties": {
+    "cited_sources": {
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "title": "Cited Sources",
+      "type": "array"
+    },
+    "completeness": {
+      "$ref": "#/$defs/Completeness"
+    },
+    "contract_hash": {
+      "title": "Contract Hash",
+      "type": "string"
+    },
+    "contract_id": {
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "executor_id": {
+      "title": "Executor Id",
+      "type": "string"
+    },
+    "failed_searches": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Failed Searches",
+      "type": "array"
+    },
+    "falsifiers_identified": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Falsifiers Identified",
+      "type": "array"
+    },
+    "identified_gaps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Identified Gaps",
+      "type": "array"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    },
+    "proposed_claims": {
+      "items": {
+        "$ref": "#/$defs/ProposedClaim"
+      },
+      "title": "Proposed Claims",
+      "type": "array"
+    },
+    "proposed_evidence": {
+      "items": {
+        "$ref": "#/$defs/ProposedEvidence"
+      },
+      "title": "Proposed Evidence",
+      "type": "array"
+    },
+    "proposed_links": {
+      "items": {
+        "$ref": "#/$defs/ProposedLink"
+      },
+      "title": "Proposed Links",
+      "type": "array"
+    },
+    "proposed_theses": {
+      "items": {
+        "$ref": "#/$defs/ProposedThesis"
+      },
+      "title": "Proposed Theses",
+      "type": "array"
+    },
+    "questions_raised": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Questions Raised",
+      "type": "array"
+    },
+    "requirement_manifest": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Requirement Manifest",
+      "type": "object"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "simulated": {
+      "default": false,
+      "title": "Simulated",
+      "type": "boolean"
+    },
+    "unmet_requirements": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unmet Requirements",
+      "type": "array"
+    },
+    "usage": {
+      "$ref": "#/$defs/ExecutionUsage"
+    }
+  },
+  "required": [
+    "contract_id",
+    "contract_hash",
+    "run_id",
+    "executor_id",
+    "completeness"
+  ],
+  "title": "ResultPackage",
+  "type": "object"
+}

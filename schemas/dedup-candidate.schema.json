@@ -1,0 +1,90 @@
+{
+  "$defs": {
+    "DedupRelation": {
+      "description": "A candidate relationship, never a semantic assertion.",
+      "enum": [
+        "exact_duplicate",
+        "near_duplicate"
+      ],
+      "title": "DedupRelation",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Persisted exact/near candidate with explicit anti-assertion flags.",
+  "properties": {
+    "algorithm_version": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Algorithm Version",
+      "type": "string"
+    },
+    "batch_item_id": {
+      "minLength": 1,
+      "title": "Batch Item Id",
+      "type": "string"
+    },
+    "candidate_group_id": {
+      "minLength": 1,
+      "title": "Candidate Group Id",
+      "type": "string"
+    },
+    "candidate_id": {
+      "minLength": 1,
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "counts_as_independent_source": {
+      "default": false,
+      "title": "Counts As Independent Source",
+      "type": "boolean"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "matched_item_id": {
+      "minLength": 1,
+      "title": "Matched Item Id",
+      "type": "string"
+    },
+    "relation": {
+      "$ref": "#/$defs/DedupRelation"
+    },
+    "same_event_asserted": {
+      "default": false,
+      "title": "Same Event Asserted",
+      "type": "boolean"
+    },
+    "same_fact_asserted": {
+      "default": false,
+      "title": "Same Fact Asserted",
+      "type": "boolean"
+    },
+    "score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "number"
+    },
+    "threshold": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Threshold",
+      "type": "number"
+    }
+  },
+  "required": [
+    "candidate_id",
+    "batch_item_id",
+    "matched_item_id",
+    "relation",
+    "score",
+    "threshold",
+    "algorithm_version",
+    "candidate_group_id",
+    "created_at"
+  ],
+  "title": "DedupCandidateRecord",
+  "type": "object"
+}

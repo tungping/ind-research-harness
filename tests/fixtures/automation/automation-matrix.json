@@ -1,0 +1,172 @@
+{
+  "schema_version": "mvp-0.2-w6-automation-v3",
+  "suite_name": "automation",
+  "metadata": {
+    "contract_version": "w6-dedicated-node-v3",
+    "test_module": "tests/acceptance/test_w6_b_semantics.py",
+    "node_contract": "one_dedicated_pytest_node_with_assertions",
+    "evidence_policy": "preserve historical FAIL/BLOCKED/UNVERIFIED and write fresh reports"
+  },
+  "cases": [
+    {
+      "case_id": "B01",
+      "title": "重复 tick 只物化一个窗口和一组任务",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b01_tick_twice_has_one_window_task_and_pipeline_side_effect",
+      "input": {"same_schedule": true, "same_timestamp": "2026-09-13T10:30:00+00:00", "tick_count": 2},
+      "expected_state": {"second_tick": "no_due_window", "window_count": 1, "fetch_task_count": 1},
+      "expected_side_effects": ["one durable scheduled window", "one durable fetch task", "no duplicate effect"]
+    },
+    {
+      "case_id": "B02",
+      "title": "错过窗口按 latest/none 策略可解释追赶",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b02_missed_windows_follow_latest_and_none_policy_with_coverage",
+      "input": {"misfire_grace_seconds": 10800, "coalesce_policies": ["latest", "none"]},
+      "expected_state": {"latest_planned_window_count": 3, "latest_coalesced_count": 2, "none_created_count": 3},
+      "expected_side_effects": ["catch_up coverage persisted", "policy-specific window count"]
+    },
+    {
+      "case_id": "B03",
+      "title": "两个进程竞争时窗口物化保持单一所有者（一得一拒）",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b03_two_daemons_have_one_owner_and_no_second_side_effect",
+      "input": {"process_count": 2, "same_schedule": true, "shared_sqlite": true, "owner_race": "one_acquired_one_busy"},
+      "expected_state": {"scheduled_window_count": 1, "fetch_task_count": 1, "owner_outcomes": ["acquired", "busy"]},
+      "expected_side_effects": ["atomic owner race", "one owner acquires and one is rejected", "no duplicate window or task"]
+    },
+    {
+      "case_id": "B04",
+      "title": "worker 保存新 artifact 后崩溃，lease/reclaim 复用 hash",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b04_artifact_crash_recovery_reuses_hash_without_redownload_or_reimport",
+      "input": {"source_count": 1, "worker_limit": 1, "crash_point": "after_artifact_before_task_completion", "lease_reclaim_seconds": 301},
+      "expected_state": {"first_window": "running_with_live_lease", "recovered_window": "completed", "reused_artifact_count": 1, "fresh_retrieval_count": 0, "artifact_hash": "stable"},
+      "expected_side_effects": ["no second HTTP fetch", "one durable fetch attempt", "one batch item and one batch run", "no duplicate import"]
+    },
+    {
+      "case_id": "B05",
+      "title": "下游确认丢失进入 reconciliation 且不重复调用",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b05_commit_ack_loss_reconciles_stable_handoff_without_duplicate_commit",
+      "input": {"downstream_ack": "unknown", "stable_downstream_run_id": "known-run", "retry_count": 1, "reconciliation": "query_only"},
+      "expected_state": {"dispatch_state": "pending_reconciliation", "dispatcher_calls": 1, "reconciliation_call": "query_only"},
+      "expected_side_effects": ["durable reconciliation state", "no duplicate downstream dispatch", "runs/contracts/run_records do not grow during reconciliation"]
+    },
+    {
+      "case_id": "B06",
+      "title": "304 是成功的 no-change 且不制造空 artifact",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b06_conditional_304_is_no_change_without_empty_artifact",
+      "input": {"http_status": 304, "conditional_headers": true},
+      "expected_state": {"result_class": "no_change", "new_artifact": false},
+      "expected_side_effects": ["cache headers sent", "no empty body persisted"]
+    },
+    {
+      "case_id": "B07",
+      "title": "429 Retry-After 只暂停对应 source",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b07_429_retry_after_is_source_local_and_other_source_continues",
+      "input": {"http_status": 429, "retry_after_seconds": 17, "source_count": 2},
+      "expected_state": {"limited_source_next_eligible_at": "2026-09-13T00:00:17+00:00", "other_source": "continues"},
+      "expected_side_effects": ["source-local pause", "other source remains retrievable"]
+    },
+    {
+      "case_id": "B08",
+      "title": "连续 5xx 熔断并只允许一个 half-open probe",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b08_5xx_breaker_opens_and_only_one_half_open_claim_is_allowed",
+      "input": {"http_status": 503, "failure_threshold": 3, "probe_count": 1},
+      "expected_state": {"breaker_after_threshold": "open", "half_open_probe": "single"},
+      "expected_side_effects": ["bounded breaker window", "no concurrent probe stampede"]
+    },
+    {
+      "case_id": "B09",
+      "title": "robots 禁止时不抓取正文并失败关闭",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b09_robots_denial_forbids_body_and_persists_permission_incident_notice",
+      "input": {"robots_policy": "fail_closed", "robots_decision": "deny"},
+      "expected_state": {"robots_allowed": false, "source_body_fetch": false},
+      "expected_side_effects": ["permission incident boundary", "no source artifact"]
+    },
+    {
+      "case_id": "B10",
+      "title": "redirect 到私有或未 allowlist host 被拒绝",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b10_redirect_escape_is_rejected_before_evil_host_request",
+      "input": {"redirect_target": "unallowlisted-host", "follow_redirect": false},
+      "expected_state": {"result": "rejected", "private_material": "not fetched"},
+      "expected_side_effects": ["redirect validated per hop", "no material leak"]
+    },
+    {
+      "case_id": "B11",
+      "title": "解压后超限立即中止且不解析截断内容",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b11_gzip_body_over_limit_fails_before_parser_or_truncated_artifact",
+      "input": {"compressed_payload": true, "decompressed_size": "over_limit"},
+      "expected_state": {"result": "rejected", "parser_called": false},
+      "expected_side_effects": ["failure preserved", "no truncated parse"]
+    },
+    {
+      "case_id": "B12",
+      "title": "同 URL 内容更新产生新 Snapshot 并保留旧追踪",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b12_same_url_content_update_creates_new_snapshot_and_keeps_history",
+      "input": {"url_reused": true, "content_versions": 2},
+      "expected_state": {"snapshot_count": 2, "old_snapshot": "traceable"},
+      "expected_side_effects": ["new snapshot identity", "historical provenance preserved"]
+    },
+    {
+      "case_id": "B13",
+      "title": "不同 URL 相同内容复用 artifact 但不提升信任",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b13_exact_duplicate_reuses_artifact_and_does_not_raise_independent_confidence",
+      "input": {"url_count": 2, "content_hash_equal": true},
+      "expected_state": {"artifact_identity": "reused", "provenance": "both sources retained"},
+      "expected_side_effects": ["no duplicate artifact bytes", "no trust increase from duplicate"]
+    },
+    {
+      "case_id": "B14",
+      "title": "联发事件只形成候选组而非独立确认",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b14_syndication_keeps_attribution_and_candidate_without_confirmation",
+      "input": {"sources": 2, "syndicated_content": true},
+      "expected_state": {"provenance_relation": "possible_syndication", "independent_confirmation": false},
+      "expected_side_effects": ["candidate grouping", "explicit attribution retained"]
+    },
+    {
+      "case_id": "B15",
+      "title": "相似标题但事实不同不自动合并",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b15_similar_titles_with_different_facts_remain_separate",
+      "input": {"title_similarity": "high", "fact_identity": "different"},
+      "expected_state": {"merged": false, "triage": "separate"},
+      "expected_side_effects": ["distinct evidence rows", "no false deduplication"]
+    },
+    {
+      "case_id": "B16",
+      "title": "批次部分成功时保留成功并推进窗口",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b16_partial_batch_keeps_success_downstream_and_failure_durable",
+      "input": {"item_count": 2, "result_classes": ["success", "failed"], "failure_code": "fixture_timeout"},
+      "expected_state": {"batch": "partial", "success_item": "processed", "failed_item": "durable_failed", "success_downstream": "dispatched"},
+      "expected_side_effects": ["success advances", "failed item remains persisted", "one batch contains both outcomes"]
+    },
+    {
+      "case_id": "B17",
+      "title": "全来源失败形成 paused/failed 覆盖而不伪造 no-change",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b17_all_sources_failed_creates_failure_coverage_and_no_no_change",
+      "input": {"source_count": 2, "robots_decision": "deny_for_all_sources", "worker_limit": 10},
+      "expected_state": {"window": "failed", "task_states": ["paused", "paused"], "planned_task_count": 2, "paused_count": 2, "notification": "window_all_sources_failed", "no_no_change_batch": true},
+      "expected_side_effects": ["all-failed is terminal failure", "coverage uses all sources", "no fake NO_CHANGE"]
+    },
+    {
+      "case_id": "B18",
+      "title": "daily/concurrency/interval/permission 边界在新动作前停止并可恢复",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b18_persistent_budget_and_permission_stop_paths_survive_restart",
+      "input": {"sources": ["budgeted", "permissioned", "concurrent", "interval"], "daily_request_limit": 1, "max_concurrent_requests": 1, "minimum_request_interval_seconds": 60, "http_status": 401, "restart": true},
+      "expected_state": {"daily_limit": "blocks_without_http", "concurrency": "blocks_second_active_lease", "interval": "blocks_until_next_eligible", "permission": "source_disabled_after_401", "restart": "paused_source_still_rejected"},
+      "expected_side_effects": ["no repeated unauthorized fetch", "recoverable pause record", "budget decisions survive restart"]
+    },
+    {
+      "case_id": "B19",
+      "title": "通知失败进入 retryable outbox 且研究状态不回滚",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b19_webhook_delivery_failure_retries_without_replaying_research_state",
+      "input": {"channel": "webhook", "endpoint": "https://hooks.example.com/notify", "responses": [503, 204], "retry_after_seconds": 61},
+      "expected_state": {"delivery": "failed_then_sent", "first_error": "webhook_http_503", "attempt_count": 2, "canonical_state": "unchanged"},
+      "expected_side_effects": ["outbox retry metadata", "no recursive notification", "no research rollback", "one webhook endpoint called twice"]
+    },
+    {
+      "case_id": "B20",
+      "title": "v0.1 升级及自动化备份恢复保持历史和 hash",
+      "pytest_node": "tests/acceptance/test_w6_b_semantics.py::test_b20_frozen_v01_fixture_upgrades_runs_worker_and_restores_semantically",
+      "input": {"frozen_commit": "7a1bc096", "baseline": "v0.1 fixture copy", "v01_report_artifact": true, "upgrade": "head_0007", "restore_target": "truly_empty", "doctor": true},
+      "expected_state": {"legacy_core_digest": "unchanged", "v01_report_artifact_hash": "preserved", "revision": "0007_source_request_budget", "automation_state": "readable", "restored_target": "empty_directory_then_valid_workspace", "doctor": "passes"},
+      "expected_side_effects": ["repeated upgrade is no-op", "empty-target restore succeeds", "report and artifact hash survive", "restore has no source residuals"]
+    }
+  ]
+}

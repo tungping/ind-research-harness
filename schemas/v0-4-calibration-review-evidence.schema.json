@@ -1,0 +1,638 @@
+{
+  "$defs": {
+    "CanonicalRevision": {
+      "additionalProperties": false,
+      "description": "A versioned snapshot of a canonical knowledge object.",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceLevel",
+          "default": "unknown"
+        },
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        },
+        "retraction_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retraction Reason"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "search_text": {
+          "default": "",
+          "title": "Search Text",
+          "type": "string"
+        },
+        "superseded_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Superseded By"
+        },
+        "topic_id": {
+          "title": "Topic Id",
+          "type": "string"
+        },
+        "validity": {
+          "$ref": "#/$defs/ValidityStatus",
+          "default": "active"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "kind",
+        "topic_id",
+        "payload"
+      ],
+      "title": "CanonicalRevision",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "numeric_fact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumericFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "reported_origin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reported Origin"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "text_hash": {
+          "title": "Text Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "snapshot_id",
+        "locator",
+        "text_hash",
+        "quote"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "ClaimType": {
+      "description": "Claim categories distinguishing fact from interpretation/forecast.",
+      "enum": [
+        "fact",
+        "source_statement",
+        "interpretation",
+        "causal",
+        "scenario",
+        "forecast"
+      ],
+      "title": "ClaimType",
+      "type": "string"
+    },
+    "ConfidenceLevel": {
+      "description": "Discrete ordered confidence level.",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceLevel",
+      "type": "string"
+    },
+    "ContextSlice": {
+      "additionalProperties": false,
+      "description": "Structured context slice preserving evidence, falsifiers, and omissions.",
+      "properties": {
+        "base_state_version": {
+          "title": "Base State Version",
+          "type": "integer"
+        },
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/CanonicalRevision"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "competing_hypotheses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Competing Hypotheses",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/CanonicalRevision"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "falsifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Falsifiers",
+          "type": "array"
+        },
+        "omissions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Omissions",
+          "type": "array"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/CanonicalRevision"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "theses": {
+          "items": {
+            "$ref": "#/$defs/CanonicalRevision"
+          },
+          "title": "Theses",
+          "type": "array"
+        },
+        "topic_id": {
+          "title": "Topic Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "topic_id",
+        "base_state_version"
+      ],
+      "title": "ContextSlice",
+      "type": "object"
+    },
+    "NumericFact": {
+      "additionalProperties": false,
+      "description": "Structured numeric fact preserving currency, unit, and period.",
+      "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period"
+        },
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "source_locator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Locator"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "description": "Decimal string representation, NaN/Infinity forbidden",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "raw_text",
+        "value",
+        "unit"
+      ],
+      "title": "NumericFact",
+      "type": "object"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "ProposedClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "claim_id": {
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "claim_type": {
+          "$ref": "#/$defs/ClaimType",
+          "default": "fact"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceLevel",
+          "default": "medium"
+        },
+        "numeric_facts": {
+          "items": {
+            "$ref": "#/$defs/NumericFact"
+          },
+          "title": "Numeric Facts",
+          "type": "array"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        }
+      },
+      "required": [
+        "claim_id",
+        "title",
+        "statement"
+      ],
+      "title": "ProposedClaim",
+      "type": "object"
+    },
+    "ReviewPhase": {
+      "enum": [
+        "BLIND",
+        "COMPARE"
+      ],
+      "title": "ReviewPhase",
+      "type": "string"
+    },
+    "ReviewResult": {
+      "additionalProperties": false,
+      "description": "Review result evaluated by a reviewer.",
+      "properties": {
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "identified_gaps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Identified Gaps",
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/ReviewResultItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "material_access": {
+          "default": "local_permitted_artifacts",
+          "title": "Material Access",
+          "type": "string"
+        },
+        "phase": {
+          "$ref": "#/$defs/ReviewPhase"
+        },
+        "result_id": {
+          "title": "Result Id",
+          "type": "string"
+        },
+        "reviewer_id": {
+          "title": "Reviewer Id",
+          "type": "string"
+        },
+        "simulated": {
+          "default": false,
+          "title": "Simulated",
+          "type": "boolean"
+        },
+        "task_hash": {
+          "title": "Task Hash",
+          "type": "string"
+        },
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/ReviewVerdict"
+        }
+      },
+      "required": [
+        "result_id",
+        "task_id",
+        "task_hash",
+        "reviewer_id",
+        "phase",
+        "verdict",
+        "created_at"
+      ],
+      "title": "ReviewResult",
+      "type": "object"
+    },
+    "ReviewResultItem": {
+      "additionalProperties": false,
+      "properties": {
+        "citations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/ReviewVerdict"
+        }
+      },
+      "required": [
+        "target_id",
+        "verdict",
+        "rule_id",
+        "reason"
+      ],
+      "title": "ReviewResultItem",
+      "type": "object"
+    },
+    "ReviewTask": {
+      "additionalProperties": false,
+      "description": "Review task dispatched to a reviewer (blind or compare).",
+      "properties": {
+        "blind_review_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Blind Review Hash"
+        },
+        "context_slice": {
+          "$ref": "#/$defs/ContextSlice"
+        },
+        "contract_id": {
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "permitted_artifact_hashes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Permitted Artifact Hashes",
+          "type": "array"
+        },
+        "permitted_source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Permitted Source Ids",
+          "type": "array"
+        },
+        "phase": {
+          "$ref": "#/$defs/ReviewPhase"
+        },
+        "proposals_to_review": {
+          "items": {
+            "$ref": "#/$defs/ProposedClaim"
+          },
+          "title": "Proposals To Review",
+          "type": "array"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "requirements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Requirements",
+          "type": "array"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "run_id",
+        "contract_id",
+        "phase",
+        "question",
+        "context_slice",
+        "created_at"
+      ],
+      "title": "ReviewTask",
+      "type": "object"
+    },
+    "ReviewVerdict": {
+      "enum": [
+        "APPROVE",
+        "REJECT",
+        "REVISE",
+        "NEEDS_REVIEW"
+      ],
+      "title": "ReviewVerdict",
+      "type": "string"
+    },
+    "ValidityStatus": {
+      "description": "Validity state of a canonical revision.",
+      "enum": [
+        "active",
+        "needs_review",
+        "retracted",
+        "superseded"
+      ],
+      "title": "ValidityStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A review result paired with the persisted task that establishes its Run binding.",
+  "properties": {
+    "result": {
+      "$ref": "#/$defs/ReviewResult"
+    },
+    "schema_version": {
+      "const": "v0.4.wp4.review-evidence.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "task": {
+      "$ref": "#/$defs/ReviewTask"
+    }
+  },
+  "required": [
+    "schema_version",
+    "task",
+    "result"
+  ],
+  "title": "V04CalibrationReviewEvidence",
+  "type": "object"
+}

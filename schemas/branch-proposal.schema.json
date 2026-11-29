@@ -1,0 +1,280 @@
+{
+  "$defs": {
+    "BranchGraphBinding": {
+      "additionalProperties": false,
+      "description": "Revision-qualified graph evidence retained by a proposal.",
+      "properties": {
+        "observed_path_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Observed Path Ids",
+          "type": "array"
+        },
+        "source_kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "source_object_id": {
+          "minLength": 1,
+          "title": "Source Object Id",
+          "type": "string"
+        },
+        "source_revision": {
+          "minimum": 1,
+          "title": "Source Revision",
+          "type": "integer"
+        },
+        "unresolved_path_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unresolved Path Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_object_id",
+        "source_revision",
+        "source_kind"
+      ],
+      "title": "BranchGraphBinding",
+      "type": "object"
+    },
+    "BranchProposal": {
+      "additionalProperties": false,
+      "description": "One bounded, non-executable research branch proposal.",
+      "properties": {
+        "anomaly_candidate_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Anomaly Candidate Ids",
+          "type": "array"
+        },
+        "budget_limit": {
+          "maximum": 99,
+          "minimum": 1,
+          "title": "Budget Limit",
+          "type": "integer"
+        },
+        "depth_limit": {
+          "maximum": 19,
+          "minimum": 1,
+          "title": "Depth Limit",
+          "type": "integer"
+        },
+        "domain_playbook_id": {
+          "minLength": 1,
+          "title": "Domain Playbook Id",
+          "type": "string"
+        },
+        "domain_playbook_version": {
+          "minLength": 1,
+          "title": "Domain Playbook Version",
+          "type": "string"
+        },
+        "expected_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Expected Evidence",
+          "type": "array"
+        },
+        "graph_binding": {
+          "$ref": "#/$defs/BranchGraphBinding"
+        },
+        "objective": {
+          "minLength": 1,
+          "title": "Objective",
+          "type": "string"
+        },
+        "proposal_id": {
+          "pattern": "^branch-proposal-[0-9a-f]{24}$",
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "query": {
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "research_mode": {
+          "$ref": "#/$defs/WatchResearchMode"
+        },
+        "source_object_id": {
+          "minLength": 1,
+          "title": "Source Object Id",
+          "type": "string"
+        },
+        "source_object_type": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "source_revision": {
+          "minimum": 1,
+          "title": "Source Revision",
+          "type": "integer"
+        },
+        "state_version": {
+          "minimum": 0,
+          "title": "State Version",
+          "type": "integer"
+        },
+        "stop_condition": {
+          "minLength": 1,
+          "title": "Stop Condition",
+          "type": "string"
+        },
+        "work_item_id": {
+          "pattern": "^watch-item-[0-9a-f]{24}$",
+          "title": "Work Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "work_item_id",
+        "query",
+        "research_mode",
+        "source_object_type",
+        "source_object_id",
+        "source_revision",
+        "graph_binding",
+        "objective",
+        "budget_limit",
+        "depth_limit",
+        "stop_condition",
+        "expected_evidence",
+        "domain_playbook_id",
+        "domain_playbook_version",
+        "state_version"
+      ],
+      "title": "BranchProposal",
+      "type": "object"
+    },
+    "BranchProposalDiagnostic": {
+      "additionalProperties": false,
+      "description": "A deterministic input issue retained instead of silently dropping work.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/BranchProposalDiagnosticCode"
+        },
+        "component": {
+          "minLength": 1,
+          "title": "Component",
+          "type": "string"
+        },
+        "explanation": {
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object Id"
+        }
+      },
+      "required": [
+        "code",
+        "component",
+        "explanation"
+      ],
+      "title": "BranchProposalDiagnostic",
+      "type": "object"
+    },
+    "BranchProposalDiagnosticCode": {
+      "description": "Explain why proposal generation is empty, blocked, or conflicting.",
+      "enum": [
+        "empty_work_plan",
+        "insufficient_anomaly_input",
+        "unresolved_graph_input",
+        "missing_source_binding",
+        "unbound_anomaly",
+        "state_version_conflict",
+        "topic_conflict",
+        "domain_input_blocked"
+      ],
+      "title": "BranchProposalDiagnosticCode",
+      "type": "string"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "WatchResearchMode": {
+      "description": "Bounded research playbook selected for a watch query.",
+      "enum": [
+        "fact_verification",
+        "evidence_completion",
+        "falsifier_search",
+        "dependency_review"
+      ],
+      "title": "WatchResearchMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Stable result envelope for the branch-proposal CLI.",
+  "properties": {
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/BranchProposalDiagnostic"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "explanation": {
+      "minLength": 1,
+      "title": "Explanation",
+      "type": "string"
+    },
+    "proposals": {
+      "items": {
+        "$ref": "#/$defs/BranchProposal"
+      },
+      "title": "Proposals",
+      "type": "array"
+    },
+    "state_version": {
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    },
+    "status": {
+      "pattern": "^(ok|empty|blocked|conflict)$",
+      "title": "Status",
+      "type": "string"
+    },
+    "topic_id": {
+      "minLength": 1,
+      "title": "Topic Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "topic_id",
+    "state_version",
+    "explanation"
+  ],
+  "title": "BranchProposalResult",
+  "type": "object"
+}

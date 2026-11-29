@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "V04CohortAssignment": {
+      "additionalProperties": false,
+      "description": "One included or excluded sample identity in a frozen cohort manifest.",
+      "properties": {
+        "cutoff_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cutoff At"
+        },
+        "event_group_id": {
+          "minLength": 1,
+          "title": "Event Group Id",
+          "type": "string"
+        },
+        "exclusion_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exclusion Reason"
+        },
+        "inclusion_status": {
+          "$ref": "#/$defs/V04InclusionStatus"
+        },
+        "label_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Label Version"
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policy Version"
+        },
+        "sample_id": {
+          "minLength": 1,
+          "title": "Sample Id",
+          "type": "string"
+        },
+        "split": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V04Split"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sample_id",
+        "event_group_id",
+        "inclusion_status",
+        "split",
+        "cutoff_at",
+        "label_version",
+        "policy_version",
+        "exclusion_reason"
+      ],
+      "title": "V04CohortAssignment",
+      "type": "object"
+    },
+    "V04InclusionStatus": {
+      "enum": [
+        "INCLUDED",
+        "EXCLUDED"
+      ],
+      "title": "V04InclusionStatus",
+      "type": "string"
+    },
+    "V04ManifestPopulationStatus": {
+      "enum": [
+        "EMPTY_PENDING_SAMPLE_IDENTITIES",
+        "POPULATED"
+      ],
+      "title": "V04ManifestPopulationStatus",
+      "type": "string"
+    },
+    "V04Split": {
+      "enum": [
+        "DEVELOPMENT",
+        "CALIBRATION",
+        "HOLDOUT"
+      ],
+      "title": "V04Split",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Deterministic development/calibration/holdout assignments by event group.",
+  "properties": {
+    "assignment_method": {
+      "minLength": 1,
+      "title": "Assignment Method",
+      "type": "string"
+    },
+    "assignments": {
+      "items": {
+        "$ref": "#/$defs/V04CohortAssignment"
+      },
+      "title": "Assignments",
+      "type": "array"
+    },
+    "contract_schema_version": {
+      "pattern": "^v0\\.4\\.wp0\\.v[1-9][0-9]*$",
+      "title": "Contract Schema Version",
+      "type": "string"
+    },
+    "manifest_id": {
+      "minLength": 1,
+      "title": "Manifest Id",
+      "type": "string"
+    },
+    "population_status": {
+      "$ref": "#/$defs/V04ManifestPopulationStatus"
+    }
+  },
+  "required": [
+    "manifest_id",
+    "contract_schema_version",
+    "population_status",
+    "assignment_method",
+    "assignments"
+  ],
+  "title": "V04CohortManifest",
+  "type": "object"
+}

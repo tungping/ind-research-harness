@@ -1,0 +1,15 @@
+schema_version = "1.0"
+policy_name = "mvp-0.1-offline"
+network_enabled = false
+api_spend_limit_usd = "0"
+max_external_calls = 0
+max_new_runs_per_scan = 3
+max_attempts_per_stage = 2
+max_resume_conflicts = 1
+max_branch_depth = 0
+max_json_package_bytes = 10485760
+max_source_bytes = 20971520
+max_sources_per_import = 100
+max_run_active_seconds = 300
+wait_expiry_hours = 168
+report_timezone = "Asia/Singapore"

@@ -1,0 +1,41 @@
+name: Offline CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  offline-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install package and offline dev tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[service]"
+          pip install pytest pytest-socket hypothesis ruff mypy respx jsonschema
+
+      - name: Lint with ruff
+        run: ruff check --no-cache src/irh
+
+      - name: Check formatting with ruff
+        run: ruff format --check src/irh
+
+      - name: Type-check with mypy
+        run: mypy src/irh
+
+      - name: Verify JSON Schemas
+        run: irh schema check
+
+      - name: Run offline unit, property, and acceptance tests
+        run: pytest tests/unit tests/property tests/acceptance --ignore=tests/acceptance/test_wheel_packaging.py --disable-socket -q

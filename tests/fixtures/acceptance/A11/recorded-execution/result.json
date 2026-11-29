@@ -1,0 +1,89 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a11",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a11",
+      "title": "Title A11",
+      "statement": "Valid claims accepted while unverified claims are dropped.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a11:2026-09",
+          "snapshot_id": "snap-a11",
+          "locator": "p.1",
+          "text_hash": "783a1d6d4edaa2f3cacf59f5a9c5b6658a3b2767cbde89ead182788e3b1b35bf",
+          "quote": "Valid claims accepted while unverified claims are dropped."
+        }
+      ],
+      "numeric_facts": []
+    },
+    {
+      "claim_id": "clm-a11-bad",
+      "title": "Bad Claim",
+      "statement": "Unverified claim that failed QA",
+      "confidence": "low",
+      "citations": [],
+      "numeric_facts": []
+    },
+    {
+      "claim_id": "clm-a11-dep",
+      "title": "Dependent Claim",
+      "statement": "Claim that depends on unverified claim",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a11:2026-09",
+          "snapshot_id": "snap-a11",
+          "locator": "p.1",
+          "text_hash": "783a1d6d4edaa2f3cacf59f5a9c5b6658a3b2767cbde89ead182788e3b1b35bf",
+          "quote": "Valid claims accepted while unverified claims are dropped."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a11",
+      "title": "Thesis A11",
+      "statement": "Core conclusion for A11: Valid claims accepted while unverified claims are dropped.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A11"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a11",
+      "target_id": "clm-a11",
+      "relation": "supports",
+      "weight": "1.0"
+    },
+    {
+      "source_id": "clm-a11-dep",
+      "target_id": "clm-a11-bad",
+      "relation": "depends_on",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A11"
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "irh.saved-content-ingestion.v1",
+  "manifest_id": "self-contained-saved-article-v1",
+  "documents": [
+    {
+      "document_id": "fixture-article",
+      "path": "article.html",
+      "identity_key": "fixture-publisher:article",
+      "publisher": "FixtureCo",
+      "url": "https://example.invalid/article",
+      "content_type": "text/html",
+      "document_role": "article",
+      "captured_at": "2026-10-03T09:00:00+08:00",
+      "expected_raw_sha256": "c6e66c696c7e866e7bd9913399e9e94c171fa518d9b4cb8318279349ff878fa0",
+      "synthetic": true
+    }
+  ]
+}

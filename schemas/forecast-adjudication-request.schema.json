@@ -1,0 +1,204 @@
+{
+  "$defs": {
+    "ForecastDisagreement": {
+      "additionalProperties": false,
+      "description": "A preserved independent human assessment that differed from the label.",
+      "properties": {
+        "adjudicator_id": {
+          "minLength": 1,
+          "title": "Adjudicator Id",
+          "type": "string"
+        },
+        "proposed_label": {
+          "$ref": "#/$defs/ForecastOutcomeLabel"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "adjudicator_id",
+        "proposed_label",
+        "rationale"
+      ],
+      "title": "ForecastDisagreement",
+      "type": "object"
+    },
+    "ForecastDisagreementStatus": {
+      "description": "Whether human label disagreement is absent, open, or resolved.",
+      "enum": [
+        "none",
+        "unresolved",
+        "resolved"
+      ],
+      "title": "ForecastDisagreementStatus",
+      "type": "string"
+    },
+    "ForecastEvidenceAvailability": {
+      "description": "Adjudicator's recorded availability assessment for retained evidence.",
+      "enum": [
+        "available",
+        "withdrawn",
+        "unknown"
+      ],
+      "title": "ForecastEvidenceAvailability",
+      "type": "string"
+    },
+    "ForecastOutcomeLabel": {
+      "description": "Versioned outcome classifications; non-resolved states are not scored.",
+      "enum": [
+        "hit",
+        "miss",
+        "mixed",
+        "not_due",
+        "unresolved"
+      ],
+      "title": "ForecastOutcomeLabel",
+      "type": "string"
+    },
+    "ForecastResolutionEvidenceRef": {
+      "additionalProperties": false,
+      "description": "Request reference to an already retained source snapshot and observation.",
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/ForecastEvidenceAvailability",
+          "default": "available"
+        },
+        "availability_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Availability Reason"
+        },
+        "observation_id": {
+          "minLength": 1,
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "minLength": 1,
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "snapshot_id",
+        "observation_id"
+      ],
+      "title": "ForecastResolutionEvidenceRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Input for one append-only forecast label version.",
+  "properties": {
+    "adjudicator_id": {
+      "minLength": 1,
+      "title": "Adjudicator Id",
+      "type": "string"
+    },
+    "affected_comparison_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Affected Comparison Ids",
+      "type": "array"
+    },
+    "disagreement_status": {
+      "$ref": "#/$defs/ForecastDisagreementStatus",
+      "default": "none"
+    },
+    "disagreements": {
+      "items": {
+        "$ref": "#/$defs/ForecastDisagreement"
+      },
+      "title": "Disagreements",
+      "type": "array"
+    },
+    "evidence_refs": {
+      "items": {
+        "$ref": "#/$defs/ForecastResolutionEvidenceRef"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "expected_previous_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Previous Version"
+    },
+    "forecast_id": {
+      "minLength": 1,
+      "title": "Forecast Id",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "minLength": 1,
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "label": {
+      "$ref": "#/$defs/ForecastOutcomeLabel"
+    },
+    "rationale": {
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "relabel_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Relabel Reason"
+    },
+    "unresolved_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unresolved Reason"
+    }
+  },
+  "required": [
+    "forecast_id",
+    "idempotency_key",
+    "label",
+    "adjudicator_id",
+    "rationale"
+  ],
+  "title": "ForecastAdjudicationRequest",
+  "type": "object"
+}

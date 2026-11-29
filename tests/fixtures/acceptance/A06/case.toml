@@ -1,0 +1,8 @@
+case_id = "A06"
+title = "Numeric period and unit mismatch rejected by QA"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Numeric period and unit mismatch rejected by QA?"
+question_type = "METRIC_CHECK"
+tested_gates = ["QA-SRC-06"]
+provenance = "synthetic_acceptance_fixture"

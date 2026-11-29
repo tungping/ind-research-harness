@@ -1,0 +1,14 @@
+{
+  "manifest_id": "man-a11",
+  "sources": [
+    {
+      "path": "a11_source.txt",
+      "source_type": "txt",
+      "publisher": "Publisher A11",
+      "canonical_locator": "https://example.com/a11",
+      "identity_key": "id:a11:2026-09",
+      "published_at": "2026-09-01",
+      "synthetic": true
+    }
+  ]
+}

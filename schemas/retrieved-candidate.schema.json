@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "description": "A safe, validated follow-up URL emitted by a source adapter.",
+  "properties": {
+    "canonical_url": {
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Canonical Url",
+      "type": "string"
+    },
+    "locator": {
+      "anyOf": [
+        {
+          "maxLength": 512,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Locator"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "maxLength": 512,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Title"
+    },
+    "url": {
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "url",
+    "canonical_url"
+  ],
+  "title": "RetrievedCandidate",
+  "type": "object"
+}

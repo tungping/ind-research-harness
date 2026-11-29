@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a20",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a20",
+      "title": "Title A20",
+      "statement": "Historical reports dynamically show retraction notices.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a20:2026-09",
+          "snapshot_id": "snap-a20",
+          "locator": "p.1",
+          "text_hash": "1c4a5905c3be273899de80bea9ce424d3b4a81b6d150e2e2bc57fb43e18365bb",
+          "quote": "Historical reports dynamically show retraction notices."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a20",
+      "title": "Thesis A20",
+      "statement": "Core conclusion for A20: Historical reports dynamically show retraction notices.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A20"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a20",
+      "target_id": "clm-a20",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A20"
+}

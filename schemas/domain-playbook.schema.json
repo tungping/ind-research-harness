@@ -1,0 +1,232 @@
+{
+  "$defs": {
+    "DomainCheckCategory": {
+      "description": "Stable categories in a domain research checklist.",
+      "enum": [
+        "subject_identity",
+        "product_process_node",
+        "time_basis",
+        "metric_units",
+        "first_party_priority"
+      ],
+      "title": "DomainCheckCategory",
+      "type": "string"
+    },
+    "DomainPlaybookCheck": {
+      "additionalProperties": false,
+      "description": "One explicit domain check and its required completion evidence.",
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/DomainCheckCategory"
+        },
+        "check_id": {
+          "pattern": "^[a-z0-9]+-[a-z0-9-]+$",
+          "title": "Check Id",
+          "type": "string"
+        },
+        "completion_evidence": {
+          "minLength": 1,
+          "title": "Completion Evidence",
+          "type": "string"
+        },
+        "instruction": {
+          "minLength": 1,
+          "title": "Instruction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "category",
+        "instruction",
+        "completion_evidence"
+      ],
+      "title": "DomainPlaybookCheck",
+      "type": "object"
+    },
+    "DomainPlaybookItem": {
+      "additionalProperties": false,
+      "description": "A domain checklist attached to one F2 work item.",
+      "properties": {
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/DomainPlaybookCheck"
+          },
+          "minItems": 1,
+          "title": "Checks",
+          "type": "array"
+        },
+        "completion_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Completion Evidence",
+          "type": "array"
+        },
+        "playbook_id": {
+          "pattern": "^[a-z0-9]+-[a-z0-9-]+$",
+          "title": "Playbook Id",
+          "type": "string"
+        },
+        "playbook_version": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "title": "Playbook Version",
+          "type": "string"
+        },
+        "priority": {
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "query": {
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "reason": {
+          "$ref": "#/$defs/WatchQueryReason"
+        },
+        "research_mode": {
+          "$ref": "#/$defs/WatchResearchMode"
+        },
+        "sort_key": {
+          "minLength": 1,
+          "title": "Sort Key",
+          "type": "string"
+        },
+        "source_object_id": {
+          "minLength": 1,
+          "title": "Source Object Id",
+          "type": "string"
+        },
+        "source_object_type": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "verification_steps": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Verification Steps",
+          "type": "array"
+        },
+        "work_item_id": {
+          "pattern": "^watch-item-[0-9a-f]{24}$",
+          "title": "Work Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_item_id",
+        "query",
+        "reason",
+        "source_object_type",
+        "source_object_id",
+        "priority",
+        "sort_key",
+        "research_mode",
+        "verification_steps",
+        "completion_evidence",
+        "playbook_id",
+        "playbook_version",
+        "checks"
+      ],
+      "title": "DomainPlaybookItem",
+      "type": "object"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "WatchQueryReason": {
+      "description": "Why a canonical State object produced a watch query.",
+      "enum": [
+        "unresolved_question",
+        "evidence_gap",
+        "thesis_falsifier",
+        "key_dependency"
+      ],
+      "title": "WatchQueryReason",
+      "type": "string"
+    },
+    "WatchResearchMode": {
+      "description": "Bounded research playbook selected for a watch query.",
+      "enum": [
+        "fact_verification",
+        "evidence_completion",
+        "falsifier_search",
+        "dependency_review"
+      ],
+      "title": "WatchResearchMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Stable JSON envelope for the domain-playbook CLI.",
+  "properties": {
+    "domain": {
+      "minLength": 1,
+      "title": "Domain",
+      "type": "string"
+    },
+    "explanation": {
+      "minLength": 1,
+      "title": "Explanation",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/DomainPlaybookItem"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "playbook_id": {
+      "minLength": 1,
+      "title": "Playbook Id",
+      "type": "string"
+    },
+    "playbook_version": {
+      "minLength": 1,
+      "title": "Playbook Version",
+      "type": "string"
+    },
+    "state_version": {
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    },
+    "status": {
+      "pattern": "^(ok|empty|unsupported)$",
+      "title": "Status",
+      "type": "string"
+    },
+    "topic_id": {
+      "minLength": 1,
+      "title": "Topic Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "domain",
+    "topic_id",
+    "state_version",
+    "playbook_id",
+    "playbook_version",
+    "explanation"
+  ],
+  "title": "DomainPlaybookResult",
+  "type": "object"
+}

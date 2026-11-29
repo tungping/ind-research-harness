@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a05",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a05",
+      "title": "Title A05",
+      "statement": "Management guidance distinguishes company view from macro facts.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "id:a05:2026-09",
+          "snapshot_id": "snap-a05",
+          "locator": "p.1",
+          "text_hash": "370ce9fa079b1f5a943e130bb0b129dca586cc5911f2a5ba0651b6a4f678e2eb",
+          "quote": "Management guidance distinguishes company view from macro facts."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a05",
+      "title": "Thesis A05",
+      "statement": "Core conclusion for A05: Management guidance distinguishes company view from macro facts.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A05"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a05",
+      "target_id": "clm-a05",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A05"
+}

@@ -1,0 +1,122 @@
+{
+  "$defs": {
+    "ReviewPhase": {
+      "enum": [
+        "BLIND",
+        "COMPARE"
+      ],
+      "title": "ReviewPhase",
+      "type": "string"
+    },
+    "ReviewResultItem": {
+      "additionalProperties": false,
+      "properties": {
+        "citations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/ReviewVerdict"
+        }
+      },
+      "required": [
+        "target_id",
+        "verdict",
+        "rule_id",
+        "reason"
+      ],
+      "title": "ReviewResultItem",
+      "type": "object"
+    },
+    "ReviewVerdict": {
+      "enum": [
+        "APPROVE",
+        "REJECT",
+        "REVISE",
+        "NEEDS_REVIEW"
+      ],
+      "title": "ReviewVerdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Review result evaluated by a reviewer.",
+  "properties": {
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "identified_gaps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Identified Gaps",
+      "type": "array"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/ReviewResultItem"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "material_access": {
+      "default": "local_permitted_artifacts",
+      "title": "Material Access",
+      "type": "string"
+    },
+    "phase": {
+      "$ref": "#/$defs/ReviewPhase"
+    },
+    "result_id": {
+      "title": "Result Id",
+      "type": "string"
+    },
+    "reviewer_id": {
+      "title": "Reviewer Id",
+      "type": "string"
+    },
+    "simulated": {
+      "default": false,
+      "title": "Simulated",
+      "type": "boolean"
+    },
+    "task_hash": {
+      "title": "Task Hash",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "verdict": {
+      "$ref": "#/$defs/ReviewVerdict"
+    }
+  },
+  "required": [
+    "result_id",
+    "task_id",
+    "task_hash",
+    "reviewer_id",
+    "phase",
+    "verdict",
+    "created_at"
+  ],
+  "title": "ReviewResult",
+  "type": "object"
+}

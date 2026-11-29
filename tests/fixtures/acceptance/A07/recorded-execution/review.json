@@ -1,0 +1,13 @@
+{
+  "result_id": "rev-a07",
+  "task_id": "task-a07",
+  "task_hash": "dummy_task_hash",
+  "reviewer_id": "expert-reviewer-a07",
+  "phase": "COMPARE",
+  "verdict": "APPROVE",
+  "items": [],
+  "material_access": "local_permitted_artifacts",
+  "identified_gaps": [],
+  "simulated": false,
+  "created_at": "2026-09-01T10:00:00Z"
+}

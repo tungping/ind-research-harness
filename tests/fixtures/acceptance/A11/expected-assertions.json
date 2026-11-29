@@ -1,0 +1,35 @@
+{
+  "case_id": "A11",
+  "expected_lifecycle": "FINISHED",
+  "expected_resolution": "COMMITTED",
+  "expected_disposition": "committed",
+  "assertions": [
+    {
+      "type": "object_active",
+      "target_id": "clm-a11"
+    },
+    {
+      "type": "object_not_active",
+      "target_id": "clm-a11-bad"
+    },
+    {
+      "type": "object_not_active",
+      "target_id": "clm-a11-dep"
+    },
+    {
+      "type": "min_active_count",
+      "expected_value": 1
+    },
+    {
+      "type": "gate_verified",
+      "target_id": "SUBSET-01"
+    }
+  ],
+  "not_run": [
+    "G-REAL-01",
+    "G-REAL-02",
+    "G-REAL-03",
+    "G-REAL-04",
+    "G-REAL-05"
+  ]
+}

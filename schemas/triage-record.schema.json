@@ -1,0 +1,115 @@
+{
+  "$defs": {
+    "TriageAction": {
+      "description": "Categorization action resulting from observation triage.",
+      "enum": [
+        "ignore",
+        "record",
+        "analyze",
+        "research",
+        "defer"
+      ],
+      "title": "TriageAction",
+      "type": "string"
+    },
+    "TriageDispatchState": {
+      "description": "Whether a triage decision was safely handed to an existing pipeline.",
+      "enum": [
+        "auto_terminal",
+        "pending_downstream",
+        "dispatching",
+        "pending_reconciliation",
+        "dispatched",
+        "rejected"
+      ],
+      "title": "TriageDispatchState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Versioned, explainable W4 triage decision.",
+  "properties": {
+    "action": {
+      "$ref": "#/$defs/TriageAction"
+    },
+    "batch_item_id": {
+      "minLength": 1,
+      "title": "Batch Item Id",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "decision_id": {
+      "minLength": 1,
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "dispatch_key": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Dispatch Key",
+      "type": "string"
+    },
+    "dispatch_state": {
+      "$ref": "#/$defs/TriageDispatchState"
+    },
+    "downstream_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Downstream Run Id"
+    },
+    "input_digest": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Input Digest",
+      "type": "string"
+    },
+    "observation_id": {
+      "minLength": 1,
+      "title": "Observation Id",
+      "type": "string"
+    },
+    "reason": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "rule_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "rule_version": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Rule Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision_id",
+    "batch_item_id",
+    "observation_id",
+    "action",
+    "rule_id",
+    "rule_version",
+    "input_digest",
+    "reason",
+    "dispatch_state",
+    "dispatch_key",
+    "created_at"
+  ],
+  "title": "TriageRecord",
+  "type": "object"
+}

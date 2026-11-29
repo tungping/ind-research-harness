@@ -1,0 +1,32 @@
+{
+  "case_id": "A12",
+  "expected_lifecycle": "FINISHED",
+  "expected_resolution": "REJECTED",
+  "expected_disposition": "REJECTED",
+  "assertions": [
+    {
+      "type": "qa_check_verdict",
+      "rule_id": "QA-PKG-03",
+      "expected_value": "FAIL"
+    },
+    {
+      "type": "gate_verified",
+      "target_id": "BUDGET-GUARD-01"
+    },
+    {
+      "type": "max_active_count",
+      "expected_value": 0
+    },
+    {
+      "type": "resolution_equals",
+      "expected_value": "REJECTED"
+    }
+  ],
+  "not_run": [
+    "G-REAL-01",
+    "G-REAL-02",
+    "G-REAL-03",
+    "G-REAL-04",
+    "G-REAL-05"
+  ]
+}

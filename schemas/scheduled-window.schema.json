@@ -1,0 +1,102 @@
+{
+  "$defs": {
+    "TriggerSource": {
+      "enum": [
+        "schedule",
+        "manual",
+        "recovery",
+        "catch_up"
+      ],
+      "title": "TriggerSource",
+      "type": "string"
+    },
+    "WindowStatus": {
+      "enum": [
+        "planned",
+        "running",
+        "completed",
+        "partial",
+        "failed",
+        "paused"
+      ],
+      "title": "WindowStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One idempotent scheduled processing window.",
+  "properties": {
+    "coverage": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Coverage",
+      "type": "object"
+    },
+    "ended_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ended At"
+    },
+    "idempotency_key": {
+      "minLength": 1,
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "policy_version": {
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "schedule_id": {
+      "minLength": 1,
+      "title": "Schedule Id",
+      "type": "string"
+    },
+    "scheduled_for_utc": {
+      "title": "Scheduled For Utc",
+      "type": "string"
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started At"
+    },
+    "status": {
+      "$ref": "#/$defs/WindowStatus",
+      "default": "planned"
+    },
+    "trigger_source": {
+      "$ref": "#/$defs/TriggerSource",
+      "default": "schedule"
+    },
+    "window_id": {
+      "minLength": 1,
+      "title": "Window Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "window_id",
+    "schedule_id",
+    "scheduled_for_utc",
+    "idempotency_key",
+    "policy_version"
+  ],
+  "title": "ScheduledWindow",
+  "type": "object"
+}

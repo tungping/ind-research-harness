@@ -1,0 +1,59 @@
+{
+  "contract_id": "placeholder",
+  "contract_hash": "placeholder",
+  "run_id": "placeholder",
+  "executor_id": "executor-a18",
+  "completeness": "COMPLETE",
+  "requirement_manifest": {},
+  "failed_searches": [],
+  "unmet_requirements": [],
+  "proposed_claims": [
+    {
+      "claim_id": "clm-a18",
+      "title": "Title A18",
+      "statement": "Simulated clock prevents citing future published materials.",
+      "confidence": "medium",
+      "citations": [
+        {
+          "source_id": "unpermitted_future_source_id",
+          "snapshot_id": "snap-a18",
+          "locator": "p.1",
+          "text_hash": "2ef326b700c50fd4a33f197d7053b20467dc964febd6a01cb6a846db560af261",
+          "quote": "Simulated clock prevents citing future published materials."
+        }
+      ],
+      "numeric_facts": []
+    }
+  ],
+  "proposed_theses": [
+    {
+      "thesis_id": "ths-a18",
+      "title": "Thesis A18",
+      "statement": "Core conclusion for A18: Simulated clock prevents citing future published materials.",
+      "confidence": "medium",
+      "falsifiers": [
+        "Falsifier for A18"
+      ]
+    }
+  ],
+  "proposed_links": [
+    {
+      "source_id": "ths-a18",
+      "target_id": "clm-a18",
+      "relation": "supports",
+      "weight": "1.0"
+    }
+  ],
+  "proposed_evidence": [],
+  "falsifiers_identified": [],
+  "questions_raised": [],
+  "identified_gaps": [],
+  "cited_sources": [],
+  "usage": {
+    "tokens_used": 50,
+    "cost_usd": "0",
+    "external_calls": 0
+  },
+  "simulated": false,
+  "notes": "Recorded execution for A18"
+}

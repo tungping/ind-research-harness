@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "CommitDisposition": {
+      "description": "Outcome disposition of a state commit attempt.",
+      "enum": [
+        "committed",
+        "no_change",
+        "rejected",
+        "conflict"
+      ],
+      "title": "CommitDisposition",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Persistent outcome of a commit attempt.",
+  "properties": {
+    "commit_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Commit Id"
+    },
+    "diff_hash": {
+      "title": "Diff Hash",
+      "type": "string"
+    },
+    "disposition": {
+      "$ref": "#/$defs/CommitDisposition"
+    },
+    "idempotency_key": {
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    },
+    "resulting_state_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resulting State Version"
+    },
+    "run_record_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Run Record Id"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "diff_hash",
+    "disposition"
+  ],
+  "title": "CommitOutcome",
+  "type": "object"
+}

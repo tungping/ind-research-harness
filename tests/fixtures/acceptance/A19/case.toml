@@ -1,0 +1,8 @@
+case_id = "A19"
+title = "Atomic backup and full fidelity restoration with closure"
+topic_id = "semiconductors-chips-memory"
+synthetic_clock = "2026-09-01T10:00:00Z"
+question = "Atomic backup and full fidelity restoration with closure?"
+question_type = "FACTUAL"
+tested_gates = ["BACKUP-RESTORE-01", "CAS-COMMIT"]
+provenance = "synthetic_acceptance_fixture"

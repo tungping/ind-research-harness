@@ -1,0 +1,560 @@
+{
+  "$defs": {
+    "LinkRelation": {
+      "description": "Semantic relation from owner (dependent) to target (dependency).",
+      "enum": [
+        "supports",
+        "contradicts",
+        "qualifies",
+        "depends_on"
+      ],
+      "title": "LinkRelation",
+      "type": "string"
+    },
+    "ObjectKind": {
+      "description": "Types of canonical knowledge objects.",
+      "enum": [
+        "source",
+        "source_snapshot",
+        "observation",
+        "evidence",
+        "claim",
+        "thesis",
+        "question"
+      ],
+      "title": "ObjectKind",
+      "type": "string"
+    },
+    "V03IntegrationBinding": {
+      "additionalProperties": false,
+      "description": "Revision-qualified source/link/path binding retained by the bundle.",
+      "properties": {
+        "anomaly_candidate_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anomaly Candidate Id"
+        },
+        "artifact_id": {
+          "minLength": 1,
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "binding_type": {
+          "$ref": "#/$defs/V03IntegrationBindingType"
+        },
+        "kind": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "object_id": {
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "path_edge_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path Edge Index"
+        },
+        "path_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path Id"
+        },
+        "path_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path Status"
+        },
+        "qa_record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qa Record Id"
+        },
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "related_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "related_object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Related Object Id"
+        },
+        "related_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Related Revision"
+        },
+        "relation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LinkRelation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "target_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Status"
+        },
+        "unresolved_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unresolved Reason"
+        },
+        "work_item_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Work Item Id"
+        }
+      },
+      "required": [
+        "binding_type",
+        "artifact_id",
+        "object_id",
+        "revision",
+        "kind"
+      ],
+      "title": "V03IntegrationBinding",
+      "type": "object"
+    },
+    "V03IntegrationBindingType": {
+      "description": "The exact boundary represented by an integration binding.",
+      "enum": [
+        "watch_query_source",
+        "domain_work_item",
+        "graph_edge",
+        "graph_path",
+        "anomaly_comparison",
+        "branch_proposal_source",
+        "hygiene_target",
+        "hygiene_source"
+      ],
+      "title": "V03IntegrationBindingType",
+      "type": "string"
+    },
+    "V03IntegrationSideEffects": {
+      "additionalProperties": false,
+      "description": "Read-only side-effect counters captured around one integration build.",
+      "properties": {
+        "counter_regressed": {
+          "title": "Counter Regressed",
+          "type": "boolean"
+        },
+        "counter_scope": {
+          "minLength": 1,
+          "title": "Counter Scope",
+          "type": "string"
+        },
+        "external_call_count": {
+          "minimum": 0,
+          "title": "External Call Count",
+          "type": "integer"
+        },
+        "external_call_count_after": {
+          "minimum": 0,
+          "title": "External Call Count After",
+          "type": "integer"
+        },
+        "external_call_count_before": {
+          "minimum": 0,
+          "title": "External Call Count Before",
+          "type": "integer"
+        },
+        "report_build_count_after": {
+          "minimum": 0,
+          "title": "Report Build Count After",
+          "type": "integer"
+        },
+        "report_build_count_before": {
+          "minimum": 0,
+          "title": "Report Build Count Before",
+          "type": "integer"
+        },
+        "state_commit_count_after": {
+          "minimum": 0,
+          "title": "State Commit Count After",
+          "type": "integer"
+        },
+        "state_commit_count_before": {
+          "minimum": 0,
+          "title": "State Commit Count Before",
+          "type": "integer"
+        },
+        "state_version_after": {
+          "minimum": 0,
+          "title": "State Version After",
+          "type": "integer"
+        },
+        "state_version_before": {
+          "minimum": 0,
+          "title": "State Version Before",
+          "type": "integer"
+        },
+        "state_write_count": {
+          "minimum": 0,
+          "title": "State Write Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "state_version_before",
+        "state_version_after",
+        "state_commit_count_before",
+        "state_commit_count_after",
+        "report_build_count_before",
+        "report_build_count_after",
+        "state_write_count",
+        "external_call_count_before",
+        "external_call_count_after",
+        "external_call_count",
+        "counter_regressed",
+        "counter_scope"
+      ],
+      "title": "V03IntegrationSideEffects",
+      "type": "object"
+    },
+    "V03IntegrationStage": {
+      "additionalProperties": false,
+      "description": "One auditable F1-F7 stage outcome.",
+      "properties": {
+        "explanation": {
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "item_count": {
+          "minimum": 0,
+          "title": "Item Count",
+          "type": "integer"
+        },
+        "stage": {
+          "pattern": "^F[1-7]_[a-z0-9_]+$",
+          "title": "Stage",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/V03IntegrationStageStatus"
+        }
+      },
+      "required": [
+        "stage",
+        "status",
+        "item_count",
+        "explanation"
+      ],
+      "title": "V03IntegrationStage",
+      "type": "object"
+    },
+    "V03IntegrationStageStatus": {
+      "description": "Normalized status for one integrated F1-F7 stage.",
+      "enum": [
+        "ok",
+        "empty",
+        "blocked",
+        "conflict"
+      ],
+      "title": "V03IntegrationStageStatus",
+      "type": "string"
+    },
+    "V03IntegrationStatus": {
+      "description": "Version-level result status for the offline integration gate.",
+      "enum": [
+        "PASS_OFFLINE_PENDING_INDEPENDENT_AUDIT",
+        "EMPTY",
+        "BLOCKED",
+        "CONFLICT"
+      ],
+      "title": "V03IntegrationStatus",
+      "type": "string"
+    },
+    "V03IntegrationSummary": {
+      "additionalProperties": false,
+      "description": "Stable IDs and counts that make the integrated snapshot auditable.",
+      "properties": {
+        "anomaly_candidate_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Anomaly Candidate Ids",
+          "type": "array"
+        },
+        "binding_count": {
+          "minimum": 0,
+          "title": "Binding Count",
+          "type": "integer"
+        },
+        "branch_proposal_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Branch Proposal Ids",
+          "type": "array"
+        },
+        "current_object_count": {
+          "minimum": 0,
+          "title": "Current Object Count",
+          "type": "integer"
+        },
+        "domain_work_item_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Domain Work Item Ids",
+          "type": "array"
+        },
+        "graph_edge_count": {
+          "minimum": 0,
+          "title": "Graph Edge Count",
+          "type": "integer"
+        },
+        "graph_edge_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Graph Edge Ids",
+          "type": "array"
+        },
+        "graph_node_count": {
+          "minimum": 0,
+          "title": "Graph Node Count",
+          "type": "integer"
+        },
+        "graph_observed_path_count": {
+          "minimum": 0,
+          "title": "Graph Observed Path Count",
+          "type": "integer"
+        },
+        "graph_path_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Graph Path Ids",
+          "type": "array"
+        },
+        "graph_unresolved_path_count": {
+          "minimum": 0,
+          "title": "Graph Unresolved Path Count",
+          "type": "integer"
+        },
+        "history_revision_keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "History Revision Keys",
+          "type": "array"
+        },
+        "hygiene_finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hygiene Finding Ids",
+          "type": "array"
+        },
+        "repair_proposal_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Repair Proposal Ids",
+          "type": "array"
+        },
+        "watch_query_keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Watch Query Keys",
+          "type": "array"
+        },
+        "work_item_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Work Item Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "current_object_count",
+        "graph_node_count",
+        "graph_edge_count",
+        "graph_observed_path_count",
+        "graph_unresolved_path_count",
+        "binding_count"
+      ],
+      "title": "V03IntegrationSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Stable JSON envelope for the v0.3 F1-F7 offline integration gate.",
+  "properties": {
+    "acceptance_note": {
+      "minLength": 1,
+      "title": "Acceptance Note",
+      "type": "string"
+    },
+    "bindings": {
+      "items": {
+        "$ref": "#/$defs/V03IntegrationBinding"
+      },
+      "title": "Bindings",
+      "type": "array"
+    },
+    "explanation": {
+      "minLength": 1,
+      "title": "Explanation",
+      "type": "string"
+    },
+    "fixture_id": {
+      "minLength": 1,
+      "title": "Fixture Id",
+      "type": "string"
+    },
+    "frozen_state_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Frozen State Digest",
+      "type": "string"
+    },
+    "side_effects": {
+      "$ref": "#/$defs/V03IntegrationSideEffects"
+    },
+    "stages": {
+      "items": {
+        "$ref": "#/$defs/V03IntegrationStage"
+      },
+      "maxItems": 7,
+      "minItems": 7,
+      "title": "Stages",
+      "type": "array"
+    },
+    "state_version": {
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/V03IntegrationStatus"
+    },
+    "summary": {
+      "$ref": "#/$defs/V03IntegrationSummary"
+    },
+    "topic_id": {
+      "minLength": 1,
+      "title": "Topic Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "fixture_id",
+    "topic_id",
+    "state_version",
+    "frozen_state_digest",
+    "stages",
+    "summary",
+    "side_effects",
+    "explanation",
+    "acceptance_note"
+  ],
+  "title": "V03IntegrationResult",
+  "type": "object"
+}

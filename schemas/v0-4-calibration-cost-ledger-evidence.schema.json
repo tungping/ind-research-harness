@@ -1,0 +1,58 @@
+{
+  "additionalProperties": false,
+  "description": "One existing budget_ledger row, preserving its original amount strings.",
+  "properties": {
+    "actual": {
+      "minLength": 1,
+      "title": "Actual",
+      "type": "string"
+    },
+    "attempt_key": {
+      "minLength": 1,
+      "title": "Attempt Key",
+      "type": "string"
+    },
+    "kind": {
+      "minLength": 1,
+      "title": "Kind",
+      "type": "string"
+    },
+    "reservation_id": {
+      "minLength": 1,
+      "title": "Reservation Id",
+      "type": "string"
+    },
+    "reserved": {
+      "minLength": 1,
+      "title": "Reserved",
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "status": {
+      "minLength": 1,
+      "title": "Status",
+      "type": "string"
+    },
+    "unit": {
+      "minLength": 1,
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reservation_id",
+    "run_id",
+    "attempt_key",
+    "kind",
+    "reserved",
+    "actual",
+    "unit",
+    "status"
+  ],
+  "title": "V04CalibrationCostLedgerEvidence",
+  "type": "object"
+}

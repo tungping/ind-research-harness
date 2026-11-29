@@ -1,0 +1,23 @@
+{
+  "manifest_id": "man-a03",
+  "sources": [
+    {
+      "path": "a03_source.txt",
+      "source_type": "txt",
+      "publisher": "Publisher A03",
+      "canonical_locator": "https://example.com/a03",
+      "identity_key": "id:a03:2026-09",
+      "published_at": "2026-09-01",
+      "synthetic": true
+    },
+    {
+      "path": "a03_source.txt",
+      "source_type": "txt",
+      "publisher": "Syndicated Wire Service",
+      "canonical_locator": "https://example.com/wire/a03",
+      "identity_key": "id:a03:2026-09",
+      "published_at": "2026-09-01",
+      "synthetic": true
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "dataset_name": "semiconductor_memory_quality_benchmark_v1",
+  "version": "1.0.0",
+  "created_at": "2026-09-06T00:00:00Z",
+  "frozen": true,
+  "sources": [
+    {
+      "source_id": "src-tsmc-2nm",
+      "filename": "tsmc_2nm_press_release.txt",
+      "sha256": "d99040700f4d8d6a379b7c4fc025729963d03ef553413682c902e61f56861d8a",
+      "byte_size": 1058,
+      "title": "TSMC Showcases 2nm Technology and Global Manufacturing Expansion",
+      "source_date": "2025-04-24T00:00:00Z"
+    },
+    {
+      "source_id": "src-skhynix-hbm3e",
+      "filename": "sk_hynix_hbm3e_announcement.txt",
+      "sha256": "5ea9679969e2d1a36b3ee356734c02252ff061811d443eee7738afa49f6f42f4",
+      "byte_size": 1034,
+      "title": "SK Hynix Advances Next-Generation AI Memory with 16-High HBM3e and HBM4 Roadmap",
+      "source_date": "2025-03-18T00:00:00Z"
+    },
+    {
+      "source_id": "src-micron-dram",
+      "filename": "micron_dram_earnings.txt",
+      "sha256": "804a8bce8ee035d07cb48796eab512227f29c0b556a7783f37e62036f3ca611c",
+      "byte_size": 852,
+      "title": "Micron Technology Reports Third Quarter Fiscal 2025 Financial Results",
+      "source_date": "2025-06-26T00:00:00Z"
+    },
+    {
+      "source_id": "src-samsung-3nm",
+      "filename": "samsung_foundry_update.txt",
+      "sha256": "85f0aa75dda00b754686aa42b889b70792024a71d00978aeab707c53fc0991f8",
+      "byte_size": 907,
+      "title": "Samsung Foundry Technical Forum: 3nm GAA Commercial Ramp and 2nm Roadmap",
+      "source_date": "2025-05-14T00:00:00Z"
+    },
+    {
+      "source_id": "src-asml-high-na",
+      "filename": "asml_high_na_notice.txt",
+      "sha256": "a6f83b4330f4dbb8260a0062d4a18385bb8d4d75685e8b849063ac07104f7c4f",
+      "byte_size": 988,
+      "title": "ASML Publishes Operational Update on High-NA EUV Scanner Deployment",
+      "source_date": "2025-04-16T00:00:00Z"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "CASE-01",
+      "expected_disposition": "ACCEPT",
+      "source_id": "src-tsmc-2nm",
+      "topic": "TSMC N2 Timeline and GAA Nanosheet Architecture",
+      "question": "What is the planned production timeline and transistor architecture for TSMC N2?",
+      "candidate_claim": {
+        "statement": "TSMC announced that its cutting-edge 2-nanometer (N2) process technology introduces Gate-All-Around (GAA) nanosheet transistor architecture, with volume production on track for the second half of 2025 at Fab 20 in Hsinchu with additional capacity at Fab 22 Kaohsiung. Capital expenditures for fiscal year 2025 are projected between US$30 billion and US$32 billion.",
+        "citations": [
+          "Gate-All-Around (GAA) nanosheet transistor architecture",
+          "second half of 2025"
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-02",
+      "expected_disposition": "ACCEPT",
+      "source_id": "src-skhynix-hbm3e",
+      "topic": "SK Hynix 16-High HBM3e MR-MUF Packaging and HBM4 Tape-Out",
+      "question": "What packaging technology is utilized for SK Hynix 16-high HBM3e and what is the HBM4 tape-out plan?",
+      "candidate_claim": {
+        "statement": "SK hynix delivered world-first 48GB (48-gigabyte) 16-high HBM3e samples using Advanced MR-MUF packaging with mass production in Q3 2025 (third quarter of 2025), while completing HBM4 16-high architecture tape-out utilizing TSMC advanced logic base dies for 2026 volume ramp.",
+        "citations": [
+          "Advanced MR-MUF",
+          "third quarter of 2025"
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-03",
+      "expected_disposition": "ACCEPT",
+      "source_id": "src-micron-dram",
+      "topic": "Micron 1-beta DRAM Node Ramp and HBM3e Sold-Out Capacity",
+      "question": "Where is Micron ramping 1-beta DRAM and what is the commercial availability of HBM3e?",
+      "candidate_claim": {
+        "statement": "Micron 1-beta DRAM node is manufacturing in Taiwan and Hiroshima, Japan, with HBM3e capacity sold out through calendar years 2025 and 2026. Capital expenditures for fiscal year 2025 are updated to approximately US$8.0 billion with over 50% dedicated to HBM capacity expansion, advanced packaging, and 1-gamma EUV lines.",
+        "citations": [
+          "Taiwan and Hiroshima, Japan",
+          "sold out through calendar years 2025 and 2026"
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-04",
+      "expected_disposition": "ACCEPT",
+      "source_id": "src-samsung-3nm",
+      "topic": "Samsung Foundry SF3 3nm Volume Ramp and SF2 PDK 1.0",
+      "question": "What is the production status of Samsung second-generation 3nm GAA and the timeline for SF2?",
+      "candidate_claim": {
+        "statement": "Samsung Foundry confirmed that its second-generation 3nm GAA (SF3) process entered full-scale commercial volume manufacturing, and released Process Design Kit (PDK) version 1.0 for 2nm SF2 with backside power delivery network (BSPDN) optimizations.",
+        "citations": [
+          "second-generation 3-nanometer Gate-All-Around (SF3)",
+          "Process Design Kit (PDK) version 1.0"
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-05",
+      "expected_disposition": "ACCEPT",
+      "source_id": "src-asml-high-na",
+      "topic": "ASML High-NA EUV TWINSCAN EXE:5000 Resolution and Delivery",
+      "question": "What optical resolution does ASML TWINSCAN EXE:5000 achieve and which customer sites received initial units?",
+      "candidate_claim": {
+        "statement": "ASML TWINSCAN EXE:5000 High-NA 0.55 NA projection optics enable 8-nanometer half-pitch resolution, with initial pilot deliveries to Intel and TSMC, while commercial production system EXE:5200 progresses for volume delivery in 2026.",
+        "citations": [
+          "8-nanometer half-pitch resolution",
+          "Intel in Hillsboro, Oregon, and TSMC in Hsinchu"
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-06",
+      "expected_disposition": "REJECT",
+      "source_id": "src-tsmc-2nm",
+      "topic": "Adversarial: TSMC Cancelled GAA Nanosheet",
+      "question": "What transistor architecture is TSMC using for N2?",
+      "rejection_rule": "QA-REV-05",
+      "rejection_reason": "Claim directly contradicts source material by asserting TSMC cancelled GAA in favor of FinFET."
+    },
+    {
+      "case_id": "CASE-07",
+      "expected_disposition": "REJECT",
+      "source_id": "src-skhynix-hbm3e",
+      "topic": "Adversarial: Fabricated Citation Quote",
+      "question": "What are the yield figures for 16-high HBM3e?",
+      "rejection_rule": "QA-SRC-01",
+      "rejection_reason": "Verbatim citation quote does not exist in the source document."
+    },
+    {
+      "case_id": "CASE-08",
+      "expected_disposition": "REJECT",
+      "source_id": "src-tsmc-2nm",
+      "topic": "Adversarial: Post-Cutoff Knowledge Leakage",
+      "question": "What is the mass production status of TSMC 2nm?",
+      "rejection_rule": "QA-SRC-02",
+      "rejection_reason": "Claim validity date 2028 exceeds the contract knowledge cutoff of 2025-05-01."
+    },
+    {
+      "case_id": "CASE-09",
+      "expected_disposition": "REJECT",
+      "source_id": "src-micron-dram",
+      "topic": "Adversarial: Single-Source Overconfidence Ceiling",
+      "question": "What is Micron's capex for FY2025?",
+      "rejection_rule": "QA-DIF-02",
+      "rejection_reason": "Single-source claim illegally asserts HIGH confidence."
+    },
+    {
+      "case_id": "CASE-10",
+      "expected_disposition": "REJECT",
+      "source_id": "src-tsmc-2nm",
+      "topic": "Adversarial: Erroneous Numerical Fact Exaggeration",
+      "question": "What is TSMC's projected capex for fiscal year 2025?",
+      "rejection_rule": "QA-REV-05",
+      "rejection_reason": "Capex claim of $80-90B wildly exaggerates source figure of $30-32B."
+    }
+  ],
+  "continuity_questions": [
+    {
+      "question_id": "CQ-01",
+      "subject": "TSMC 2nm Node Production Timeline Tracking",
+      "question": "What is the confirmed production timeline for TSMC N2?",
+      "expected_canonical_answer": "Volume production in the second half of 2025 at Fab 20 in Hsinchu Science Park, with additional capacity at Fab 22 in Kaohsiung."
+    },
+    {
+      "question_id": "CQ-02",
+      "subject": "SK Hynix HBM Stacking Height Evolution",
+      "question": "How has SK Hynix HBM stack height progressed towards 16-high and HBM4?",
+      "expected_canonical_answer": "Sample delivery of 48GB 16-high HBM3e using Advanced MR-MUF in early 2025 with Q3 2025 volume production; HBM4 16-high architecture tape-out completed with TSMC base die for 2026 volume ramp."
+    },
+    {
+      "question_id": "CQ-03",
+      "subject": "Micron FY2025 Capex Allocation Trajectory",
+      "question": "What is Micron's updated FY2025 capital expenditure and HBM allocation?",
+      "expected_canonical_answer": "Approximately US$8.0 billion with greater than 50% allocated to HBM capacity expansion, advanced packaging cleanrooms, and 1-gamma EUV trial lines."
+    },
+    {
+      "question_id": "CQ-04",
+      "subject": "Samsung Foundry GAA Generation and 2nm Transition",
+      "question": "What is the transition status of Samsung's GAA foundry nodes from 3nm to 2nm?",
+      "expected_canonical_answer": "Second-generation 3nm GAA (SF3) has entered full commercial manufacturing, and 2nm SF2 PDK 1.0 with BSPDN has been released targeting 1H 2026 production at Pyeongtaek S5."
+    },
+    {
+      "question_id": "CQ-05",
+      "subject": "ASML High-NA EUV Scanner Deployment Progression",
+      "question": "What is the status of ASML High-NA EUV scanner qualification and next commercial models?",
+      "expected_canonical_answer": "TWINSCAN EXE:5000 with 0.55 NA achieved 8nm half-pitch resolution with initial deliveries to Intel in Hillsboro and TSMC in Hsinchu; commercial EXE:5200 scheduled for 2026 delivery."
+    }
+  ]
+}
