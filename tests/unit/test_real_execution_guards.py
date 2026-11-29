@@ -673,9 +673,14 @@ def test_cancelled_research_process_is_recorded_without_retry(
         except BaseException as exc:  # pragma: no cover - assertion below reports the error
             errors.append(exc)
 
-    with patch(
-        "irh.infrastructure.executors.subscribed._terminate_process_group",
-        return_value=("drained", "drained stderr"),
+    import irh.infrastructure.executors.subscribed as subscribed
+
+    with (
+        patch(
+            "irh.infrastructure.executors.subscribed._terminate_process_group",
+            return_value=("drained", "drained stderr"),
+        ),
+        patch.object(subscribed.os, "killpg") as killpg,
     ):
         worker = threading.Thread(target=invoke)
         with patch("subprocess.Popen", return_value=child_process):
@@ -685,6 +690,8 @@ def test_cancelled_research_process_is_recorded_without_retry(
             release.set()
             worker.join(timeout=2)
 
+    killpg.assert_not_called()
+    child_process.terminate.assert_called_once()
     assert not worker.is_alive()
     assert len(errors) == 1
     assert isinstance(errors[0], SubscribedExecutorError)

@@ -1578,10 +1578,25 @@ def _coerce_process_text(value: str | bytes | None) -> str:
     return value
 
 
+def _safe_child_pgid(process: subprocess.Popen[str]) -> int | None:
+    """Return a child process group ID only when pid is a real int > 1 outside our own PGID."""
+    pid = getattr(process, "pid", None)
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 1:
+        return None
+    pgid = os.getpgid(pid)
+    if pgid <= 1 or pgid == os.getpgrp():
+        return None
+    return pgid
+
+
 def _signal_kill_process_group(process: subprocess.Popen[str]) -> None:
     """Send SIGTERM then SIGKILL to a provider process group without calling communicate()."""
     try:
-        os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+        pgid = _safe_child_pgid(process)
+        if pgid is not None:
+            os.killpg(pgid, signal.SIGTERM)
+        else:
+            process.terminate()
     except ProcessLookupError:
         return
     except OSError:
@@ -1594,7 +1609,11 @@ def _signal_kill_process_group(process: subprocess.Popen[str]) -> None:
             return
         time.sleep(0.05)
     try:
-        os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+        pgid = _safe_child_pgid(process)
+        if pgid is not None:
+            os.killpg(pgid, signal.SIGKILL)
+        else:
+            process.kill()
     except ProcessLookupError:
         pass
     except OSError:
@@ -1611,7 +1630,11 @@ def _terminate_process_group(
     stdout: str | bytes | None = None
     stderr: str | bytes | None = None
     try:
-        os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+        pgid = _safe_child_pgid(process)
+        if pgid is not None:
+            os.killpg(pgid, signal.SIGTERM)
+        else:
+            process.terminate()
     except ProcessLookupError:
         pass
     except OSError:
@@ -1625,7 +1648,11 @@ def _terminate_process_group(
         return _coerce_process_text(stdout), _coerce_process_text(stderr)
     except subprocess.TimeoutExpired as exc:
         try:
-            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+            pgid = _safe_child_pgid(process)
+            if pgid is not None:
+                os.killpg(pgid, signal.SIGKILL)
+            else:
+                process.kill()
         except ProcessLookupError:
             pass
         except OSError:

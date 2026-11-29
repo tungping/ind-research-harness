@@ -31,6 +31,7 @@ from irh.infrastructure.executors.capabilities import (
     resolve_execution_transport,
     validate_reasoning_effort,
 )
+from irh.infrastructure.executors.subscribed import _safe_child_pgid
 
 
 def _coerce_process_text(value: str | bytes | None) -> str:
@@ -45,7 +46,11 @@ def _terminate_process_group(process: subprocess.Popen[str]) -> tuple[str, str]:
     stdout: str | bytes | None = None
     stderr: str | bytes | None = None
     try:
-        os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+        pgid = _safe_child_pgid(process)
+        if pgid is not None:
+            os.killpg(pgid, signal.SIGTERM)
+        else:
+            process.terminate()
     except ProcessLookupError:
         pass
     except OSError:
@@ -57,7 +62,11 @@ def _terminate_process_group(process: subprocess.Popen[str]) -> tuple[str, str]:
         stdout, stderr = process.communicate(timeout=1)
     except subprocess.TimeoutExpired as exc:
         try:
-            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+            pgid = _safe_child_pgid(process)
+            if pgid is not None:
+                os.killpg(pgid, signal.SIGKILL)
+            else:
+                process.kill()
         except ProcessLookupError:
             pass
         except OSError:
