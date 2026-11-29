@@ -9,6 +9,7 @@ import io
 import json
 import os
 import pty
+import re
 import select
 import stat
 import subprocess
@@ -228,9 +229,10 @@ def test_auth_set_key_stdin_in_tty_uses_hidden_prompt_and_shell_provider_only_gu
         os.close(master)
 
     out = buf.decode("utf-8", errors="replace")
+    plain_out = " ".join(re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", out).split())
     assert rc == 0, out
     assert sent is True, out
-    assert "Configured 'opencode' endpoint" in out
+    assert "Configured 'opencode' endpoint" in plain_out
     assert resolve_http_endpoint_config("opencode").api_key == "oc_sk_tty_prompt_9876"
 
     # 2. Interactive /auth key cline (without inline key): prompts in TTY, prints usage in non-TTY

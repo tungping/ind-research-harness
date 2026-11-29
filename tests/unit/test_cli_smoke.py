@@ -53,4 +53,4 @@ def test_cli_init_refuses_overwrite(temp_dir: Path) -> None:
 
     res = runner.invoke(app, ["init", "--path", str(ws_path)])
     assert res.exit_code == ExitCode.USAGE_ERROR
-    assert "exists and is not empty" in res.output
+    assert "exists and is not empty" in " ".join(res.output.split())
