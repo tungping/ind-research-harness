@@ -302,9 +302,7 @@ def _has_research_framing(normalized: str, domain_pack: DomainPack | None) -> bo
     return False
 
 
-def _match_patterns(
-    text: str, patterns: tuple[tuple[str, re.Pattern[str]], ...]
-) -> list[str]:
+def _match_patterns(text: str, patterns: tuple[tuple[str, re.Pattern[str]], ...]) -> list[str]:
     matched: list[str] = []
     for rule_name, regex in patterns:
         if regex.search(text):

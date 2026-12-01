@@ -487,9 +487,7 @@ class QAEngine:
             output_fields.append((f"proposed_theses[{idx}].title", thesis.title))
             output_fields.append((f"proposed_theses[{idx}].statement", thesis.statement))
             for f_idx, falsifier in enumerate(thesis.falsifiers):
-                output_fields.append(
-                    (f"proposed_theses[{idx}].falsifiers[{f_idx}]", falsifier)
-                )
+                output_fields.append((f"proposed_theses[{idx}].falsifiers[{f_idx}]", falsifier))
         if result.notes:
             output_fields.append(("notes", result.notes))
         for idx, gap in enumerate(result.identified_gaps):
@@ -524,7 +522,12 @@ class QAEngine:
             # passages already present verbatim in permitted source snapshots (e.g. A14).
             is_secondary = field_name in secondary_fields or any(
                 token in field_name
-                for token in (".falsifiers[", "falsifiers_identified[", "questions_raised[", "identified_gaps[")
+                for token in (
+                    ".falsifiers[",
+                    "falsifiers_identified[",
+                    "questions_raised[",
+                    "identified_gaps[",
+                )
             )
             override_check_text = raw_text
             if not is_secondary and permitted_texts:

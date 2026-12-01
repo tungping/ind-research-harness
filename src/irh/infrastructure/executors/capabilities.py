@@ -2096,16 +2096,22 @@ def assert_safe_provider_invocation(
     if p_low == "codex":
         if not allow_web_search:
             if "--ephemeral" not in cmd or "--skip-git-repo-check" not in cmd:
-                raise ValueError("Codex CLI invocation must include --ephemeral and --skip-git-repo-check.")
+                raise ValueError(
+                    "Codex CLI invocation must include --ephemeral and --skip-git-repo-check."
+                )
             has_ro = False
             for idx, tok in enumerate(cmd):
                 if tok == "--sandbox" and idx + 1 < len(cmd) and cmd[idx + 1] == "read-only":
                     has_ro = True
                     break
             if not has_ro:
-                raise ValueError("Codex CLI invocation with allow_web_search=False must use '--sandbox read-only'.")
+                raise ValueError(
+                    "Codex CLI invocation with allow_web_search=False must use '--sandbox read-only'."
+                )
             if any("web_search=" in str(tok) and "live" in str(tok) for tok in cmd):
-                raise ValueError("Codex CLI must not enable web_search=live when allow_web_search=False.")
+                raise ValueError(
+                    "Codex CLI must not enable web_search=live when allow_web_search=False."
+                )
         return "OS_SANDBOX_READ_ONLY"
 
     if p_low == "cline":
@@ -2123,7 +2129,9 @@ def assert_safe_provider_invocation(
             global_settings_path = cline_runtime_dir / "global-settings.json"
             mcp_settings_path = cline_runtime_dir / "mcp-settings.json"
             if not global_settings_path.is_file() or not mcp_settings_path.is_file():
-                raise ValueError("Cline isolated runtime missing global-settings.json or mcp-settings.json.")
+                raise ValueError(
+                    "Cline isolated runtime missing global-settings.json or mcp-settings.json."
+                )
             try:
                 gs = json.loads(global_settings_path.read_text(encoding="utf-8"))
             except json.JSONDecodeError as exc:

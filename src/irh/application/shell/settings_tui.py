@@ -420,7 +420,16 @@ class SettingsTuiMixin(TerminalIoMixin):
                 ):
                     interactive_target = cast(ModelTarget, arg0)
                     interactive_query = " ".join(args[2:]).strip()
-                elif arg0 not in ("executor", "reviewer", "both", "list", "show", "all", "free", "paid"):
+                elif arg0 not in (
+                    "executor",
+                    "reviewer",
+                    "both",
+                    "list",
+                    "show",
+                    "all",
+                    "free",
+                    "paid",
+                ):
                     interactive_target = "executor"
                     interactive_query = " ".join(args).strip()
 
@@ -544,14 +553,18 @@ class SettingsTuiMixin(TerminalIoMixin):
 
                 for num, entry in visible_entries:
                     roles: list[str] = []
-                    if entry_matches_model_profile(entry, cfg.executor.provider, cfg.executor.model):
+                    if entry_matches_model_profile(
+                        entry, cfg.executor.provider, cfg.executor.model
+                    ):
                         e_tag = (
                             f" ({cfg.executor.reasoning_effort})"
                             if cfg.executor.reasoning_effort
                             else ""
                         )
                         roles.append(f"[green]EXECUTOR{e_tag}[/green]")
-                    if entry_matches_model_profile(entry, cfg.reviewer.provider, cfg.reviewer.model):
+                    if entry_matches_model_profile(
+                        entry, cfg.reviewer.provider, cfg.reviewer.model
+                    ):
                         r_tag = (
                             f" ({cfg.reviewer.reasoning_effort})"
                             if cfg.reviewer.reasoning_effort

@@ -187,10 +187,12 @@ def _command_evidence(
     idx = 0
     while idx < len(cmd):
         arg = cmd[idx]
-        if arg == prompt or arg == safe_prompt or (arg.endswith(safe_prompt) and "[SYSTEM INSTRUCTIONS]" in arg):
-            sanitized.append(
-                f"<prompt sha256={hashlib.sha256(arg.encode('utf-8')).hexdigest()}>"
-            )
+        if (
+            arg == prompt
+            or arg == safe_prompt
+            or (arg.endswith(safe_prompt) and "[SYSTEM INSTRUCTIONS]" in arg)
+        ):
+            sanitized.append(f"<prompt sha256={hashlib.sha256(arg.encode('utf-8')).hexdigest()}>")
         elif arg == "--system" and idx + 1 < len(cmd):
             sanitized.append(arg)
             sys_arg = cmd[idx + 1]
@@ -415,9 +417,7 @@ class SubscribedAgentExecutor:
                     else self.cli_binary
                 )
                 if system_prompt and self.provider in ("codex", "opencode"):
-                    effective_prompt = (
-                        f"[SYSTEM INSTRUCTIONS]\n{system_prompt}\n[/SYSTEM INSTRUCTIONS]\n\n{prompt}"
-                    )
+                    effective_prompt = f"[SYSTEM INSTRUCTIONS]\n{system_prompt}\n[/SYSTEM INSTRUCTIONS]\n\n{prompt}"
                 if self.provider == "codex":
                     cmd = [
                         cli_bin,
@@ -523,9 +523,7 @@ class SubscribedAgentExecutor:
             except ValueError as exc:
                 raise SubscribedExecutorError(str(exc)) from exc
 
-            command_evidence = _command_evidence(
-                cmd, prompt, stdin_json_payload=stdin_json_payload
-            )
+            command_evidence = _command_evidence(cmd, prompt, stdin_json_payload=stdin_json_payload)
             if cline_runtime_dir is not None and cline_env is not None:
                 runtime_evidence = _cline_runtime_evidence(cline_runtime_dir, cline_env)
             if require_text_only:

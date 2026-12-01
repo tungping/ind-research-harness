@@ -1133,15 +1133,17 @@ class SettingsAppState:
         role_tag = ""
         role_style = ""
         if is_executor and is_reviewer:
-            role_tag = (
-                (" ★[执行+审计]" if is_zh else " ★[EXEC+REV]") if pane_w >= 56 else " ★[E+R]"
-            )
+            role_tag = (" ★[执行+审计]" if is_zh else " ★[EXEC+REV]") if pane_w >= 56 else " ★[E+R]"
             role_style = "class:badge-both"
         elif is_executor:
-            role_tag = (" ★[执行]" if is_zh else " ★[EXEC]") if pane_w >= (44 if is_zh else 46) else " ★E"
+            role_tag = (
+                (" ★[执行]" if is_zh else " ★[EXEC]") if pane_w >= (44 if is_zh else 46) else " ★E"
+            )
             role_style = "class:badge-exec"
         elif is_reviewer:
-            role_tag = (" ★[审计]" if is_zh else " ★[REV]") if pane_w >= (44 if is_zh else 46) else " ★R"
+            role_tag = (
+                (" ★[审计]" if is_zh else " ★[REV]") if pane_w >= (44 if is_zh else 46) else " ★R"
+            )
             role_style = "class:badge-rev"
         pass_tag = ""
         if (
@@ -1238,8 +1240,12 @@ class SettingsAppState:
 
         def _role_flags(entry: LiveModelEntry) -> tuple[bool, bool]:
             return (
-                _entry_matches_profile(entry, self._cfg.executor.provider, self._cfg.executor.model),
-                _entry_matches_profile(entry, self._cfg.reviewer.provider, self._cfg.reviewer.model),
+                _entry_matches_profile(
+                    entry, self._cfg.executor.provider, self._cfg.executor.model
+                ),
+                _entry_matches_profile(
+                    entry, self._cfg.reviewer.provider, self._cfg.reviewer.model
+                ),
             )
 
         free_list = self.filtered_tier_models("free")
@@ -1524,9 +1530,7 @@ def _run_settings_or_model_app(
     initial_tier: Literal["free", "paid"] | None = None,
 ) -> SettingsAppState:
     """Launch the full-screen prompt_toolkit settings center or standalone model picker."""
-    effective_target: ModelTarget = (
-        initial_target if initial_target is not None else initial_role
-    )
+    effective_target: ModelTarget = initial_target if initial_target is not None else initial_role
     target_role: RoleName = "reviewer" if effective_target == "reviewer" else "executor"
     state = SettingsAppState(
         session,
@@ -1574,9 +1578,7 @@ def _run_settings_or_model_app(
         cols, _ = _get_size()
         prefix_w = _display_width(" 🔎 搜索: " if state.lang == "zh" else " 🔎 Search: ")
         text_w = _display_width(search_buffer.text)
-        matched = len(state.filtered_tier_models("free")) + len(
-            state.filtered_tier_models("paid")
-        )
+        matched = len(state.filtered_tier_models("free")) + len(state.filtered_tier_models("paid"))
         total = len(state._free_models) + len(state._paid_models)
         badge = f"  [{matched}/{total}]"
         if prefix_w + text_w + _display_width(badge) >= cols:

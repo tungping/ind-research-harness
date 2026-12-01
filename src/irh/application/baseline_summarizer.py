@@ -574,7 +574,9 @@ class VanillaSummarizerBaseline:
                                 start_new_session=True,
                                 env=spawn_env,
                             )
-                        stdout_value, stderr_value = process.communicate(timeout=self.timeout_seconds)
+                        stdout_value, stderr_value = process.communicate(
+                            timeout=self.timeout_seconds
+                        )
                     stdout_text = _coerce_process_text(stdout_value)
                     stderr_text = _coerce_process_text(stderr_value)
                     exit_code = process.returncode

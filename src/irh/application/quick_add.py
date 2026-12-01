@@ -987,9 +987,7 @@ def _agent_autonomous_research(
             system_prompt=planner_system_prompt,
         )
     except Exception as exc:
-        if (cancel_event is not None and cancel_event.is_set()) or "cancelled" in str(
-            exc
-        ).lower():
+        if (cancel_event is not None and cancel_event.is_set()) or "cancelled" in str(exc).lower():
             raise RuntimeError("INTERRUPTED_BY_ESC") from exc
         raise
 

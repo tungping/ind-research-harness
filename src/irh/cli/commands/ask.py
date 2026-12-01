@@ -160,7 +160,9 @@ def ask_command(
                 + "\n"
             )
         else:
-            err_console.print(f"[red]Scope guard rejected request ({exc.result.verdict.value}): {exc.result.reason}[/red]")
+            err_console.print(
+                f"[red]Scope guard rejected request ({exc.result.verdict.value}): {exc.result.reason}[/red]"
+            )
         raise typer.Exit(ExitCode.REJECTED) from exc
     except Exception as exc:
         if is_json:
