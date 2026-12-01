@@ -25,6 +25,8 @@ VALID_CONFIG_KEYS = (
     "tui.confirm_commit",
     "tui.auto_search_when_empty",
     "tui.timeout_seconds",
+    "security.llm_scope_classifier",
+    "security.block_unsandboxed_cli",
 )
 
 
@@ -51,6 +53,15 @@ class TUIPreferences(BaseModel):
     timeout_seconds: int = 300
 
 
+class SecurityPreferences(BaseModel):
+    """Security and prompt-injection guardrail preferences."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    llm_scope_classifier: bool = False
+    block_unsandboxed_cli: bool = False
+
+
 class CLIConfig(BaseModel):
     """Effective hierarchical CLI configuration (user + workspace overrides)."""
 
@@ -73,6 +84,7 @@ class CLIConfig(BaseModel):
     )
     default_workspace: str | None = None
     tui: TUIPreferences = Field(default_factory=TUIPreferences)
+    security: SecurityPreferences = Field(default_factory=SecurityPreferences)
     custom_models: dict[str, list[str]] = Field(default_factory=dict)
 
 
@@ -111,7 +123,7 @@ def _write_raw_json(path: Path, payload: dict[str, Any]) -> None:
 
 def _merge_config_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     merged: dict[str, Any] = dict(json.loads(json.dumps(base)))
-    for section in ("executor", "reviewer", "tui"):
+    for section in ("executor", "reviewer", "tui", "security"):
         if isinstance(override.get(section), dict):
             merged.setdefault(section, {})
             for k, v in override[section].items():
@@ -228,6 +240,16 @@ def set_cli_config_value(
                 if t_num < 30 or t_num > 3600:
                     raise ValueError("tui.timeout_seconds must be between 30 and 3600 seconds.")
                 sec_dict["timeout_seconds"] = t_num
+        elif section == "security":
+            low = clean_val.lower()
+            if low in ("1", "true", "on", "yes"):
+                sec_dict[field_name] = True
+            elif low in ("0", "false", "off", "no"):
+                sec_dict[field_name] = False
+            else:
+                raise ValueError(
+                    f"Invalid boolean for '{key}': '{value}'. Expected on/off or true/false."
+                )
         elif field_name == "reasoning_effort" and clean_val.lower() in (
             "null",
             "default",

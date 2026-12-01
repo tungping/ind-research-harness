@@ -28,6 +28,7 @@ from irh.application.markdown_exporter import export_workspace_markdown_briefing
 from irh.application.material_browser import browse_material
 from irh.application.paper_sandbox import run_epistemic_paper_simulation
 from irh.application.quick_add import quick_add_materials, quick_search_and_ingest
+from irh.application.scope_guard import ScopeViolationError
 from irh.application.shell.ask_progress import (
     AskRunController,
     _prompt_commit_confirmation,
@@ -505,6 +506,17 @@ class SlashCommandsMixin(SettingsTuiMixin):
                 register_cancel=cancel_cbs.append,
                 cancel_event=cancel_event,
             )
+        except ScopeViolationError as exc:
+            rules = ", ".join(exc.result.matched_rules) or "policy"
+            msg = (
+                f"[bold red]✘ 已拦截越界/注入检索请求 ({exc.result.verdict.value} | {rules}):[/bold red] "
+                f"{rich_escape(exc.result.reason)}"
+                if self.lang == "zh"
+                else f"[bold red]✘ Search rejected by ScopeGuard ({exc.result.verdict.value} | {rules}):[/bold red] "
+                f"{rich_escape(exc.result.reason)}"
+            )
+            self.console.print(msg)
+            return
         except Exception as exc:
             if "INTERRUPTED_BY_ESC" in str(exc) or cancel_event.is_set():
                 self.console.print("[bold yellow]⚠ Search cancelled by Esc.[/bold yellow]")
@@ -690,6 +702,18 @@ class SlashCommandsMixin(SettingsTuiMixin):
             _print_log_hint(force=True)
             return
         if error_exc is not None:
+            if isinstance(error_exc, ScopeViolationError):
+                rules = ", ".join(error_exc.result.matched_rules) or "policy"
+                msg = (
+                    f"[bold red]✘ 已拦截越界/注入提问 ({error_exc.result.verdict.value} | {rules}):[/bold red] "
+                    f"{rich_escape(error_exc.result.reason)}"
+                    if self.lang == "zh"
+                    else f"[bold red]✘ Inquiry rejected by ScopeGuard ({error_exc.result.verdict.value} | {rules}):[/bold red] "
+                    f"{rich_escape(error_exc.result.reason)}"
+                )
+                self.console.print(msg)
+                _print_log_hint(force=True)
+                return
             self.console.print(
                 f"[bold red]✘ Research pipeline halted:[/bold red] {rich_escape(str(error_exc))}"
             )

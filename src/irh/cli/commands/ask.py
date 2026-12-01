@@ -13,6 +13,7 @@ from rich.table import Table
 
 from irh import __version__
 from irh.application.ask_workflow import run_ask_workflow
+from irh.application.scope_guard import ScopeViolationError
 from irh.contracts.research import QuestionType, ResearchDepth
 from irh.domain.common import ExitCode
 
@@ -144,6 +145,23 @@ def ask_command(
             timeout_seconds=timeout,
             auto_search=True if search else None,
         )
+    except ScopeViolationError as exc:
+        if is_json:
+            sys.stdout.write(
+                json.dumps(
+                    {
+                        "status": exc.result.verdict.value,
+                        "intent_category": exc.result.intent_category,
+                        "matched_rules": list(exc.result.matched_rules),
+                        "error": exc.result.reason,
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+        else:
+            err_console.print(f"[red]Scope guard rejected request ({exc.result.verdict.value}): {exc.result.reason}[/red]")
+        raise typer.Exit(ExitCode.REJECTED) from exc
     except Exception as exc:
         if is_json:
             sys.stdout.write(

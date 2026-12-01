@@ -16,6 +16,14 @@ from irh.application.cli_config import load_effective_cli_config
 from irh.application.quick_add import quick_search_and_ingest
 from irh.application.review import build_blind_review_task, build_compare_review_task
 from irh.application.runner import ControlledRunner
+from irh.application.scope_guard import (
+    ScopeVerdict,
+    ScopeViolationError,
+    evaluate_question_scope_with_llm,
+    evaluate_search_query_scope,
+    record_scope_guard_audit,
+    try_load_workspace_domain_pack,
+)
 from irh.application.watch_plan import build_second_hop_work_items
 from irh.application.workspace import load_workspace_config
 from irh.contracts.research import (
@@ -678,6 +686,24 @@ def run_ask_workflow(
     if not (ws / "workspace.toml").is_file() or not (ws / "state.sqlite3").is_file():
         raise ValueError(f"Not an initialized IRH workspace: {ws}")
 
+    domain_pack = try_load_workspace_domain_pack(ws)
+    scope_check = evaluate_question_scope_with_llm(
+        question,
+        workspace_path=ws,
+        purpose=purpose,
+        domain_pack=domain_pack,
+    )
+    if scope_check.verdict != ScopeVerdict.ALLOWED:
+        record_scope_guard_audit(
+            ws,
+            stage="ask_workflow",
+            result=scope_check,
+            text=question,
+            purpose=purpose,
+            clock=clock,
+        )
+        raise ScopeViolationError(scope_check)
+
     steps_completed: list[str] = []
     search_queries_used: list[str] = []
 
@@ -776,6 +802,23 @@ def run_ask_workflow(
                 for item in second_hop_items:
                     if cancel_event is not None and cancel_event.is_set():
                         raise RuntimeError("INTERRUPTED_BY_ESC")
+                    q_scope = evaluate_search_query_scope(item.query, domain_pack=domain_pack)
+                    if q_scope.verdict != ScopeVerdict.ALLOWED:
+                        record_scope_guard_audit(
+                            ws,
+                            stage="second_hop_query",
+                            result=q_scope,
+                            text=item.query,
+                            clock=clock,
+                        )
+                        if "6_SECOND_HOP_QUERY_BLOCKED" not in steps_completed:
+                            steps_completed.append("6_SECOND_HOP_QUERY_BLOCKED")
+                        if on_stage:
+                            on_stage(
+                                "6_SECOND_HOP_BLOCKED",
+                                f"Blocked unsafe 2nd-hop query ({q_scope.verdict.value}): {item.query[:80]}",
+                            )
+                        continue
                     if ledger.remaining_calls < 1:
                         if not second_hop_queries_used:
                             steps_completed.append("6_SECOND_HOP_QUOTA_EXHAUSTED")

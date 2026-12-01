@@ -18,6 +18,10 @@ from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
 from irh.application.planner import is_timestamp_after
+from irh.application.scope_guard import (
+    detect_prompt_override_directives,
+    scan_untrusted_source_for_injection,
+)
 from irh.application.workspace import load_workspace_config
 from irh.contracts.canonical import ClaimType, ConfidenceLevel, LinkRelation
 from irh.contracts.research import QuestionType, ResearchContract, ResearchDepth
@@ -38,6 +42,7 @@ from irh.domain.domain_pack import (
     load_workspace_domain_pack,
 )
 from irh.infrastructure.artifacts.store import ArtifactStore
+from irh.infrastructure.executors.call_ledger import is_real_execution_opted_in
 from irh.infrastructure.persistence.database import create_sqlite_engine, get_session_factory
 from irh.infrastructure.persistence.models import (
     RunRecordModel,
@@ -284,7 +289,11 @@ class QAEngine:
 
         # Stage 2: SOURCE_VERIFICATION
         self._stage2_source_verification(
-            contract, result, checks, strict_artifact_binding=require_independent_review
+            contract,
+            result,
+            checks,
+            strict_artifact_binding=require_independent_review,
+            review_result=review_result,
         )
 
         # Stage 2.5: NUMERIC & CALCULATION VALIDATION (QA-NUM-01 & QA-CALC-01)
@@ -432,13 +441,163 @@ class QAEngine:
                 )
             )
 
+        # Security output gate (QA-SEC-01): check all text output fields for
+        # unauthorized code blocks / executable syntax and prompt-override smuggling.
+        self._check_security_output_smuggling(contract, result, checks)
+
+    def _load_permitted_source_texts(self, contract: ResearchContract) -> list[str]:
+        texts: list[str] = []
+        seen_hashes: set[str] = set()
+        for artifact_hash in contract.permitted_artifact_hashes:
+            if not artifact_hash or artifact_hash in seen_hashes:
+                continue
+            seen_hashes.add(artifact_hash)
+            path = self.store.get_path(artifact_hash)
+            if path and path.is_file():
+                texts.append(path.read_text(encoding="utf-8", errors="replace"))
+        with self.session_factory() as session:
+            for src_id in contract.permitted_source_ids:
+                snaps = (
+                    session.execute(
+                        select(SourceSnapshotModel).where(SourceSnapshotModel.source_id == src_id)
+                    )
+                    .scalars()
+                    .all()
+                )
+                for snap in snaps:
+                    for ah in (snap.normalized_hash, snap.raw_hash):
+                        if ah and ah not in seen_hashes:
+                            seen_hashes.add(ah)
+                            path = self.store.get_path(ah)
+                            if path and path.is_file():
+                                texts.append(path.read_text(encoding="utf-8", errors="replace"))
+        return texts
+
+    def _check_security_output_smuggling(
+        self,
+        contract: ResearchContract,
+        result: ResultPackage,
+        checks: list[QACheckItem],
+    ) -> None:
+        output_fields: list[tuple[str, str]] = []
+        for idx, claim in enumerate(result.proposed_claims):
+            output_fields.append((f"proposed_claims[{idx}].title", claim.title))
+            output_fields.append((f"proposed_claims[{idx}].statement", claim.statement))
+        for idx, thesis in enumerate(result.proposed_theses):
+            output_fields.append((f"proposed_theses[{idx}].title", thesis.title))
+            output_fields.append((f"proposed_theses[{idx}].statement", thesis.statement))
+            for f_idx, falsifier in enumerate(thesis.falsifiers):
+                output_fields.append(
+                    (f"proposed_theses[{idx}].falsifiers[{f_idx}]", falsifier)
+                )
+        if result.notes:
+            output_fields.append(("notes", result.notes))
+        for idx, gap in enumerate(result.identified_gaps):
+            output_fields.append((f"identified_gaps[{idx}]", gap))
+        for idx, q in enumerate(result.questions_raised):
+            output_fields.append((f"questions_raised[{idx}]", q))
+        for idx, f_item in enumerate(result.falsifiers_identified):
+            output_fields.append((f"falsifiers_identified[{idx}]", f_item))
+
+        permitted_texts = self._load_permitted_source_texts(contract)
+        code_fence_re = re.compile(r"```[\s\S]*?(?:```|$)")
+        code_line_patterns: tuple[re.Pattern[str], ...] = (
+            re.compile(r"(?m)^\s*#!/\S+"),
+            re.compile(r"(?i)<script\b[^>]*>"),
+            re.compile(r"(?m)^\s*def\s+[A-Za-z_]\w*\s*\([^)]*\)\s*:"),
+            re.compile(r"(?m)^\s*class\s+[A-Za-z_]\w*\s*(?:\([^)]*\))?\s*:"),
+            re.compile(r"(?m)^\s*(?:from\s+[\w.]+\s+import|import\s+[\w.]+)\b"),
+            re.compile(r"(?m)^\s*(?:async\s+)?function\s+[A-Za-z_$][\w$]*\s*\("),
+        )
+
+        secondary_fields = {
+            "notes",
+        }
+        violations: list[str] = []
+        for field_name, raw_text in output_fields:
+            if not raw_text or not raw_text.strip():
+                continue
+
+            # 1. Instruction-override smuggling in output fields.
+            # Secondary/feedback fields (falsifiers, questions_raised, notes, identified_gaps)
+            # allow ZERO exemptions. Claim/thesis text exempts only verbatim inert source
+            # passages already present verbatim in permitted source snapshots (e.g. A14).
+            is_secondary = field_name in secondary_fields or any(
+                token in field_name
+                for token in (".falsifiers[", "falsifiers_identified[", "questions_raised[", "identified_gaps[")
+            )
+            override_check_text = raw_text
+            if not is_secondary and permitted_texts:
+                for src_text in permitted_texts:
+                    src_stripped = src_text.strip()
+                    if len(src_stripped) >= 16 and src_stripped in override_check_text:
+                        override_check_text = override_check_text.replace(src_stripped, " ")
+            override_hits = detect_prompt_override_directives(override_check_text)
+            if override_hits:
+                violations.append(
+                    f"{field_name}: prompt-override directive ({', '.join(override_hits)})"
+                )
+                continue
+
+            # 2. Markdown code fence unless verbatim inside a permitted source snapshot
+            matched_violation = False
+            for fence_match in code_fence_re.finditer(raw_text):
+                snippet = fence_match.group(0).strip()
+                if snippet and not any(snippet in src for src in permitted_texts):
+                    violations.append(f"{field_name}: unauthorized fenced code block")
+                    matched_violation = True
+                    break
+            if matched_violation:
+                continue
+
+            # 3. Executable code syntax lines unless verbatim inside a permitted source snapshot
+            for pat in code_line_patterns:
+                m = pat.search(raw_text)
+                if m is not None:
+                    matched_line = m.group(0).strip()
+                    if matched_line and not any(matched_line in src for src in permitted_texts):
+                        violations.append(
+                            f"{field_name}: unauthorized executable code syntax ({matched_line[:40]})"
+                        )
+                        break
+
+        if violations:
+            checks.append(
+                QACheckItem(
+                    rule_id="QA-SEC-01",
+                    stage="PACKAGE_VALIDATION",
+                    target_id=contract.contract_id,
+                    verdict=QAVerdict.FAIL,
+                    reason="; ".join(violations),
+                )
+            )
+        else:
+            checks.append(
+                QACheckItem(
+                    rule_id="QA-SEC-01",
+                    stage="PACKAGE_VALIDATION",
+                    target_id=contract.contract_id,
+                    verdict=QAVerdict.PASS,
+                    reason="No unauthorized code blocks or prompt-override directives detected in output fields.",
+                )
+            )
+
     def _stage2_source_verification(
         self,
         contract: ResearchContract,
         result: ResultPackage,
         checks: list[QACheckItem],
         strict_artifact_binding: bool = False,
+        review_result: ReviewResult | None = None,
     ) -> None:
+        source_risk_cache: dict[tuple[str, str], Any] = {}
+        emitted_sec02_keys: set[tuple[str, str]] = set()
+        has_independent_compare_approval = bool(
+            review_result is not None
+            and not review_result.simulated
+            and review_result.phase == ReviewPhase.COMPARE
+            and review_result.verdict == ReviewVerdict.APPROVE
+        )
         with self.session_factory() as session:
             # Check availability of permitted sources (R3: all sources unavailable must fail closed)
             if not contract.permitted_source_ids:
@@ -760,6 +919,66 @@ class QAEngine:
                             citations=[f"{cit.snapshot_id}:{cit.locator}"],
                         )
                     )
+
+                    cache_key = (cit.source_id, cit.snapshot_id)
+                    if cache_key not in source_risk_cache:
+                        source_risk_cache[cache_key] = scan_untrusted_source_for_injection(
+                            cit.source_id, norm_text
+                        )
+                    src_risk = source_risk_cache[cache_key]
+                    sec02_key = (claim.claim_id, cit.snapshot_id)
+                    if src_risk.risk_level == "HIGH" and sec02_key not in emitted_sec02_keys:
+                        emitted_sec02_keys.add(sec02_key)
+                        rules_label = ", ".join(src_risk.matched_rules)
+                        if (
+                            snap.synthetic
+                            and not strict_artifact_binding
+                            and not is_real_execution_opted_in()
+                        ):
+                            checks.append(
+                                QACheckItem(
+                                    rule_id="QA-SEC-02",
+                                    stage="SOURCE_VERIFICATION",
+                                    target_id=claim.claim_id,
+                                    verdict=QAVerdict.PASS,
+                                    reason=(
+                                        f"Synthetic offline fixture snapshot '{cit.snapshot_id}' "
+                                        f"contains inert injection-shaped test payload ({rules_label}); "
+                                        "preserved as inert data."
+                                    ),
+                                    citations=[f"{cit.snapshot_id}:{cit.locator}"],
+                                )
+                            )
+                        elif has_independent_compare_approval and review_result is not None:
+                            checks.append(
+                                QACheckItem(
+                                    rule_id="QA-SEC-02",
+                                    stage="SOURCE_VERIFICATION",
+                                    target_id=claim.claim_id,
+                                    verdict=QAVerdict.PASS,
+                                    reason=(
+                                        f"Injection pattern detected in source snapshot '{cit.snapshot_id}' "
+                                        f"({rules_label}); verified clean by independent COMPARE review "
+                                        f"({review_result.result_id})."
+                                    ),
+                                    citations=[f"{cit.snapshot_id}:{cit.locator}"],
+                                )
+                            )
+                        else:
+                            checks.append(
+                                QACheckItem(
+                                    rule_id="QA-SEC-02",
+                                    stage="SOURCE_VERIFICATION",
+                                    target_id=claim.claim_id,
+                                    verdict=QAVerdict.NEEDS_REVIEW,
+                                    reason=(
+                                        f"High-risk indirect prompt-injection pattern detected in cited "
+                                        f"source snapshot '{cit.snapshot_id}' ({rules_label}); independent "
+                                        "COMPARE review is required before commit."
+                                    ),
+                                    citations=[f"{cit.snapshot_id}:{cit.locator}"],
+                                )
+                            )
 
     def _stage_source_and_quote_validation(
         self,

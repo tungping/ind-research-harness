@@ -617,3 +617,494 @@ def test_dual_effort_app_lists_and_selects_both_roles_independently(
     assert no_eff_state.options_for("reviewer") == []
     assert no_eff_state.confirm() is False
     assert "no configurable reasoning effort" in no_eff_state.status_message
+
+
+def test_model_search_multi_token_highlighting_and_matched_counts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "fake_home"))
+    monkeypatch.setenv("IRH_CLI_CONFIG_PATH", str(tmp_path / "config.json"))
+
+    catalog = [
+        LiveModelEntry(
+            provider="ollama",
+            model="qwen2.5:14b",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/big-pickle",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/deepseek-v4.1-flash-free",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="openrouter",
+            model="deepseek/deepseek-r1:free",
+            tier="free",
+            source="live-sync",
+            efforts=("low", "medium", "high"),
+        ),
+        LiveModelEntry(
+            provider="openrouter",
+            model="anthropic/claude-sonnet-4",
+            tier="paid",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="codex",
+            model="gpt-5.6-sol",
+            tier="paid",
+            source="live-sync",
+            efforts=("low", "medium", "high", "xhigh"),
+        ),
+        LiveModelEntry(
+            provider="cline",
+            model="cline-pass/claude-sonnet-4.5",
+            tier="paid",
+            source="live-sync",
+            billing="subscription",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/deepseek-v4-pro",
+            tier="paid",
+            source="live-sync",
+            efforts=("low", "high"),
+        ),
+    ]
+    monkeypatch.setattr(settings_app_mod, "discover_live_model_catalog", lambda *a, **kw: list(catalog))
+
+    session = InteractiveShellSession(
+        workspace_path=None,
+        console=Console(file=StringIO(), force_terminal=False, width=120),
+        lang="zh",
+    )
+    state = SettingsAppState(session, standalone_model=True, initial_target="executor")
+    state.open_model("executor", target="executor")
+
+    # Multi-token searches across provider, model, tier (en & zh), effort, and cline pass
+    state.set_search_query("openrouter deepseek")
+    assert [e.model for e in state.filtered_tier_models("free")] == ["deepseek/deepseek-r1:free"]
+    assert state.filtered_tier_models("paid") == []
+    assert state.active_tier == "free"
+
+    # Matched/total counts and highlighted style segments render without overflowing
+    for cols, rows in ((120, 24), (64, 18)):
+        for lang in ("zh", "en"):
+            session.lang = lang
+            hdr_ft = state.render_model_header(cols)
+            body_ft = state.render_model_body(cols, rows)
+            body_txt = "".join(t for _, t in body_ft)
+            assert "1/4" in body_txt
+            assert "0/4" in body_txt or "Free" in body_txt or "免费" in body_txt
+            assert any(st in ("class:match", "class:selected-match") for st, _ in body_ft)
+            for ln in [*_plain_lines(hdr_ft), *_plain_lines(body_ft)]:
+                assert _display_width(ln) <= cols
+
+    state.set_search_query("codex xhigh")
+    assert [e.model for e in state.filtered_tier_models("paid")] == ["gpt-5.6-sol"]
+    assert state.active_tier == "paid"
+
+    state.set_search_query("free big")
+    assert [e.model for e in state.filtered_tier_models("free")] == ["opencode/big-pickle"]
+
+    state.set_search_query("免费 big")
+    assert [e.model for e in state.filtered_tier_models("free")] == ["opencode/big-pickle"]
+
+    state.set_search_query("cline pass")
+    assert [e.model for e in state.filtered_tier_models("paid")] == ["cline-pass/claude-sonnet-4.5"]
+
+
+@pytest.mark.enable_socket
+def test_run_model_app_interactive_search_navigation_role_cycle_and_save(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from irh.application.shell.settings_app import run_model_app
+
+    cfg_path = tmp_path / "config.json"
+    fake_home = tmp_path / "fake_home"
+    _setup_fake_home_cli_files(fake_home)
+    monkeypatch.setenv("HOME", str(fake_home))
+    monkeypatch.setenv("IRH_CLI_CONFIG_PATH", str(cfg_path))
+    capabilities_mod.reset_live_catalog_caches()
+    _mock_zen_http(monkeypatch)
+
+    ws = tmp_path / "ws_model_picker"
+    init_workspace(ws, mode=WorkspaceMode.FIXTURE)
+
+    session = InteractiveShellSession(
+        workspace_path=ws,
+        console=Console(file=StringIO(), force_terminal=False, width=120),
+        lang="zh",
+    )
+
+    # 1. Pre-filled query + Ctrl+T role cycling (executor -> reviewer -> both) + double Esc exits cleanly
+    with create_pipe_input() as pipe:
+        with create_app_session(input=pipe, output=_SizedDummyOutput(rows=24, columns=120)):
+            pipe.send_text("\x14\x14\x1b\x1b")
+            cancelled_state = run_model_app(
+                session,
+                initial_target="executor",
+                initial_query="deepseek",
+            )
+
+    assert cancelled_state.model_target == "both"
+    assert cancelled_state.model_changed is False
+    assert cancelled_state.search_query == ""
+
+    # 2. Type multi-token query ('codex gpt'): default active executor 'gpt-5.6-sol' is pinned at index 0,
+    #    so Ctrl+N down -> Ctrl+P up -> Ctrl+N down selects 'gpt-5.6-luna', Enter saves model in workspace scope
+    #    and chains into effort picker ('high' = Down x3 + Enter).
+    with create_pipe_input() as pipe:
+        with create_app_session(input=pipe, output=_SizedDummyOutput(rows=24, columns=120)):
+            pipe.send_text("codex gpt\x0e\x10\x0e\r\x1b[B\x1b[B\x1b[B\r")
+            saved_state = run_model_app(session, initial_target="reviewer")
+
+    assert saved_state.model_changed is True
+    assert saved_state.effort_changed is True
+    assert saved_state.selected_entry is not None
+    assert saved_state.selected_entry.model == "gpt-5.6-luna"
+    cfg = load_effective_cli_config(workspace_path=ws)
+    assert cfg.reviewer.provider == "codex"
+    assert cfg.reviewer.model == "gpt-5.6-luna"
+    assert cfg.reviewer.reasoning_effort == "high"
+
+
+def test_cmd_model_tty_dispatch_and_multitoken_table_filter(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import irh.application.shell.settings_tui as settings_tui_mod
+
+    monkeypatch.setenv("HOME", str(tmp_path / "fake_home"))
+    monkeypatch.setenv("IRH_CLI_CONFIG_PATH", str(tmp_path / "config.json"))
+
+    catalog = [
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/big-pickle",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="openrouter",
+            model="deepseek/deepseek-r1:free",
+            tier="free",
+            source="live-sync",
+            efforts=("low", "high"),
+        ),
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/deepseek-v4-pro",
+            tier="paid",
+            source="live-sync",
+            efforts=("low", "high"),
+        ),
+    ]
+    discover_calls = 0
+
+    def _spy_discover(*_a: Any, **_kw: Any) -> list[LiveModelEntry]:
+        nonlocal discover_calls
+        discover_calls += 1
+        return list(catalog)
+
+    monkeypatch.setattr(settings_tui_mod, "discover_live_model_catalog", _spy_discover)
+    monkeypatch.setattr(settings_app_mod, "discover_live_model_catalog", _spy_discover)
+
+    launched: list[dict[str, Any]] = []
+
+    def _fake_run_model_app(
+        sess: Any,
+        *,
+        initial_role: str = "executor",
+        initial_target: Any = None,
+        initial_query: str = "",
+        initial_tier: Any = None,
+    ) -> SettingsAppState:
+        launched.append(
+            {
+                "initial_role": initial_role,
+                "initial_target": initial_target,
+                "initial_query": initial_query,
+                "initial_tier": initial_tier,
+            }
+        )
+        st = SettingsAppState(sess, standalone_model=True, initial_target=initial_target or "executor")
+        st.model_changed = True
+        return st
+
+    monkeypatch.setattr(settings_tui_mod, "run_model_app", _fake_run_model_app)
+
+    out_buf = StringIO()
+    session = InteractiveShellSession(
+        workspace_path=None,
+        console=Console(file=out_buf, force_terminal=False, width=120),
+        lang="en",
+    )
+
+    # TTY dispatch routes bare /model, role target, search keyword, and free-form query to run_model_app
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True)
+
+    session.handle_line("/model")
+    session.handle_line("/model reviewer")
+    session.handle_line("/model both")
+    session.handle_line("/model search openrouter deepseek")
+    session.handle_line("/model reviewer search pro")
+    session.handle_line("/model opencode big")
+
+    assert launched == [
+        {"initial_role": "executor", "initial_target": "executor", "initial_query": "", "initial_tier": None},
+        {"initial_role": "executor", "initial_target": "reviewer", "initial_query": "", "initial_tier": None},
+        {"initial_role": "executor", "initial_target": "both", "initial_query": "", "initial_tier": None},
+        {"initial_role": "executor", "initial_target": "executor", "initial_query": "openrouter deepseek", "initial_tier": None},
+        {"initial_role": "executor", "initial_target": "reviewer", "initial_query": "pro", "initial_tier": None},
+        {"initial_role": "executor", "initial_target": "executor", "initial_query": "opencode big", "initial_tier": None},
+    ]
+    assert "Updated executor" in out_buf.getvalue()
+    assert discover_calls == 6
+
+    # /model free still renders static table in TTY without launching run_model_app
+    out_buf.truncate(0)
+    out_buf.seek(0)
+    launched.clear()
+    session.handle_line("/model free")
+    assert launched == []
+    assert "Free Models" in out_buf.getvalue()
+
+    # Non-TTY multi-token /model search & /model kw1 kw2 filter static catalog tables
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: False)
+
+    out_buf.truncate(0)
+    out_buf.seek(0)
+    session.handle_line("/model openrouter deepseek")
+    table_out = out_buf.getvalue().split("Numbered Model Selector Catalog", 1)[1]
+    assert "deepseek/deepseek-r1:free" in table_out
+    assert "opencode/big-pickle" not in table_out
+    assert "opencode/deepseek-v4-pro" not in table_out
+
+    out_buf.truncate(0)
+    out_buf.seek(0)
+    session.handle_line("/model search opencode pro")
+    search_out = out_buf.getvalue().split("Numbered Model Selector Catalog", 1)[1]
+    assert "opencode/deepseek-v4-pro" in search_out
+    assert "deepseek/deepseek-r1:free" not in search_out
+
+
+def test_model_picker_marks_both_executor_and_reviewer_roles(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "fake_home"))
+    monkeypatch.setenv("IRH_CLI_CONFIG_PATH", str(tmp_path / "config.json"))
+
+    catalog = [
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/big-pickle",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/deepseek-v4.1-flash-free",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="codex",
+            model="gpt-5.6-sol",
+            tier="paid",
+            source="live-sync",
+            efforts=("low", "high"),
+        ),
+    ]
+    monkeypatch.setattr(settings_app_mod, "discover_live_model_catalog", lambda *a, **kw: list(catalog))
+
+    set_cli_config_value("executor.provider", "codex")
+    set_cli_config_value("executor.model", "gpt-5.6-sol")
+    set_cli_config_value("reviewer.provider", "opencode")
+    set_cli_config_value("reviewer.model", "deepseek-v4.1-flash-free")
+
+    session = InteractiveShellSession(
+        workspace_path=None,
+        console=Console(file=StringIO(), force_terminal=False, width=120),
+        lang="zh",
+    )
+    state = SettingsAppState(session, standalone_model=True, initial_target="executor")
+    state.open_model("executor", target="executor")
+
+    # Wide 120x24 shows BOTH Executor and Reviewer badges simultaneously
+    wide_zh = "\n".join(_plain_lines(state.render_model_body(120, 24)))
+    assert "★[执行]" in wide_zh
+    assert "★[审计]" in wide_zh
+
+    session.lang = "en"
+    wide_en = "\n".join(_plain_lines(state.render_model_body(120, 24)))
+    assert "★[EXEC]" in wide_en
+    assert "★[REV]" in wide_en
+
+    # Narrow 64x18 also respects column width while marking active role on current tab
+    for lang, expected_free_tag, expected_paid_tag in (
+        ("zh", "★[审计]", "★[执行]"),
+        ("en", "★[REV]", "★[EXEC]"),
+    ):
+        session.lang = lang
+        state.active_tier = "free"
+        free_lines = _plain_lines(state.render_model_body(64, 18))
+        assert expected_free_tag in "\n".join(free_lines)
+        for ln in free_lines:
+            assert _display_width(ln) <= 64
+
+        state.active_tier = "paid"
+        paid_lines = _plain_lines(state.render_model_body(64, 18))
+        assert expected_paid_tag in "\n".join(paid_lines)
+        for ln in paid_lines:
+            assert _display_width(ln) <= 64
+
+    # When both roles use the exact same model, show combined badge
+    set_cli_config_value("reviewer.provider", "codex")
+    set_cli_config_value("reviewer.model", "gpt-5.6-sol")
+    state._reload_cfg()
+    session.lang = "zh"
+    assert "★[执行+审计]" in "\n".join(_plain_lines(state.render_model_body(120, 24)))
+    session.lang = "en"
+    assert "★[EXEC+REV]" in "\n".join(_plain_lines(state.render_model_body(120, 24)))
+
+
+def test_model_picker_and_table_pin_configured_models_to_top(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import irh.application.shell.settings_tui as settings_tui_mod
+    import irh.application.shell.terminal_io as terminal_io_mod
+
+    monkeypatch.setenv("HOME", str(tmp_path / "fake_home"))
+    monkeypatch.setenv("IRH_CLI_CONFIG_PATH", str(tmp_path / "config.json"))
+
+    catalog = [
+        LiveModelEntry(
+            provider="ollama",
+            model="qwen2.5:14b",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/big-pickle",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/zeta-exec",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="opencode",
+            model="opencode/zeta-rev",
+            tier="free",
+            source="live-sync",
+            efforts=(),
+        ),
+        LiveModelEntry(
+            provider="codex",
+            model="gpt-5.6-alpha",
+            tier="paid",
+            source="live-sync",
+            efforts=("low", "high"),
+        ),
+        LiveModelEntry(
+            provider="openrouter",
+            model="z-vendor/omega-paid",
+            tier="paid",
+            source="live-sync",
+            efforts=(),
+        ),
+    ]
+    monkeypatch.setattr(settings_app_mod, "discover_live_model_catalog", lambda *a, **kw: list(catalog))
+    monkeypatch.setattr(settings_tui_mod, "discover_live_model_catalog", lambda *a, **kw: list(catalog))
+    monkeypatch.setattr(terminal_io_mod, "discover_live_model_catalog", lambda *a, **kw: list(catalog))
+
+    set_cli_config_value("executor.provider", "opencode")
+    set_cli_config_value("executor.model", "opencode/zeta-exec")
+    set_cli_config_value("reviewer.provider", "opencode")
+    set_cli_config_value("reviewer.model", "opencode/zeta-rev")
+
+    out_buf = StringIO()
+    session = InteractiveShellSession(
+        workspace_path=None,
+        console=Console(file=out_buf, force_terminal=False, width=120),
+        lang="zh",
+    )
+    state = SettingsAppState(session, standalone_model=True, initial_target="executor")
+    state.open_model("executor", target="executor")
+
+    # Executor pinned #1, Reviewer pinned #2, remaining models keep sorted order
+    assert [e.model for e in state.filtered_tier_models("free")] == [
+        "opencode/zeta-exec",
+        "opencode/zeta-rev",
+        "qwen2.5:14b",
+        "opencode/big-pickle",
+    ]
+
+    # Filtered search still excludes non-matching active models while pinning matching active models
+    state.set_search_query("opencode")
+    assert [e.model for e in state.filtered_tier_models("free")] == [
+        "opencode/zeta-exec",
+        "opencode/zeta-rev",
+        "opencode/big-pickle",
+    ]
+    state.set_search_query("ollama")
+    assert [e.model for e in state.filtered_tier_models("free")] == ["qwen2.5:14b"]
+    state.set_search_query("")
+
+    # Single model used for both roles pins to index 0 ahead of all others
+    set_cli_config_value("executor.provider", "openrouter")
+    set_cli_config_value("executor.model", "z-vendor/omega-paid")
+    set_cli_config_value("reviewer.provider", "openrouter")
+    set_cli_config_value("reviewer.model", "z-vendor/omega-paid")
+    state._reload_cfg()
+    assert [e.model for e in state.filtered_tier_models("paid")] == [
+        "z-vendor/omega-paid",
+        "gpt-5.6-alpha",
+    ]
+
+    # Restore dual free pinning and check static /model table & slash completion order
+    set_cli_config_value("executor.provider", "opencode")
+    set_cli_config_value("executor.model", "opencode/zeta-exec")
+    set_cli_config_value("reviewer.provider", "opencode")
+    set_cli_config_value("reviewer.model", "opencode/zeta-rev")
+
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: False)
+    out_buf.truncate(0)
+    out_buf.seek(0)
+    session.handle_line("/model")
+    rendered = out_buf.getvalue()
+    assert rendered.index("zeta-exec") < rendered.index("zeta-rev") < rendered.index("qwen2.5:14b")
+
+    stage2_models = [c[1] for c in session.filter_slash_candidates("/model executor ", limit=None)]
+    assert stage2_models[:2] == ["opencode:opencode/zeta-exec", "opencode:opencode/zeta-rev"]

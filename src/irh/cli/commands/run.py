@@ -10,6 +10,7 @@ import typer
 from rich.console import Console
 
 from irh.application.runner import ControlledRunner
+from irh.application.scope_guard import ScopeViolationError
 from irh.application.workspace import load_workspace_config
 from irh.contracts.research import QuestionType, ResearchDepth
 from irh.domain.common import ExitCode
@@ -20,6 +21,28 @@ from irh.infrastructure.persistence.models import RunModel, RunRecordModel
 
 console = Console(stderr=False)
 err_console = Console(stderr=True)
+
+
+def _exit_scope_violation(exc: ScopeViolationError, *, is_json: bool, context_label: str) -> None:
+    if is_json:
+        sys.stdout.write(
+            json.dumps(
+                {
+                    "status": exc.result.verdict.value,
+                    "intent_category": exc.result.intent_category,
+                    "matched_rules": list(exc.result.matched_rules),
+                    "error": exc.result.reason,
+                },
+                ensure_ascii=False,
+            )
+            + "\n"
+        )
+    else:
+        err_console.print(
+            f"[red]Scope guard rejected {context_label} ({exc.result.verdict.value}): "
+            f"{exc.result.reason}[/red]"
+        )
+    sys.exit(ExitCode.REJECTED)
 
 
 def run_create_command(
@@ -109,11 +132,18 @@ def run_create_command(
             depth=depth,
         )
         runner.close()
+    except ScopeViolationError as exc:
+        _exit_scope_violation(exc, is_json=is_json, context_label="run")
     except WorkspaceBusyError as exc:
         err_console.print(f"[red]Workspace busy: {exc}[/red]")
         sys.exit(ExitCode.WORKSPACE_BUSY)
     except Exception as exc:
-        err_console.print(f"[red]Run creation failed: {exc}[/red]")
+        if is_json:
+            sys.stdout.write(
+                json.dumps({"status": "REJECTED", "error": str(exc)}, ensure_ascii=False) + "\n"
+            )
+        else:
+            err_console.print(f"[red]Run creation failed: {exc}[/red]")
         sys.exit(ExitCode.REJECTED)
 
     if is_json:
@@ -678,6 +708,8 @@ def run_stage_saved_command(
             (workspace_path / "review_materials" / f"{res.result_id}.json").write_text(
                 json.dumps(materials), encoding="utf-8"
             )
+    except ScopeViolationError as exc:
+        _exit_scope_violation(exc, is_json=is_json, context_label="staged run")
     except WorkspaceBusyError as exc:
         err_console.print(f"[red]Workspace busy: {exc}[/red]")
         sys.exit(ExitCode.WORKSPACE_BUSY)

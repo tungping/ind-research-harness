@@ -9,6 +9,7 @@ from typing import Literal, Protocol
 from prompt_toolkit.application import Application
 from prompt_toolkit.application.current import get_app
 from prompt_toolkit.buffer import Buffer
+from prompt_toolkit.document import Document
 from prompt_toolkit.filters import Condition
 from prompt_toolkit.formatted_text import FormattedText
 from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent
@@ -34,6 +35,10 @@ from irh.application.shell.terminal_io import (
     _pad_or_trim_display,
     _trim_display,
     _trim_display_with_ellipsis,
+    entry_matches_model_profile,
+    match_live_model_entry,
+    model_pin_rank,
+    parse_model_search_tokens,
 )
 from irh.infrastructure.executors.call_ledger import get_real_call_ledger
 from irh.infrastructure.executors.capabilities import (
@@ -47,6 +52,7 @@ from irh.infrastructure.executors.capabilities import (
 
 SettingsView = Literal["main", "provider", "model", "effort"]
 RoleName = Literal["executor", "reviewer"]
+ModelTarget = Literal["executor", "reviewer", "both"]
 
 _BUDGET_PRESETS: tuple[int, ...] = (4, 8, 12, 20, 30, 50)
 _TIMEOUT_PRESETS: tuple[int, ...] = (120, 180, 300, 600, 900)
@@ -68,6 +74,11 @@ _SETTINGS_STYLE = Style.from_dict(
         "tab-active": "bg:ansicyan fg:ansiblack bold",
         "tab-inactive": "#808080",
         "empty": "ansiyellow",
+        "match": "bold ansiyellow underline",
+        "selected-match": "bg:ansicyan fg:ansiblack bold underline",
+        "badge-exec": "bold ansigreen",
+        "badge-rev": "bold ansimagenta",
+        "badge-both": "bold ansiyellow",
     }
 )
 
@@ -144,15 +155,80 @@ def _compute_scroll_top(
     return max(0, min(scroll, total_rows - visible_rows))
 
 
+def _entry_matches_profile(entry: LiveModelEntry, provider: str, model: str) -> bool:
+    """Return True if a catalog entry corresponds to the configured provider/model."""
+    return entry_matches_model_profile(entry, provider, model)
+
+
+def _highlight_text_segments(
+    text: str,
+    base_style: str,
+    match_style: str,
+    tokens: list[str],
+) -> list[tuple[str, str]]:
+    """Split ``text`` into base and highlighted segments for matching search tokens."""
+    if not text or not tokens:
+        return [(base_style, text)] if text else []
+    low = text.lower()
+    if len(low) != len(text):
+        return [(base_style, text)]
+    spans: list[tuple[int, int]] = []
+    for tok in tokens:
+        if not tok:
+            continue
+        start = 0
+        t_len = len(tok)
+        while start < len(low):
+            pos = low.find(tok, start)
+            if pos == -1:
+                break
+            spans.append((pos, pos + t_len))
+            start = pos + t_len
+    if not spans:
+        return [(base_style, text)]
+    spans.sort()
+    merged: list[tuple[int, int]] = []
+    cur_start, cur_end = spans[0]
+    for s, e in spans[1:]:
+        if s <= cur_end:
+            cur_end = max(cur_end, e)
+        else:
+            merged.append((cur_start, cur_end))
+            cur_start, cur_end = s, e
+    merged.append((cur_start, cur_end))
+
+    out: list[tuple[str, str]] = []
+    pos = 0
+    for s, e in merged:
+        if s > pos:
+            out.append((base_style, text[pos:s]))
+        out.append((match_style, text[s:e]))
+        pos = e
+    if pos < len(text):
+        out.append((base_style, text[pos:]))
+    return out
+
+
 class SettingsAppState:
     """Stateful controller, live-catalog cache, and pure renderer for '/settings'."""
 
-    def __init__(self, session: SettingsSession) -> None:
+    def __init__(
+        self,
+        session: SettingsSession,
+        *,
+        standalone_model: bool = False,
+        initial_target: ModelTarget = "executor",
+    ) -> None:
         self.session = session
+        self.standalone_model: bool = standalone_model
+        self.model_target: ModelTarget = initial_target
+        self.model_changed: bool = False
+        self.effort_changed: bool = False
+        self.selected_entry: LiveModelEntry | None = None
         self.view: SettingsView = "main"
         self.main_idx: int = 0
         self.main_scroll: int = 0
-        self.role: RoleName = "executor"
+        self.role: RoleName = "reviewer" if initial_target == "reviewer" else "executor"
         self.provider_idx: int = 0
         self.provider_scroll: int = 0
         self.active_tier: Literal["free", "paid"] = "free"
@@ -374,7 +450,7 @@ class SettingsAppState:
             (
                 "7. Executor Model",
                 cfg.executor.model,
-                "Press Enter to open Free / Paid live model catalog",
+                "Press Enter to open Free / Paid live model catalog (type to search)",
             ),
             (
                 "8. Executor Reasoning Effort",
@@ -393,7 +469,7 @@ class SettingsAppState:
             (
                 "10. Reviewer Model",
                 cfg.reviewer.model,
-                "Press Enter to open Free / Paid live model catalog",
+                "Press Enter to open Free / Paid live model catalog (type to search)",
             ),
             (
                 "11. Reviewer Reasoning Effort",
@@ -538,14 +614,34 @@ class SettingsAppState:
         self._reload_cfg()
         return chosen_p
 
-    def open_model(self, role: RoleName, initial_provider: str | None = None) -> None:
+    def open_model(
+        self,
+        role: RoleName,
+        initial_provider: str | None = None,
+        *,
+        target: ModelTarget | None = None,
+        initial_query: str = "",
+        initial_tier: Literal["free", "paid"] | None = None,
+    ) -> None:
         self.role = role
+        self.model_target = target if target is not None else role
         self.search_query = ""
         self.free_scroll = 0
         self.paid_scroll = 0
         self.status_message = ""
         self.reset_model_cursor_to_active(initial_provider=initial_provider)
+        if initial_tier in ("free", "paid"):
+            self.active_tier = initial_tier
+        if initial_query.strip():
+            self.set_search_query(initial_query)
         self.view = "model"
+
+    def cycle_model_target(self) -> None:
+        order: tuple[ModelTarget, ...] = ("executor", "reviewer", "both")
+        nxt = order[(order.index(self.model_target) + 1) % len(order)]
+        self.model_target = nxt
+        self.role = "reviewer" if nxt == "reviewer" else "executor"
+        self.status_message = ""
 
     def reset_model_cursor_to_active(self, initial_provider: str | None = None) -> None:
         free_list = self.filtered_tier_models("free")
@@ -569,22 +665,18 @@ class SettingsAppState:
                     return
         else:
             prof = self._cfg.executor if self.role == "executor" else self._cfg.reviewer
-            candidates = [prof.model]
-            if prof.provider == "opencode" and prof.model.startswith("opencode/"):
-                candidates.append(prof.model.removeprefix("opencode/"))
-            for cand in candidates:
-                for idx, entry in enumerate(free_list):
-                    if entry.provider == prof.provider and entry.model == cand:
-                        self.active_tier = "free"
-                        self.free_idx = idx
-                        self.paid_idx = 0
-                        return
-                for idx, entry in enumerate(paid_list):
-                    if entry.provider == prof.provider and entry.model == cand:
-                        self.active_tier = "paid"
-                        self.paid_idx = idx
-                        self.free_idx = 0
-                        return
+            for idx, entry in enumerate(free_list):
+                if _entry_matches_profile(entry, prof.provider, prof.model):
+                    self.active_tier = "free"
+                    self.free_idx = idx
+                    self.paid_idx = 0
+                    return
+            for idx, entry in enumerate(paid_list):
+                if _entry_matches_profile(entry, prof.provider, prof.model):
+                    self.active_tier = "paid"
+                    self.paid_idx = idx
+                    self.free_idx = 0
+                    return
 
         self.free_idx = 0
         self.paid_idx = 0
@@ -612,16 +704,12 @@ class SettingsAppState:
 
     def filtered_tier_models(self, tier: Literal["free", "paid"]) -> list[LiveModelEntry]:
         source = self._free_models if tier == "free" else self._paid_models
-        q = self.search_query.strip().lower()
-        if not q:
-            return list(source)
-        return [
-            e
-            for e in source
-            if q in e.provider.lower()
-            or q in e.model.lower()
-            or q in f"{e.provider}:{e.model}".lower()
-        ]
+        tokens = parse_model_search_tokens(self.search_query)
+        matched = (
+            [e for e in source if match_live_model_entry(e, tokens)] if tokens else list(source)
+        )
+        matched.sort(key=lambda e: model_pin_rank(e, self._cfg))
+        return matched
 
     def toggle_tier(self) -> None:
         self.active_tier = "paid" if self.active_tier == "free" else "free"
@@ -668,14 +756,41 @@ class SettingsAppState:
         cur_idx = self.free_idx if self.active_tier == "free" else self.paid_idx
         idx = max(0, min(cur_idx, len(filtered) - 1))
         entry = filtered[idx]
-        self.session._persist_tui_setting(f"{self.role}.provider", entry.provider)
-        self.session._persist_tui_setting(f"{self.role}.model", entry.model)
+        target_roles: tuple[RoleName, ...] = (
+            ("executor", "reviewer") if self.model_target == "both" else (self.role,)
+        )
+        if self.standalone_model:
+            scope = "workspace" if self.session.workspace_path is not None else "user"
+            try:
+                for r in target_roles:
+                    set_cli_config_value(
+                        f"{r}.provider",
+                        entry.provider,
+                        workspace_path=self.session.workspace_path,
+                        scope=scope,
+                    )
+                    set_cli_config_value(
+                        f"{r}.model",
+                        entry.model,
+                        workspace_path=self.session.workspace_path,
+                        scope=scope,
+                    )
+            except Exception as exc:
+                self.status_message = f"✘ {exc}"
+                return None
+        else:
+            for r in target_roles:
+                self.session._persist_tui_setting(f"{r}.provider", entry.provider)
+                self.session._persist_tui_setting(f"{r}.model", entry.model)
+        self.model_changed = True
+        self.selected_entry = entry
         self._reload_cfg()
         self.status_message = ""
         if self.get_efforts(entry.provider, entry.model):
             self.open_effort(self.role)
             return "effort"
-        self.view = "main"
+        if not self.standalone_model:
+            self.view = "main"
         return "main"
 
     def effort_options(self) -> list[tuple[str, str]]:
@@ -728,14 +843,35 @@ class SettingsAppState:
             return
         self.effort_idx = (self.effort_idx + delta) % len(opts)
 
-    def confirm_effort(self) -> None:
+    def confirm_effort(self) -> bool:
         opts = self.effort_options()
         if opts and 0 <= self.effort_idx < len(opts):
             chosen_eff = opts[self.effort_idx][0]
-            self.session._persist_tui_setting(f"{self.role}.reasoning_effort", chosen_eff)
+            target_roles: tuple[RoleName, ...] = (
+                ("executor", "reviewer") if self.model_target == "both" else (self.role,)
+            )
+            if self.standalone_model:
+                scope = "workspace" if self.session.workspace_path is not None else "user"
+                try:
+                    for r in target_roles:
+                        set_cli_config_value(
+                            f"{r}.reasoning_effort",
+                            chosen_eff,
+                            workspace_path=self.session.workspace_path,
+                            scope=scope,
+                        )
+                except Exception as exc:
+                    self.status_message = f"✘ {exc}"
+                    return False
+            else:
+                for r in target_roles:
+                    self.session._persist_tui_setting(f"{r}.reasoning_effort", chosen_eff)
+            self.effort_changed = True
             self._reload_cfg()
         self.status_message = ""
-        self.view = "main"
+        if not self.standalone_model:
+            self.view = "main"
+        return True
 
     def back_to_main(self) -> None:
         self.status_message = ""
@@ -908,6 +1044,23 @@ class SettingsAppState:
     def render_model_header(self, cols: int) -> FormattedText:
         cols = max(24, int(cols))
         is_zh = self.lang == "zh"
+        if self.standalone_model:
+            target_zh = {
+                "executor": "执行器 (Executor)",
+                "reviewer": "评审器 (Reviewer)",
+                "both": "双角色 (Executor+Reviewer)",
+            }[self.model_target]
+            target_en = {
+                "executor": "Executor",
+                "reviewer": "Reviewer",
+                "both": "Executor + Reviewer",
+            }[self.model_target]
+            hdr = (
+                f"⚙ 选择{target_zh}模型 (/model) — 实时搜索选择 (Tab 切栏，Ctrl+T 切角色)"
+                if is_zh
+                else f"⚙ Select {target_en} Model (/model) — Live Search (Tab column, Ctrl+T role)"
+            )
+            return FormattedText(_fit_segments([("class:title", hdr)], cols))
         role_zh = "执行器 (Executor)" if self.role == "executor" else "评审器 (Reviewer)"
         role_en = "Executor" if self.role == "executor" else "Reviewer"
         hdr = (
@@ -921,6 +1074,12 @@ class SettingsAppState:
         is_zh = self.lang == "zh"
         free_cnt = len(self.filtered_tier_models("free"))
         paid_cnt = len(self.filtered_tier_models("paid"))
+        free_total = len(self._free_models)
+        paid_total = len(self._paid_models)
+        has_query = bool(self.search_query.strip())
+        free_disp = f"{free_cnt}/{free_total}" if has_query else f"{free_cnt}"
+        paid_disp = f"{paid_cnt}/{paid_total}" if has_query else f"{paid_cnt}"
+
         free_active = self.active_tier == "free"
         f_icon = "●" if free_active else "○"
         p_icon = "○" if free_active else "●"
@@ -931,14 +1090,14 @@ class SettingsAppState:
             left_w = (cols - 1) // 2
             right_w = cols - 1 - left_w
             f_txt = (
-                f" {f_icon} 免费模型 (Free: {free_cnt})"
+                f" {f_icon} 免费模型 (Free: {free_disp})"
                 if is_zh
-                else f" {f_icon} Free Models ({free_cnt})"
+                else f" {f_icon} Free Models ({free_disp})"
             )
             p_txt = (
-                f" {p_icon} 付费模型 (Paid: {paid_cnt})"
+                f" {p_icon} 付费模型 (Paid: {paid_disp})"
                 if is_zh
-                else f" {p_icon} Paid Models ({paid_cnt})"
+                else f" {p_icon} Paid Models ({paid_disp})"
             )
             left_segs = _fit_segments(
                 [(f_style, f_txt)], left_w, ellipsis_style=f_style, pad_style=f_style
@@ -948,8 +1107,8 @@ class SettingsAppState:
             )
             return [*left_segs, ("class:separator", "│"), *right_segs]
 
-        f_txt = f" {f_icon} 免费 ({free_cnt}) " if is_zh else f" {f_icon} Free ({free_cnt}) "
-        p_txt = f" {p_icon} 付费 ({paid_cnt}) " if is_zh else f" {p_icon} Paid ({paid_cnt}) "
+        f_txt = f" {f_icon} 免费 ({free_disp}) " if is_zh else f" {f_icon} Free ({free_disp}) "
+        p_txt = f" {p_icon} 付费 ({paid_disp}) " if is_zh else f" {p_icon} Paid ({paid_disp}) "
         tab_segs = [
             ("", " "),
             (f_style, f_txt),
@@ -964,12 +1123,26 @@ class SettingsAppState:
         pane_w: int,
         *,
         is_cursor: bool,
-        is_active_model: bool,
+        is_executor: bool = False,
+        is_reviewer: bool = False,
         pad_to_width: bool,
     ) -> list[tuple[str, str]]:
         prefix = " > " if is_cursor else "   "
         prov_pad = _pad_or_trim_display(entry.provider, 8)
-        star_tag = " ★" if is_active_model else ""
+        is_zh = self.lang == "zh"
+        role_tag = ""
+        role_style = ""
+        if is_executor and is_reviewer:
+            role_tag = (
+                (" ★[执行+审计]" if is_zh else " ★[EXEC+REV]") if pane_w >= 56 else " ★[E+R]"
+            )
+            role_style = "class:badge-both"
+        elif is_executor:
+            role_tag = (" ★[执行]" if is_zh else " ★[EXEC]") if pane_w >= (44 if is_zh else 46) else " ★E"
+            role_style = "class:badge-exec"
+        elif is_reviewer:
+            role_tag = (" ★[审计]" if is_zh else " ★[REV]") if pane_w >= (44 if is_zh else 46) else " ★R"
+            role_style = "class:badge-rev"
         pass_tag = ""
         if (
             entry.provider == "cline"
@@ -981,7 +1154,7 @@ class SettingsAppState:
                 - _display_width(prefix)
                 - _display_width(prov_pad)
                 - 1
-                - _display_width(star_tag)
+                - _display_width(role_tag)
                 - len(" [pass]")
                 - 1
             )
@@ -998,7 +1171,7 @@ class SettingsAppState:
                 - _display_width(prov_pad)
                 - 1
                 - _display_width(pass_tag)
-                - _display_width(star_tag)
+                - _display_width(role_tag)
                 - _display_width(cand_eff)
                 - 1
             )
@@ -1012,37 +1185,62 @@ class SettingsAppState:
             - _display_width(prov_pad)
             - 1
             - _display_width(pass_tag)
-            - _display_width(star_tag)
+            - _display_width(role_tag)
             - _display_width(eff_tag)
             - (1 if is_cursor else 0),
         )
         mod_str = _trim_display_with_ellipsis(entry.model, model_w)
+        tokens = parse_model_search_tokens(self.search_query)
         if is_cursor:
+            if tokens:
+                cursor_segs: list[tuple[str, str]] = [
+                    ("class:selected", prefix),
+                    *_highlight_text_segments(
+                        prov_pad, "class:selected", "class:selected-match", tokens
+                    ),
+                    ("class:selected", " "),
+                    *_highlight_text_segments(
+                        mod_str, "class:selected", "class:selected-match", tokens
+                    ),
+                    ("class:selected", f"{pass_tag}{eff_tag}{role_tag} "),
+                ]
+            else:
+                cursor_segs = [
+                    (
+                        "class:selected",
+                        f"{prefix}{prov_pad} {mod_str}{pass_tag}{eff_tag}{role_tag} ",
+                    )
+                ]
             return _fit_segments(
-                [("class:selected", f"{prefix}{prov_pad} {mod_str}{pass_tag}{eff_tag}{star_tag} ")],
+                cursor_segs,
                 pane_w,
                 ellipsis_style="class:selected",
                 pad_style="class:selected",
             )
         segs: list[tuple[str, str]] = [
             ("", prefix),
-            ("class:label", prov_pad),
+            *_highlight_text_segments(prov_pad, "class:label", "class:match", tokens),
             ("", " "),
-            ("class:value-bold", mod_str),
+            *_highlight_text_segments(mod_str, "class:value-bold", "class:match", tokens),
         ]
         if pass_tag:
             segs.append(("class:hint", pass_tag))
         if eff_tag:
             segs.append(("class:dim", eff_tag))
-        if star_tag:
-            segs.append(("class:hint", star_tag))
+        if role_tag:
+            segs.append((role_style, role_tag))
         return _fit_segments(segs, pane_w, pad_style="" if pad_to_width else None)
 
     def render_model_body(self, cols: int, rows: int) -> FormattedText:
         cols = max(24, int(cols))
         rows = max(8, int(rows))
         is_zh = self.lang == "zh"
-        prof = self._cfg.executor if self.role == "executor" else self._cfg.reviewer
+
+        def _role_flags(entry: LiveModelEntry) -> tuple[bool, bool]:
+            return (
+                _entry_matches_profile(entry, self._cfg.executor.provider, self._cfg.executor.model),
+                _entry_matches_profile(entry, self._cfg.reviewer.provider, self._cfg.reviewer.model),
+            )
 
         free_list = self.filtered_tier_models("free")
         paid_list = self.filtered_tier_models("paid")
@@ -1121,13 +1319,13 @@ class SettingsAppState:
                     if r_idx < len(free_vis):
                         fe = free_vis[r_idx]
                         f_abs = self.free_scroll + r_idx
+                        f_exec, f_rev = _role_flags(fe)
                         left_segs = self._format_catalog_entry_row(
                             fe,
                             left_w,
                             is_cursor=(self.active_tier == "free" and f_abs == self.free_idx),
-                            is_active_model=(
-                                fe.provider == prof.provider and fe.model == prof.model
-                            ),
+                            is_executor=f_exec,
+                            is_reviewer=f_rev,
                             pad_to_width=True,
                         )
                     elif r_idx == 0 and not free_vis:
@@ -1140,13 +1338,13 @@ class SettingsAppState:
                     if r_idx < len(paid_vis):
                         pe = paid_vis[r_idx]
                         p_abs = self.paid_scroll + r_idx
+                        p_exec, p_rev = _role_flags(pe)
                         right_segs = self._format_catalog_entry_row(
                             pe,
                             right_w,
                             is_cursor=(self.active_tier == "paid" and p_abs == self.paid_idx),
-                            is_active_model=(
-                                pe.provider == prof.provider and pe.model == prof.model
-                            ),
+                            is_executor=p_exec,
+                            is_reviewer=p_rev,
                             pad_to_width=True,
                         )
                     elif r_idx == 0 and not paid_vis:
@@ -1211,13 +1409,13 @@ class SettingsAppState:
                 end = min(len(active_list), start + page_size)
                 for idx_m in range(start, end):
                     entry = active_list[idx_m]
+                    e_exec, e_rev = _role_flags(entry)
                     row_segs = self._format_catalog_entry_row(
                         entry,
                         cols,
                         is_cursor=(idx_m == cur_idx),
-                        is_active_model=(
-                            entry.provider == prof.provider and entry.model == prof.model
-                        ),
+                        is_executor=e_exec,
+                        is_reviewer=e_rev,
                         pad_to_width=False,
                     )
                     _append_line(out, row_segs)
@@ -1231,11 +1429,18 @@ class SettingsAppState:
             _append_line(out, _fit_segments([(status_style, status_txt)], cols))
 
         _append_line(out, rule_line)
-        ftr = (
-            " 操作: [↑/↓/PgUp/PgDn] 选择 | [Tab/S-Tab] 切换免费/付费 | [Ctrl+R] 刷新 | [Enter] 保存 | [Esc] 清空/返回"
-            if is_zh
-            else " Keys: [Up/Down/PgUp/PgDn] Select | [Tab/S-Tab] Free/Paid | [Ctrl+R] Refresh | [Enter] Save | [Esc] Clear/Back"
-        )
+        if self.standalone_model:
+            ftr = (
+                " 操作: [输入] 搜索 | [↑/↓/Ctrl+P/N] 移动 | [Tab] 免费/付费 | [Ctrl+T/F2] 切角色 | [Enter] 保存 | [Esc] 清空/退出"
+                if is_zh
+                else " Keys: [Type] Search | [Up/Down/Ctrl+P/N] Move | [Tab] Free/Paid | [Ctrl+T/F2] Role | [Enter] Save | [Esc] Clear/Exit"
+            )
+        else:
+            ftr = (
+                " 操作: [输入] 搜索 | [↑/↓/PgUp/PgDn] 选择 | [Tab/S-Tab] 切换免费/付费 | [Ctrl+U] 清空 | [Ctrl+R] 刷新 | [Enter] 保存 | [Esc] 清空/返回"
+                if is_zh
+                else " Keys: [Type] Search | [Up/Down/PgUp/PgDn] Select | [Tab/S-Tab] Free/Paid | [Ctrl+U] Clear | [Ctrl+R] Refresh | [Enter] Save | [Esc] Clear/Back"
+            )
         _append_line(out, _fit_segments([("class:dim", ftr)], cols), newline=False)
         return FormattedText(out)
 
@@ -1247,8 +1452,12 @@ class SettingsAppState:
         cur_val = prof.reasoning_effort or "default"
         options = self.effort_options()
 
-        role_zh = "执行器 (Executor)" if self.role == "executor" else "评审器 (Reviewer)"
-        role_en = "Executor" if self.role == "executor" else "Reviewer"
+        if self.model_target == "both":
+            role_zh = "双角色 (Executor+Reviewer)"
+            role_en = "Executor + Reviewer"
+        else:
+            role_zh = "执行器 (Executor)" if self.role == "executor" else "评审器 (Reviewer)"
+            role_en = "Executor" if self.role == "executor" else "Reviewer"
         hdr = (
             f"⚙ 选择{role_zh}思考强度 — 模型: {prof.provider}:{prof.model}"
             if is_zh
@@ -1305,10 +1514,37 @@ class SettingsAppState:
         return FormattedText(out)
 
 
-def run_settings_app(session: SettingsSession) -> None:
-    """Launch the full-screen prompt_toolkit settings center for ``session``."""
-    state = SettingsAppState(session)
+def _run_settings_or_model_app(
+    session: SettingsSession,
+    *,
+    standalone_model: bool = False,
+    initial_role: RoleName = "executor",
+    initial_target: ModelTarget | None = None,
+    initial_query: str = "",
+    initial_tier: Literal["free", "paid"] | None = None,
+) -> SettingsAppState:
+    """Launch the full-screen prompt_toolkit settings center or standalone model picker."""
+    effective_target: ModelTarget = (
+        initial_target if initial_target is not None else initial_role
+    )
+    target_role: RoleName = "reviewer" if effective_target == "reviewer" else "executor"
+    state = SettingsAppState(
+        session,
+        standalone_model=standalone_model,
+        initial_target=effective_target,
+    )
     search_buffer = Buffer(name="settings_model_search", multiline=False)
+    if standalone_model:
+        state.open_model(
+            target_role,
+            target=effective_target,
+            initial_query=initial_query,
+            initial_tier=initial_tier,
+        )
+        if initial_query:
+            search_buffer.set_document(
+                Document(initial_query, len(initial_query)), bypass_readonly=True
+            )
 
     def _on_search_changed(_buf: Buffer) -> None:
         state.set_search_query(search_buffer.text)
@@ -1327,12 +1563,26 @@ def run_settings_app(session: SettingsSession) -> None:
         cols, _ = _get_size()
         prefix_w = _display_width(" 🔎 搜索: " if state.lang == "zh" else " 🔎 Search: ")
         raw = (
-            "(输入关键字筛选，如 gpt-5 / deepseek / glm)"
+            "(输入关键词搜索，支持多词如 openrouter deepseek / free qwen)"
             if state.lang == "zh"
-            else "(type to filter models, e.g. gpt-5 / deepseek)"
+            else "(type keywords to search, e.g. openrouter deepseek / free qwen)"
         )
         trimmed = _trim_display_with_ellipsis(raw, max(0, cols - prefix_w - 1))
         return FormattedText([("class:placeholder", trimmed)])
+
+    def _search_match_badge() -> FormattedText:
+        cols, _ = _get_size()
+        prefix_w = _display_width(" 🔎 搜索: " if state.lang == "zh" else " 🔎 Search: ")
+        text_w = _display_width(search_buffer.text)
+        matched = len(state.filtered_tier_models("free")) + len(
+            state.filtered_tier_models("paid")
+        )
+        total = len(state._free_models) + len(state._paid_models)
+        badge = f"  [{matched}/{total}]"
+        if prefix_w + text_w + _display_width(badge) >= cols:
+            return FormattedText([])
+        style = "class:hint" if matched > 0 else "class:empty"
+        return FormattedText([(style, badge)])
 
     search_control = BufferControl(
         buffer=search_buffer,
@@ -1342,6 +1592,10 @@ def run_settings_app(session: SettingsSession) -> None:
             ConditionalProcessor(
                 AfterInput(_search_placeholder),
                 filter=Condition(lambda: search_buffer.text == ""),
+            ),
+            ConditionalProcessor(
+                AfterInput(_search_match_badge),
+                filter=Condition(lambda: search_buffer.text != ""),
             ),
         ],
         include_default_input_processors=False,
@@ -1383,16 +1637,25 @@ def run_settings_app(session: SettingsSession) -> None:
             list_window,
         ]
     )
-    layout = Layout(root_container, focused_element=list_window)
+    layout = Layout(
+        root_container,
+        focused_element=search_window if standalone_model else list_window,
+    )
 
     def _enter_model_view(role: RoleName, initial_provider: str | None = None) -> None:
         search_buffer.reset()
         state.open_model(role, initial_provider=initial_provider)
         layout.focus(search_window)
 
-    def _leave_model_view(target_view: Literal["main", "effort"] = "main") -> None:
+    def _leave_model_view(
+        target_view: Literal["main", "effort"] = "main",
+        app_instance: Application[None] | None = None,
+    ) -> None:
         layout.focus(list_window)
         if target_view == "main":
+            if standalone_model and app_instance is not None:
+                app_instance.exit()
+                return
             state.back_to_main()
 
     kb = KeyBindings()
@@ -1474,10 +1737,12 @@ def run_settings_app(session: SettingsSession) -> None:
 
     # --- View 3: model ---
     @kb.add("up", filter=is_model)
+    @kb.add("c-p", filter=is_model)
     def _model_up(_event: KeyPressEvent) -> None:
         state.move_model(-1)
 
     @kb.add("down", filter=is_model)
+    @kb.add("c-n", filter=is_model)
     def _model_down(_event: KeyPressEvent) -> None:
         state.move_model(1)
 
@@ -1497,6 +1762,13 @@ def run_settings_app(session: SettingsSession) -> None:
     def _model_prev_tier(_event: KeyPressEvent) -> None:
         state.toggle_tier()
 
+    if standalone_model:
+
+        @kb.add("c-t", filter=is_model)
+        @kb.add("f2", filter=is_model)
+        def _model_cycle_role(_event: KeyPressEvent) -> None:
+            state.cycle_model_target()
+
     @kb.add("left", filter=model_search_empty)
     def _model_left_tier(_event: KeyPressEvent) -> None:
         state.toggle_tier()
@@ -1505,32 +1777,36 @@ def run_settings_app(session: SettingsSession) -> None:
     def _model_right_tier(_event: KeyPressEvent) -> None:
         state.toggle_tier()
 
-    @kb.add("c-u", filter=is_model)
-    def _model_clear_search(_event: KeyPressEvent) -> None:
+    def _clear_search_box() -> None:
         if search_buffer.text:
             search_buffer.reset()
+        state.set_search_query("")
+
+    @kb.add("c-u", filter=is_model)
+    def _model_clear_search(_event: KeyPressEvent) -> None:
+        _clear_search_box()
 
     @kb.add("c-r", filter=is_model)
     def _model_refresh(_event: KeyPressEvent) -> None:
         state.refresh_model_catalog()
 
     @kb.add("enter", filter=is_model)
-    def _model_confirm(_event: KeyPressEvent) -> None:
+    def _model_confirm(event: KeyPressEvent) -> None:
         outcome = state.confirm_model()
         if outcome is not None:
-            _leave_model_view(target_view=outcome)
+            _leave_model_view(target_view=outcome, app_instance=event.app)
 
     @kb.add("escape", filter=is_model, eager=True)
-    def _model_escape(_event: KeyPressEvent) -> None:
-        if search_buffer.text:
-            search_buffer.reset()
+    def _model_escape(event: KeyPressEvent) -> None:
+        if search_buffer.text or state.search_query:
+            _clear_search_box()
         else:
-            _leave_model_view(target_view="main")
+            _leave_model_view(target_view="main", app_instance=event.app)
 
     @kb.add("c-c", filter=is_model)
     @kb.add("c-d", filter=is_model)
-    def _model_cancel(_event: KeyPressEvent) -> None:
-        _leave_model_view(target_view="main")
+    def _model_cancel(event: KeyPressEvent) -> None:
+        _leave_model_view(target_view="main", app_instance=event.app)
 
     # --- View 4: effort ---
     @kb.add("up", filter=is_effort)
@@ -1544,15 +1820,19 @@ def run_settings_app(session: SettingsSession) -> None:
         state.move_effort(1)
 
     @kb.add("enter", filter=is_effort)
-    def _effort_confirm(_event: KeyPressEvent) -> None:
-        state.confirm_effort()
+    def _effort_confirm(event: KeyPressEvent) -> None:
+        if state.confirm_effort() and standalone_model:
+            event.app.exit()
 
     @kb.add("escape", filter=is_effort, eager=True)
     @kb.add("q", filter=is_effort)
     @kb.add("Q", filter=is_effort)
     @kb.add("c-c", filter=is_effort)
     @kb.add("c-d", filter=is_effort)
-    def _effort_back(_event: KeyPressEvent) -> None:
+    def _effort_back(event: KeyPressEvent) -> None:
+        if standalone_model:
+            event.app.exit()
+            return
         state.back_to_main()
 
     @kb.add("<sigint>")
@@ -1560,7 +1840,9 @@ def run_settings_app(session: SettingsSession) -> None:
         if state.view == "main":
             event.app.exit()
         elif state.view == "model":
-            _leave_model_view(target_view="main")
+            _leave_model_view(target_view="main", app_instance=event.app)
+        elif standalone_model:
+            event.app.exit()
         else:
             state.back_to_main()
 
@@ -1576,6 +1858,31 @@ def run_settings_app(session: SettingsSession) -> None:
     app.ttimeoutlen = 0.05
     app.timeoutlen = 0.25
     app.run()
+    return state
+
+
+def run_settings_app(session: SettingsSession) -> None:
+    """Launch the full-screen prompt_toolkit settings center for ``session``."""
+    _run_settings_or_model_app(session, standalone_model=False)
+
+
+def run_model_app(
+    session: SettingsSession,
+    *,
+    initial_role: RoleName = "executor",
+    initial_target: ModelTarget | None = None,
+    initial_query: str = "",
+    initial_tier: Literal["free", "paid"] | None = None,
+) -> SettingsAppState:
+    """Launch the full-screen prompt_toolkit searchable model picker for ``session``."""
+    return _run_settings_or_model_app(
+        session,
+        standalone_model=True,
+        initial_role=initial_role,
+        initial_target=initial_target,
+        initial_query=initial_query,
+        initial_tier=initial_tier,
+    )
 
 
 class DualEffortAppState:

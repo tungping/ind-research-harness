@@ -561,10 +561,11 @@ def is_opencode_free_model(model: str) -> bool:
 def build_http_provider_command(
     provider: str,
     model: str,
-    prompt: str,
+    prompt: str = "",
     *,
     timeout_seconds: int,
     reasoning_effort: str | None = None,
+    use_stdin_json: bool = False,
 ) -> list[str]:
     """Build subprocess argv for invoking irh.infrastructure.executors.http_provider_cli."""
     cmd = [
@@ -580,14 +581,99 @@ def build_http_provider_command(
     ]
     if reasoning_effort is not None and reasoning_effort.strip():
         cmd.extend(["--reasoning-effort", reasoning_effort.strip()])
-    cmd.extend(["--", prompt])
+    if use_stdin_json:
+        cmd.append("--stdin-json")
+    else:
+        cmd.extend(["--", prompt])
     return cmd
 
 
+_BASE_CHILD_ENV_KEYS = frozenset(
+    {
+        "PATH",
+        "HOME",
+        "USER",
+        "LOGNAME",
+        "SHELL",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "TMPDIR",
+        "TEMP",
+        "TMP",
+        "TERM",
+        "COLORTERM",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "XDG_STATE_HOME",
+        "XDG_CACHE_HOME",
+        "SSL_CERT_FILE",
+        "REQUESTS_CA_BUNDLE",
+        "NODE_EXTRA_CA_CERTS",
+    }
+)
+
+_PROXY_ENV_KEYS = (
+    "http_proxy",
+    "https_proxy",
+    "socks5_proxy",
+    "all_proxy",
+    "no_proxy",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "SOCKS5_PROXY",
+    "ALL_PROXY",
+    "NO_PROXY",
+)
+
+_HTTP_BRIDGE_RUNTIME_KEYS = frozenset(
+    {
+        "PYTHONPATH",
+        "VIRTUAL_ENV",
+        "PYTHONHOME",
+        "IRH_CREDENTIALS_PATH",
+        "IRH_CLI_CONFIG_PATH",
+        "IRH_WORKSPACE",
+        "IRH_REAL_EXECUTION",
+        "IRH_ALLOW_TUN_FAKE_IP",
+        "IRH_FORCE_HTTP_TRANSPORT",
+    }
+)
+
+
+def _copy_base_environment() -> dict[str, str]:
+    env: dict[str, str] = {}
+    for key, val in os.environ.items():
+        if key in _BASE_CHILD_ENV_KEYS or key.startswith("LC_"):
+            env[key] = val
+    return env
+
+
 def http_provider_environment(provider: str) -> dict[str, str]:
-    """Return safe environment for http_provider_cli (strip proxy only for local ollama)."""
+    """Return minimal allowlisted environment for http_provider_cli.
+
+    Preserves Python/IRH runtime config, target-provider key/base-URL env vars, and proxy
+    settings (stripped for local ollama), while dropping unrelated host credentials such
+    as GITHUB_TOKEN, AWS_*, or other providers' API keys.
+    """
+    from irh.application.auth_manager import PROVIDER_ENV_KEY_VARS, PROVIDER_ENV_URL_VARS
+
     p_low = provider.strip().lower()
-    return cli_environment("ollama" if p_low == "ollama" else "api")
+    env = _copy_base_environment()
+    for key in _HTTP_BRIDGE_RUNTIME_KEYS:
+        if key in os.environ:
+            env[key] = os.environ[key]
+    for key in PROVIDER_ENV_KEY_VARS.get(p_low, ()):
+        if key in os.environ:
+            env[key] = os.environ[key]
+    for key in PROVIDER_ENV_URL_VARS.get(p_low, ()):
+        if key in os.environ:
+            env[key] = os.environ[key]
+    if p_low != "ollama":
+        for key in _PROXY_ENV_KEYS:
+            if key in os.environ:
+                env[key] = os.environ[key]
+    return env
 
 
 def _http_get_json(
@@ -1909,26 +1995,158 @@ def validate_reasoning_effort(
 
 
 def cli_environment(provider: str) -> dict[str, str]:
-    """Return a child-process environment safe for the provider CLI.
+    """Return a strictly allowlisted minimal child-process environment for a CLI provider.
 
-    Codex and Cline do not accept the malformed proxy URL shape present in some
-    local shells. Remove proxy variables only for those child processes; the
-    parent process and other providers retain their environment.
+    Replaces wholesale ``os.environ.copy()`` so unrelated host credentials (e.g.
+    ``GITHUB_TOKEN``, ``AWS_*``, ``ANTHROPIC_API_KEY``, ``OPENAI_API_KEY``,
+    ``IRH_*_API_KEY``) are never exposed to third-party CLIs.
     """
-    env = os.environ.copy()
-    if provider.lower() in {"codex", "cline", "opencode", "ollama"}:
-        for name in (
-            "http_proxy",
-            "https_proxy",
-            "socks5_proxy",
-            "all_proxy",
-            "HTTP_PROXY",
-            "HTTPS_PROXY",
-            "SOCKS5_PROXY",
-            "ALL_PROXY",
-        ):
+    p_low = provider.strip().lower()
+    env = _copy_base_environment()
+    if p_low == "cline":
+        for key, val in os.environ.items():
+            if key.startswith("CLINE_"):
+                env[key] = val
+    elif p_low == "codex":
+        for key, val in os.environ.items():
+            if key.startswith("CODEX_"):
+                env[key] = val
+    elif p_low == "opencode":
+        for key, val in os.environ.items():
+            if key.startswith("OPENCODE_"):
+                env[key] = val
+    elif p_low == "ollama":
+        for key, val in os.environ.items():
+            if key.startswith("OLLAMA_") or key == "IRH_OLLAMA_BASE_URL":
+                env[key] = val
+    elif p_low in ("api", "openrouter"):
+        return http_provider_environment(p_low)
+
+    if p_low in {"codex", "cline", "opencode", "ollama"}:
+        for name in _PROXY_ENV_KEYS:
             env.pop(name, None)
     return env
+
+
+def create_opencode_restricted_runtime(
+    *, allow_web_search: bool = False
+) -> tuple[Path, dict[str, str]]:
+    """Create an isolated temporary OpenCode config file disabling write/exec tools where supported."""
+    runtime_dir = Path(tempfile.mkdtemp(prefix="irh_opencode_runtime_"))
+    cfg_path = runtime_dir / "opencode.json"
+    permissions: dict[str, str] = {
+        "bash": "deny",
+        "edit": "deny",
+        "write": "deny",
+        "patch": "deny",
+        "multiedit": "deny",
+        "read": "deny",
+        "glob": "deny",
+        "grep": "deny",
+        "list": "deny",
+        "todowrite": "deny",
+        "todoread": "deny",
+        "task": "deny",
+        "webfetch": "allow" if allow_web_search else "deny",
+        "websearch": "allow" if allow_web_search else "deny",
+    }
+    cfg_payload = {
+        "$schema": "https://opencode.ai/config.json",
+        "permission": permissions,
+        "mcp": {},
+    }
+    cfg_path.write_text(json.dumps(cfg_payload, ensure_ascii=False), encoding="utf-8")
+    env = cli_environment("opencode")
+    env["OPENCODE_CONFIG"] = str(cfg_path)
+    return runtime_dir, env
+
+
+def assert_safe_provider_invocation(
+    *,
+    provider: str,
+    transport: str,
+    cmd: Sequence[str],
+    exec_cwd: Path | None,
+    allow_web_search: bool = False,
+    require_text_only: bool = False,
+    cline_runtime_dir: Path | None = None,
+    block_unsandboxed_cli: bool = False,
+) -> str:
+    """Centralized pre-Popen least-privilege & isolation assertion across providers.
+
+    Returns truthful ``sandbox_strength`` classification for ``execution_trace``.
+    """
+    p_low = provider.strip().lower()
+    if transport == "http":
+        if "irh.infrastructure.executors.http_provider_cli" not in cmd:
+            raise ValueError(
+                f"Unsafe HTTP provider invocation for '{provider}': must invoke http_provider_cli."
+            )
+        return "HTTP_NO_TOOLS"
+
+    if exec_cwd is None:
+        raise ValueError(
+            f"Unsafe CLI invocation for '{provider}': isolated empty working directory is required."
+        )
+    if exec_cwd.exists() and any(exec_cwd.iterdir()):
+        raise ValueError(
+            f"Unsafe CLI invocation for '{provider}': exec_cwd '{exec_cwd}' is non-empty."
+        )
+
+    if p_low == "codex":
+        if not allow_web_search:
+            if "--ephemeral" not in cmd or "--skip-git-repo-check" not in cmd:
+                raise ValueError("Codex CLI invocation must include --ephemeral and --skip-git-repo-check.")
+            has_ro = False
+            for idx, tok in enumerate(cmd):
+                if tok == "--sandbox" and idx + 1 < len(cmd) and cmd[idx + 1] == "read-only":
+                    has_ro = True
+                    break
+            if not has_ro:
+                raise ValueError("Codex CLI invocation with allow_web_search=False must use '--sandbox read-only'.")
+            if any("web_search=" in str(tok) and "live" in str(tok) for tok in cmd):
+                raise ValueError("Codex CLI must not enable web_search=live when allow_web_search=False.")
+        return "OS_SANDBOX_READ_ONLY"
+
+    if p_low == "cline":
+        if "--auto-approve" in cmd:
+            auto_idx = list(cmd).index("--auto-approve")
+            if auto_idx + 1 >= len(cmd) or cmd[auto_idx + 1] != "false":
+                raise ValueError("Cline CLI invocation must enforce '--auto-approve false'.")
+        else:
+            raise ValueError("Cline CLI invocation missing '--auto-approve false'.")
+        if require_text_only and "--json" not in cmd:
+            raise ValueError("Cline require_text_only=True invocation must pass '--json'.")
+        if not allow_web_search:
+            if cline_runtime_dir is None:
+                raise ValueError("Cline CLI invocation requires isolated cline_runtime_dir.")
+            global_settings_path = cline_runtime_dir / "global-settings.json"
+            mcp_settings_path = cline_runtime_dir / "mcp-settings.json"
+            if not global_settings_path.is_file() or not mcp_settings_path.is_file():
+                raise ValueError("Cline isolated runtime missing global-settings.json or mcp-settings.json.")
+            try:
+                gs = json.loads(global_settings_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid Cline global-settings.json: {exc}") from exc
+            disabled = set(gs.get("disabledTools") or [])
+            missing_disabled = [t for t in CLINE_TEXT_ONLY_TOOL_NAMES if t not in disabled]
+            if missing_disabled or gs.get("toolAutoApprove") is not False:
+                raise ValueError(
+                    f"Cline disabledTools/toolAutoApprove invariant violated: missing={missing_disabled}"
+                )
+            if mcp_settings_path.read_text(encoding="utf-8").strip() != "{}":
+                raise ValueError("Cline isolated mcp-settings.json must be empty '{}'.")
+        return "CLI_TOOLS_DISABLED"
+
+    if p_low == "opencode":
+        if block_unsandboxed_cli:
+            raise ValueError(
+                "Blocked OpenCode CLI fallback: native OS sandbox is unavailable and "
+                "security.block_unsandboxed_cli=True."
+            )
+        return "PROMPT_ONLY_DEGRADED"
+
+    return "UNVERIFIED_CLI"
 
 
 def is_provider_timeout_failure(provider: str, error_message: str, stderr: str = "") -> bool:

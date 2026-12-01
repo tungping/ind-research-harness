@@ -8,6 +8,7 @@ from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError, OperationalError
@@ -35,6 +36,7 @@ from irh.infrastructure.persistence.models import (
     PolicyVersionModel,
     RunModel,
     RunRecordModel,
+    WorkspaceMetaModel,
 )
 from irh.ports.clock import Clock, SystemClock
 
@@ -140,6 +142,73 @@ def append_failure_signal(
         )
     )
     return record_id
+
+
+def record_policy_gate_rejection(
+    workspace_path: Path,
+    *,
+    run_id: str,
+    rule_id: str,
+    reason: str,
+    stage: str = "VERIFY",
+    clock: Clock | None = None,
+    extra_payload: dict[str, Any] | None = None,
+) -> str | None:
+    """Append a policy_gate_rejected signal bound to the active PolicyVersionModel for WP3 attribution."""
+    policy_path = workspace_path / "config" / "policy.toml"
+    try:
+        active_policy_hash = hashlib.sha256(policy_path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+    ws_config = load_workspace_config(workspace_path)
+    clk = clock or SystemClock()
+    engine = create_sqlite_engine(workspace_path / "state.sqlite3")
+    session_factory = get_session_factory(engine)
+    try:
+        with session_factory() as session:
+            workspace = session.get(WorkspaceMetaModel, ws_config.workspace_id)
+            if workspace is None or session.get(RunModel, run_id) is None:
+                return None
+            policy_versions = session.scalars(
+                select(PolicyVersionModel).where(
+                    PolicyVersionModel.policy_id == workspace.active_policy_id
+                )
+            ).all()
+            matching_versions = [
+                version
+                for version in policy_versions
+                if version.canonical_hash == active_policy_hash
+                and hashlib.sha256(version.payload_json.encode("utf-8")).hexdigest()
+                == version.canonical_hash
+            ]
+            if len(matching_versions) != 1:
+                return None
+            active_version = matching_versions[0]
+            payload: dict[str, object] = {
+                "decision": "rejected",
+                "policy_id": workspace.active_policy_id,
+                "policy_version": active_version.version,
+                "rule_id": rule_id,
+                "reason": reason,
+            }
+            if extra_payload:
+                for key, val in extra_payload.items():
+                    if key not in payload:
+                        payload[key] = val
+            record_id = append_failure_signal(
+                session,
+                run_id=run_id,
+                record_kind="policy_gate_rejected",
+                stage=stage,
+                payload=payload,
+                mode=ws_config.mode,
+                created_at=clk.now_iso(),
+            )
+            session.commit()
+            return record_id
+    finally:
+        engine.dispose()
 
 
 class FailureAttributionLedger:

@@ -12,6 +12,13 @@ from sqlalchemy import select
 
 from irh.application.planner import ContractPlanner
 from irh.application.qa import QAEngine, QAVerdict, extract_clean_subset
+from irh.application.scope_guard import (
+    ScopeVerdict,
+    ScopeViolationError,
+    evaluate_question_scope,
+    record_scope_guard_audit,
+    try_load_workspace_domain_pack,
+)
 from irh.application.state_authority import StateAuthority
 from irh.application.workspace import load_workspace_config
 from irh.contracts.canonical import (
@@ -356,8 +363,26 @@ class ControlledRunner:
         budget: BudgetRequirements | None = None,
         permitted_source_ids: list[str] | None = None,
         permitted_artifact_hashes: list[str] | None = None,
+        *,
+        enforce_scope_guard: bool = True,
     ) -> tuple[str, ResearchContract]:
         """Initialize a new research run and plan its contract."""
+        if enforce_scope_guard:
+            scope_res = evaluate_question_scope(
+                question,
+                purpose=purpose,
+                domain_pack=try_load_workspace_domain_pack(self.workspace_path),
+            )
+            if scope_res.verdict != ScopeVerdict.ALLOWED:
+                record_scope_guard_audit(
+                    self.workspace_path,
+                    stage="create_run",
+                    result=scope_res,
+                    text=question,
+                    purpose=purpose,
+                    clock=self.clock,
+                )
+                raise ScopeViolationError(scope_res)
         with workspace_lock(self.workspace_path):
             planner = ContractPlanner(self.workspace_path, clock=self.clock)
             contract = planner.plan_contract(
@@ -641,6 +666,20 @@ class ControlledRunner:
 
         active_pkg = package
         if qa_report.overall_verdict == QAVerdict.FAIL:
+            has_security_fail = any(
+                c.rule_id.startswith("QA-SEC-") and c.verdict == QAVerdict.FAIL
+                for c in qa_report.checks
+            )
+            if has_security_fail:
+                self._update_run_state(
+                    run_id=run_id,
+                    lifecycle="FINISHED",
+                    stage="VERIFY",
+                    resolution="REJECTED",
+                    commit_disposition="REJECTED",
+                )
+                with self.session_factory() as session:
+                    return session.get(RunModel, run_id)  # type: ignore[return-value]
             # Attempt independent clean subset extraction
             failed_targets = {c.target_id for c in qa_report.checks if c.verdict == QAVerdict.FAIL}
             subset_pkg, _ = extract_clean_subset(package, failed_targets, qa_report=qa_report)

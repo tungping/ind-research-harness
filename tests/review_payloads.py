@@ -4,6 +4,12 @@ import json
 import re
 from typing import Any
 
+_NONCE_TAG_LINE_RE = re.compile(r"^</?untrusted_[a-z0-9_]+_[0-9a-f]{16}>\n?", re.MULTILINE)
+
+
+def _unwrap_fence(text: str) -> str:
+    return _NONCE_TAG_LINE_RE.sub("", text).strip()
+
 
 def review_payload(prompt: str, payload: dict[str, Any]) -> str:
     verdict = payload.get("verdict", "")
@@ -13,18 +19,22 @@ def review_payload(prompt: str, payload: dict[str, Any]) -> str:
         match = re.search(r"Requirements: (.*)", prompt)
         assert match
         targets = json.loads(match.group(1))
-        materials = prompt.split("Permitted Source Materials:\n", 1)[1].split("Instructions:", 1)[0]
+        materials = _unwrap_fence(
+            prompt.split("Permitted Source Materials:\n", 1)[1].split("Instructions:", 1)[0]
+        )
         quotes = [
             line for line in materials.splitlines() if line.strip() and not line.startswith("---")
         ]
         citations = quotes[:1]
     else:
-        claims_text = prompt.split("Candidate Proposed Claims to Review:\n", 1)[1]
+        claims_text = _unwrap_fence(prompt.split("Candidate Proposed Claims to Review:\n", 1)[1])
         claims, _ = json.JSONDecoder().raw_decode(claims_text)
         targets = [claim["claim_id"] for claim in claims]
-        materials = prompt.split("Permitted Source Materials:\n", 1)[1].split(
-            "Candidate Proposed Claims", 1
-        )[0]
+        materials = _unwrap_fence(
+            prompt.split("Permitted Source Materials:\n", 1)[1].split(
+                "Candidate Proposed Claims", 1
+            )[0]
+        )
         citations = [
             line for line in materials.splitlines() if line.strip() and not line.startswith("---")
         ][:1]
@@ -47,14 +57,14 @@ def review_payload(prompt: str, payload: dict[str, Any]) -> str:
 
 def continuity_answer_payload(prompt: str) -> str:
     """Return a protocol-valid controlled answer for continuity tests only."""
-    question_text = prompt.split("Questions:\n", 1)[1].split(
-        "\n\nCurrent committed canonical claims:", 1
-    )[0]
+    question_text = _unwrap_fence(
+        prompt.split("Questions:\n", 1)[1].split(
+            "\n\nCurrent committed canonical claims:", 1
+        )[0]
+    )
     questions = json.loads(question_text)
-    entries_text = prompt.split("Current committed canonical claims:\n", 1)[1].split(
-        "\n\nDeduplicated citation source-context index:", 1
-    )[0]
-    entries = json.loads(entries_text)
+    entries_text = _unwrap_fence(prompt.split("Current committed canonical claims:\n", 1)[1])
+    entries, _ = json.JSONDecoder().raw_decode(entries_text)
     selected_entry = next(
         (entry for entry in entries if entry.get("citations")),
         None,
@@ -79,9 +89,11 @@ def continuity_answer_payload(prompt: str) -> str:
 
 def continuity_score_payload(prompt: str) -> str:
     """Return a complete, protocol-valid controlled continuity score."""
-    items_text = prompt.split(
-        "Questions, actual answers, source chains, and isolated scoring labels:\n", 1
-    )[1].split("\n\nPermitted source documents:", 1)[0]
+    items_text = _unwrap_fence(
+        prompt.split(
+            "Questions, actual answers, source chains, and isolated scoring labels:\n", 1
+        )[1].split("\n\nPermitted source documents:", 1)[0]
+    )
     items = json.loads(items_text)
     judgments = []
     for item in items:

@@ -20,6 +20,7 @@ import json
 import sys
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -73,6 +74,7 @@ def invoke_openai_compatible_completion(
     model: str,
     prompt: str,
     *,
+    system_prompt: str | None = None,
     timeout_seconds: float = 120.0,
     reasoning_effort: str | None = None,
     stream: bool = True,
@@ -111,15 +113,21 @@ def invoke_openai_compatible_completion(
     if p_low == "openrouter" or "openrouter.ai" in ep.base_url.lower():
         headers["X-Title"] = "Industry Research Harness (IRH)"
 
+    default_system_prompt = (
+        "You are a rigorous domain research and verification agent inside an "
+        "epistemic research harness. Follow the prompt format instructions strictly."
+    )
+    resolved_system_prompt = (
+        system_prompt.strip()
+        if isinstance(system_prompt, str) and system_prompt.strip()
+        else default_system_prompt
+    )
     payload: dict[str, Any] = {
         "model": api_model,
         "messages": [
             {
                 "role": "system",
-                "content": (
-                    "You are a rigorous domain research and verification agent inside an "
-                    "epistemic research harness. Follow the prompt format instructions strictly."
-                ),
+                "content": resolved_system_prompt,
             },
             {"role": "user", "content": prompt},
         ],
@@ -288,8 +296,48 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", required=True)
     parser.add_argument("--timeout", type=float, default=120.0)
     parser.add_argument("--reasoning-effort", default=None)
-    parser.add_argument("prompt", help="Prompt text")
+    parser.add_argument(
+        "--stdin-json",
+        action="store_true",
+        help='Read JSON payload {"prompt": ..., "system_prompt": ...} from stdin.',
+    )
+    parser.add_argument(
+        "--system-prompt-file",
+        default=None,
+        help="Optional UTF-8 file containing the system prompt.",
+    )
+    parser.add_argument("prompt", nargs="?", default=None, help="Prompt text")
     args = parser.parse_args(argv)
+
+    prompt_text: str | None = args.prompt
+    system_prompt_text: str | None = None
+
+    if args.system_prompt_file:
+        try:
+            system_prompt_text = Path(args.system_prompt_file).read_text(encoding="utf-8")
+        except OSError as exc:
+            sys.stderr.write(f"Failed to read --system-prompt-file: {exc}\n")
+            return 1
+
+    if args.stdin_json:
+        try:
+            raw_stdin = sys.stdin.read()
+            payload_obj = json.loads(raw_stdin)
+        except Exception as exc:
+            sys.stderr.write(f"Invalid --stdin-json payload: {exc}\n")
+            return 1
+        if not isinstance(payload_obj, dict) or not isinstance(payload_obj.get("prompt"), str):
+            sys.stderr.write(
+                'Invalid --stdin-json payload: expected JSON object with string "prompt".\n'
+            )
+            return 1
+        prompt_text = payload_obj["prompt"]
+        if isinstance(payload_obj.get("system_prompt"), str):
+            system_prompt_text = payload_obj["system_prompt"]
+
+    if prompt_text is None:
+        sys.stderr.write("Missing prompt argument (provide positional prompt or --stdin-json).\n")
+        return 1
 
     def _emit_progress(line: str) -> None:
         sys.stderr.write(f"{line}\n")
@@ -299,7 +347,8 @@ def main(argv: list[str] | None = None) -> int:
         output = invoke_openai_compatible_completion(
             provider=args.provider,
             model=args.model,
-            prompt=args.prompt,
+            prompt=prompt_text,
+            system_prompt=system_prompt_text,
             timeout_seconds=args.timeout,
             reasoning_effort=args.reasoning_effort,
             on_progress=_emit_progress,

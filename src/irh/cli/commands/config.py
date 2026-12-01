@@ -87,6 +87,9 @@ def config_show_command(
         "tui.default_max_calls": "Default session RealCallLedger budget when LIVE is enabled",
         "tui.confirm_commit": "Prompt with StateDiff preview before committing to State",
         "tui.auto_search_when_empty": "Automatically run web news search when workspace is empty",
+        "tui.timeout_seconds": "Default provider invocation timeout in seconds",
+        "security.llm_scope_classifier": "Enable optional ledgered LLM classifier for ambiguous inputs (LIVE mode only)",
+        "security.block_unsandboxed_cli": "Fail closed instead of degrading when a CLI provider lacks OS sandboxing",
     }
     for key in VALID_CONFIG_KEYS:
         val = _lookup_key(eff, key)

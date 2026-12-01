@@ -55,6 +55,7 @@ from prompt_toolkit.widgets import SearchToolbar
 from rich.console import Console
 
 from irh.application.cli_config import (
+    CLIConfig,
     load_effective_cli_config,
     set_cli_config_value,
 )
@@ -83,6 +84,53 @@ from irh.infrastructure.executors.capabilities import (
 _T = TypeVar("_T")
 
 _ALTSCREEN_MOUSE_OFF_AND_LEAVE = "\x1b[?1000l\x1b[?1003l\x1b[?1006l\x1b[?1015l\x1b[?25h\x1b[?1049l"
+
+
+def parse_model_search_tokens(query: str) -> list[str]:
+    """Split a model search query into normalized lowercase non-empty tokens."""
+    return [tok for tok in query.strip().lower().split() if tok]
+
+
+def match_live_model_entry(entry: LiveModelEntry, tokens: list[str]) -> bool:
+    """Return True if all search tokens match the entry's provider, model, tier, billing, or efforts."""
+    if not tokens:
+        return True
+    prov = entry.provider.lower()
+    mod = entry.model.lower()
+    tier = entry.tier.lower()
+    tier_zh = "免费" if tier == "free" else "付费"
+    parts = [prov, mod, f"{prov}:{mod}", tier, tier_zh]
+    if prov == "cline" and (entry.billing == "subscription" or mod.startswith("cline-pass/")):
+        parts.append("pass subscription")
+    if entry.efforts:
+        parts.append(" ".join(e.lower() for e in entry.efforts))
+    haystack = " ".join(parts)
+    return all(tok in haystack for tok in tokens)
+
+
+def entry_matches_model_profile(entry: LiveModelEntry, provider: str, model: str) -> bool:
+    """Return True if a catalog entry corresponds to the configured provider/model."""
+    prov = provider.lower()
+    if entry.provider.lower() != prov:
+        return False
+    if entry.model == model:
+        return True
+    if prov == "opencode":
+        return entry.model.removeprefix("opencode/") == model.removeprefix("opencode/")
+    return False
+
+
+def model_pin_rank(entry: LiveModelEntry, cfg: CLIConfig) -> int:
+    """Return pin-sort rank putting configured Executor/Reviewer models first (0..2, else 3)."""
+    is_exec = entry_matches_model_profile(entry, cfg.executor.provider, cfg.executor.model)
+    is_rev = entry_matches_model_profile(entry, cfg.reviewer.provider, cfg.reviewer.model)
+    if is_exec and is_rev:
+        return 0
+    if is_exec:
+        return 1
+    if is_rev:
+        return 2
+    return 3
 
 
 class _SharedAltScreenOutput(Vt100_Output):
@@ -474,6 +522,7 @@ class TerminalIoMixin:
 
         if matched_spec.arg_completer == "model":
             live_entries = self._live_models_for_completion()
+            cfg = load_effective_cli_config(workspace_path=self.workspace_path)
             if " " not in arg_lstrip and not arg_lstrip.endswith(" "):
                 role_items: list[tuple[str, str]] = [
                     (
@@ -489,6 +538,14 @@ class TerminalIoMixin:
                         "同时切换执行器与评审器"
                         if self.lang == "zh"
                         else "Switch both executor and reviewer",
+                    ),
+                    (
+                        "search",
+                        "搜索实时模型目录" if self.lang == "zh" else "Search live models",
+                    ),
+                    (
+                        "list",
+                        "查看编号模型目录" if self.lang == "zh" else "Show numbered model catalog",
                     ),
                     (
                         "free",
@@ -527,16 +584,44 @@ class TerminalIoMixin:
                         prefix_hits.append((f"{matched_spec.name} {token}", token, desc))
                     elif arg_prefix in token or arg_prefix in desc.lower():
                         sub_hits.append((f"{matched_spec.name} {token}", token, desc))
-                return (prefix_hits + sub_hits)[:limit]
+                if prefix_hits or sub_hits or not arg_prefix:
+                    return (prefix_hits + sub_hits)[:limit]
+
+                tokens = parse_model_search_tokens(arg_prefix)
+                s_prefix_hits: list[tuple[int, tuple[str, str, str]]] = []
+                s_sub_hits: list[tuple[int, tuple[str, str, str]]] = []
+                for entry in live_entries:
+                    if not match_live_model_entry(entry, tokens):
+                        continue
+                    pm = f"{entry.provider}:{entry.model}"
+                    if self.lang == "zh":
+                        tier_tag = "[免费]" if entry.tier == "free" else "[付费]"
+                    else:
+                        tier_tag = "[Free]" if entry.tier == "free" else "[Paid]"
+                    desc = f"{tier_tag} {entry.provider}"
+                    pm_low = pm.lower()
+                    item = (f"{matched_spec.name} executor {pm}", f"executor {pm}", desc)
+                    rank = model_pin_rank(entry, cfg)
+                    if pm_low.startswith(arg_prefix) or entry.model.lower().startswith(arg_prefix):
+                        s_prefix_hits.append((rank, item))
+                    else:
+                        s_sub_hits.append((rank, item))
+                s_prefix_hits.sort(key=lambda pair: pair[0])
+                s_sub_hits.sort(key=lambda pair: pair[0])
+                return [item for _, item in (s_prefix_hits + s_sub_hits)][:limit]
 
             role_tok, rest_raw = arg_lstrip.split(" ", 1)
             role_low = role_tok.lower()
-            if role_low not in ("executor", "reviewer", "both"):
+            if role_low not in ("executor", "reviewer", "both", "search", "find"):
                 return []
-            model_prefix = rest_raw.strip().lower()
-            m_prefix_hits: list[tuple[str, str, str]] = []
-            m_sub_hits: list[tuple[str, str, str]] = []
+            insert_role = "executor" if role_low in ("search", "find") else role_low
+            tokens = parse_model_search_tokens(rest_raw)
+            model_query = " ".join(tokens)
+            m_prefix_hits: list[tuple[int, tuple[str, str, str]]] = []
+            m_sub_hits: list[tuple[int, tuple[str, str, str]]] = []
             for entry in live_entries:
+                if not match_live_model_entry(entry, tokens):
+                    continue
                 pm = f"{entry.provider}:{entry.model}"
                 if self.lang == "zh":
                     tier_tag = "[免费]" if entry.tier == "free" else "[付费]"
@@ -544,12 +629,19 @@ class TerminalIoMixin:
                     tier_tag = "[Free]" if entry.tier == "free" else "[Paid]"
                 desc = f"{tier_tag} {entry.provider}"
                 pm_low = pm.lower()
-                item = (f"{matched_spec.name} {role_low} {pm}", pm, desc)
-                if not model_prefix or pm_low.startswith(model_prefix):
-                    m_prefix_hits.append(item)
-                elif model_prefix in pm_low:
-                    m_sub_hits.append(item)
-            return (m_prefix_hits + m_sub_hits)[:limit]
+                item = (f"{matched_spec.name} {insert_role} {pm}", pm, desc)
+                rank = model_pin_rank(entry, cfg)
+                if (
+                    not tokens
+                    or pm_low.startswith(model_query)
+                    or entry.model.lower().startswith(model_query)
+                ):
+                    m_prefix_hits.append((rank, item))
+                else:
+                    m_sub_hits.append((rank, item))
+            m_prefix_hits.sort(key=lambda pair: pair[0])
+            m_sub_hits.sort(key=lambda pair: pair[0])
+            return [item for _, item in (m_prefix_hits + m_sub_hits)][:limit]
 
         if matched_spec.arg_completer == "effort":
             cfg = load_effective_cli_config(workspace_path=self.workspace_path)

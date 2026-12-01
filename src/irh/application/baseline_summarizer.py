@@ -405,6 +405,7 @@ class VanillaSummarizerBaseline:
         prompt: str,
         case_id: str | None = None,
         isolated_dir: Path | None = None,
+        system_prompt: str | None = None,
     ) -> str:
         """Invoke CLI with bounded technical retry and complete attempt evidence."""
         if not is_real_execution_opted_in():
@@ -412,6 +413,7 @@ class VanillaSummarizerBaseline:
                 "Real external execution is disabled. Set IRH_REAL_EXECUTION=1 to enable."
             )
         import shutil
+        import tempfile
 
         ledger = get_real_call_ledger()
         self.last_invocation = None
@@ -419,42 +421,71 @@ class VanillaSummarizerBaseline:
         prompt_summary = _sanitized_prompt_summary(prompt)
         cline_runtime_dir: Path | None = None
         cline_env: dict[str, str] | None = None
+        opencode_runtime_dir: Path | None = None
+        temp_cwd: Path | None = None
+        stdin_json_payload: str | None = None
         try:
-            exec_cwd = str(isolated_dir) if isolated_dir else None
-            if isolated_dir is not None:
-                isolated_dir.mkdir(parents=True, exist_ok=True)
+            target_dir = isolated_dir
+            if target_dir is None:
+                temp_cwd = Path(tempfile.mkdtemp(prefix="irh_base_scratch_"))
+                target_dir = temp_cwd
+            else:
+                target_dir.mkdir(parents=True, exist_ok=True)
+            exec_cwd = str(target_dir)
             transport = resolve_execution_transport(self.provider)
             spawn_env: dict[str, str]
+            effective_prompt = (
+                f"[SYSTEM INSTRUCTIONS]\n{system_prompt}\n[/SYSTEM INSTRUCTIONS]\n\n{prompt}"
+                if system_prompt and self.provider in ("codex", "opencode")
+                else prompt
+            )
             if transport == "http":
+                stdin_json_payload = json.dumps(
+                    {"prompt": prompt, "system_prompt": system_prompt},
+                    ensure_ascii=False,
+                )
                 cmd = build_http_provider_command(
                     self.provider,
                     self.model,
-                    prompt,
                     timeout_seconds=self.timeout_seconds,
                     reasoning_effort=self.reasoning_effort,
+                    use_stdin_json=True,
                 )
                 spawn_env = http_provider_environment(self.provider)
             elif self.provider == "opencode":
+                from irh.infrastructure.executors.capabilities import (
+                    create_opencode_restricted_runtime,
+                )
+
                 bin_path = shutil.which("opencode") or "/opt/homebrew/bin/opencode"
                 if not Path(bin_path).exists():
                     raise RuntimeError("OpenCode CLI 'opencode' not found in PATH.")
                 oc_cli_model = normalize_opencode_cli_model(self.model)
+                opencode_runtime_dir, spawn_env = create_opencode_restricted_runtime(
+                    allow_web_search=False
+                )
                 cmd = [
                     bin_path,
                     "run",
                     "--standalone",
                     "--model",
                     oc_cli_model,
-                    prompt,
+                    effective_prompt,
                 ]
-                spawn_env = cli_environment(self.provider)
             elif self.provider == "cline":
                 bin_path = shutil.which("cline") or "/opt/homebrew/bin/cline"
-                cline_runtime_dir, cline_env = create_cline_text_only_runtime()
+                cline_runtime_dir, cline_env = create_cline_text_only_runtime(
+                    allow_web_search=False
+                )
+                sys_prompt = (
+                    f"{CLINE_TEXT_ONLY_SYSTEM_PROMPT}\n\n{system_prompt}"
+                    if system_prompt
+                    else CLINE_TEXT_ONLY_SYSTEM_PROMPT
+                )
                 cmd = [
                     bin_path,
                     "--cwd",
-                    exec_cwd or os.getcwd(),
+                    exec_cwd,
                     "--config",
                     str(cline_runtime_dir / "config"),
                     "--data-dir",
@@ -466,7 +497,7 @@ class VanillaSummarizerBaseline:
                     "--auto-approve",
                     "false",
                     "--system",
-                    CLINE_TEXT_ONLY_SYSTEM_PROMPT,
+                    sys_prompt,
                     "--compaction",
                     "off",
                     "--retries",
@@ -494,7 +525,7 @@ class VanillaSummarizerBaseline:
                 ]
                 if self.reasoning_effort is not None:
                     cmd.extend(["-c", f"model_reasoning_effort={self.reasoning_effort}"])
-                cmd.append(prompt)
+                cmd.append(effective_prompt)
                 spawn_env = cli_environment(self.provider)
 
             class _RetryableBaselineError(Exception):
@@ -517,18 +548,33 @@ class VanillaSummarizerBaseline:
                 exit_code: int | None = None
                 process: subprocess.Popen[str] | None = None
                 try:
-                    with open("/dev/null", "rb") as devnull:
+                    if stdin_json_payload is not None:
                         process = subprocess.Popen(
                             cmd,
                             cwd=exec_cwd,
-                            stdin=devnull,
+                            stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE,
                             text=True,
                             start_new_session=True,
                             env=spawn_env,
                         )
-                    stdout_value, stderr_value = process.communicate(timeout=self.timeout_seconds)
+                        stdout_value, stderr_value = process.communicate(
+                            input=stdin_json_payload, timeout=self.timeout_seconds
+                        )
+                    else:
+                        with open("/dev/null", "rb") as devnull:
+                            process = subprocess.Popen(
+                                cmd,
+                                cwd=exec_cwd,
+                                stdin=devnull,
+                                stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE,
+                                text=True,
+                                start_new_session=True,
+                                env=spawn_env,
+                            )
+                        stdout_value, stderr_value = process.communicate(timeout=self.timeout_seconds)
                     stdout_text = _coerce_process_text(stdout_value)
                     stderr_text = _coerce_process_text(stderr_value)
                     exit_code = process.returncode
@@ -685,6 +731,16 @@ class VanillaSummarizerBaseline:
                     shutil.rmtree(cline_runtime_dir)
                 except Exception:
                     pass
+            if opencode_runtime_dir is not None and opencode_runtime_dir.exists():
+                try:
+                    shutil.rmtree(opencode_runtime_dir)
+                except Exception:
+                    pass
+            if temp_cwd is not None and temp_cwd.exists():
+                try:
+                    shutil.rmtree(temp_cwd)
+                except Exception:
+                    pass
 
     def _record_parse_status(self, parse_status: str, error_message: str | None = None) -> None:
         if self.last_invocation is None:
@@ -704,17 +760,31 @@ class VanillaSummarizerBaseline:
         isolated_dir: Path | None = None,
     ) -> BaselineSummaryResult:
         """Run vanilla summarization using live subscribed CLI (Codex, OpenCode Zen Free, or Cline)."""
+        from irh.infrastructure.executors.prompt_fencing import (
+            build_fencing_boundary_notice,
+            generate_fence_nonce,
+            wrap_untrusted_text,
+        )
+
         sources_formatted = "\n\n".join(
             f"--- SOURCE [{name}] ---\n{text}" for name, text in sources_text.items()
+        )
+        fence_nonce = generate_fence_nonce(question, sources_formatted)
+        fencing_notice = build_fencing_boundary_notice(fence_nonce, ["question", "sources"])
+        baseline_system_prompt = (
+            f"You are a {self.analyst_role}.\n"
+            "Answer the question based strictly on the provided source materials.\n"
+            f"{fencing_notice}"
         )
 
         prompt = f"""You are a {self.analyst_role}.
 Answer the following question based ONLY on the provided source materials.
 
-Question: {question}
+Question:
+{wrap_untrusted_text("question", question, fence_nonce)}
 
 Source Materials:
-{sources_formatted}
+{wrap_untrusted_text("sources", sources_formatted, fence_nonce)}
 
 Instructions:
 1. Provide a concise factual summary answering the question.
@@ -743,7 +813,24 @@ Return ONLY a JSON object matching this schema:
   "continuity_explanation": "..."
 }}
 """
-        raw_output = self._invoke_cli(prompt, case_id=case_id, isolated_dir=isolated_dir)
+        import inspect
+
+        try:
+            sig = inspect.signature(self._invoke_cli)
+            params = sig.parameters
+            if "system_prompt" in params or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+            ):
+                raw_output = self._invoke_cli(
+                    prompt,
+                    case_id=case_id,
+                    isolated_dir=isolated_dir,
+                    system_prompt=baseline_system_prompt,
+                )
+            else:
+                raw_output = self._invoke_cli(prompt, case_id=case_id, isolated_dir=isolated_dir)
+        except (TypeError, ValueError):
+            raw_output = self._invoke_cli(prompt, case_id=case_id, isolated_dir=isolated_dir)
         clean_text = raw_output
         code_block = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", raw_output)
         if code_block:

@@ -1063,6 +1063,15 @@ def test_grouped_help_unified_completion_and_alias_dispatch(
     # Alias /models also uses canonical /model in insert_token
     m_alias_stage2 = session.filter_slash_candidates("/models reviewer codex:")
     assert m_alias_stage2 and m_alias_stage2[0][0].startswith("/model reviewer codex:")
+    # Multi-token /model completion & stage-1 direct model search fallback
+    m_stage2_multi = [
+        c[1] for c in session.filter_slash_candidates("/model executor opencode pro")
+    ]
+    assert "opencode:deepseek-v4-pro" in m_stage2_multi
+    m_search_stage2 = session.filter_slash_candidates("/model search codex sol")
+    assert m_search_stage2 and m_search_stage2[0][0].startswith("/model executor codex:gpt-5.6-sol")
+    m_stage1_model_fallback = session.filter_slash_candidates("/model sol")
+    assert m_stage1_model_fallback and m_stage1_model_fallback[0][0] == "/model executor codex:gpt-5.6-sol"
 
     # Argument completion for /auth, /forecast, /help, multi-word /domain & /settings, and aliases
     assert [c[1] for c in session.filter_slash_candidates("/auth ")] == [

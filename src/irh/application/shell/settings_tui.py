@@ -5,6 +5,7 @@ from __future__ import annotations
 import getpass
 import os
 import sys
+from typing import cast
 
 from rich.table import Table
 
@@ -26,8 +27,20 @@ from irh.application.cli_config import (
     set_cli_config_value,
     unset_cli_config_value,
 )
-from irh.application.shell.settings_app import run_effort_app, run_settings_app
-from irh.application.shell.terminal_io import TerminalIoMixin
+from irh.application.shell.settings_app import (
+    ModelTarget,
+    SettingsAppState,
+    run_effort_app,
+    run_model_app,
+    run_settings_app,
+)
+from irh.application.shell.terminal_io import (
+    TerminalIoMixin,
+    entry_matches_model_profile,
+    match_live_model_entry,
+    model_pin_rank,
+    parse_model_search_tokens,
+)
 from irh.infrastructure.executors.call_ledger import get_real_call_ledger
 from irh.infrastructure.executors.capabilities import (
     VERIFIED_CAPABILITIES,
@@ -359,9 +372,71 @@ class SettingsTuiMixin(TerminalIoMixin):
         ordered = [*free_entries, *paid_entries]
         return [(idx, entry) for idx, entry in enumerate(ordered, start=1)]
 
+    def _print_model_picker_summary(self, state: SettingsAppState) -> None:
+        cfg = load_effective_cli_config(workspace_path=self.workspace_path)
+        scope = "workspace" if self.workspace_path is not None else "user"
+        if state.model_changed:
+            target_roles = (
+                ("executor", "reviewer") if state.model_target == "both" else (state.role,)
+            )
+            for r in target_roles:
+                role_cfg = cfg.executor if r == "executor" else cfg.reviewer
+                eff_note = (
+                    f" [yellow]{role_cfg.reasoning_effort}[/yellow]"
+                    if role_cfg.reasoning_effort
+                    else ""
+                )
+                self.console.print(
+                    f"[bold green]✔ Updated {r}[/bold green] -> "
+                    f"[cyan]{role_cfg.provider}:{role_cfg.model}[/cyan]{eff_note} ({scope} scope)"
+                )
+            return
+        self.console.print(
+            f"[dim]Active Roles: Executor={cfg.executor.provider}:{cfg.executor.model} | "
+            f"Reviewer={cfg.reviewer.provider}:{cfg.reviewer.model}[/dim]"
+        )
+
     def _cmd_model(self, args: list[str]) -> None:
         if args and args[0].lower() in ("sync", "refresh"):
             args = args[1:]
+
+        is_tty = sys.stdin.isatty() and sys.stdout.isatty()
+        if is_tty:
+            interactive_target: ModelTarget | None = None
+            interactive_query = ""
+            if not args:
+                interactive_target = "executor"
+            else:
+                arg0 = args[0].strip().lower()
+                if len(args) == 1 and arg0 in ("executor", "reviewer", "both"):
+                    interactive_target = cast(ModelTarget, arg0)
+                elif arg0 in ("search", "find"):
+                    interactive_target = "executor"
+                    interactive_query = " ".join(args[1:]).strip()
+                elif (
+                    arg0 in ("executor", "reviewer", "both")
+                    and len(args) >= 2
+                    and args[1].strip().lower() in ("search", "find")
+                ):
+                    interactive_target = cast(ModelTarget, arg0)
+                    interactive_query = " ".join(args[2:]).strip()
+                elif arg0 not in ("executor", "reviewer", "both", "list", "show", "all", "free", "paid"):
+                    interactive_target = "executor"
+                    interactive_query = " ".join(args).strip()
+
+            if interactive_target is not None:
+                try:
+                    picker_state = run_model_app(
+                        self,
+                        initial_target=interactive_target,
+                        initial_query=interactive_query,
+                    )
+                except OSError:
+                    pass
+                else:
+                    self._print_model_picker_summary(picker_state)
+                    return
+
         cfg = load_effective_cli_config(workspace_path=self.workspace_path)
         catalog = self._build_numbered_model_catalog(force_refresh=True)
         catalog_statuses = get_last_catalog_statuses()
@@ -369,27 +444,45 @@ class SettingsTuiMixin(TerminalIoMixin):
 
         filter_prov: str | None = None
         filter_tier: str | None = None
-        filter_kw: str | None = None
+        filter_tokens: list[str] = []
         show_all = False
-        if len(args) == 1:
-            arg0 = args[0].strip().lower()
-            if arg0 == "all":
-                show_all = True
-                args = []
-            elif arg0 in ("free", "paid"):
-                filter_tier = arg0
-                show_all = True
-                args = []
-            elif arg0 in VERIFIED_CAPABILITIES:
-                filter_prov = arg0
-                show_all = True
-                args = []
-            elif arg0 not in ("executor", "reviewer", "both"):
-                filter_kw = arg0
-                show_all = True
-                args = []
+        render_table = False
 
         if not args:
+            render_table = True
+        else:
+            arg0 = args[0].strip().lower()
+            if len(args) == 1 and arg0 in ("list", "show"):
+                render_table = True
+            elif arg0 in ("search", "find"):
+                filter_tokens = parse_model_search_tokens(" ".join(args[1:]))
+                show_all = True
+                render_table = True
+            elif len(args) == 1 and arg0 == "all":
+                show_all = True
+                render_table = True
+            elif len(args) == 1 and arg0 in ("free", "paid"):
+                filter_tier = arg0
+                show_all = True
+                render_table = True
+            elif len(args) == 1 and arg0 in VERIFIED_CAPABILITIES:
+                filter_prov = arg0
+                show_all = True
+                render_table = True
+            elif (
+                arg0 in ("executor", "reviewer", "both")
+                and len(args) >= 2
+                and args[1].strip().lower() in ("search", "find")
+            ):
+                filter_tokens = parse_model_search_tokens(" ".join(args[2:]))
+                show_all = True
+                render_table = True
+            elif arg0 not in ("executor", "reviewer", "both"):
+                filter_tokens = parse_model_search_tokens(" ".join(args))
+                show_all = True
+                render_table = True
+
+        if render_table:
             self.console.print(
                 f"[bold]Active Roles:[/bold]  "
                 f"Executor=[bold green]{cfg.executor.provider}:{cfg.executor.model}[/bold green]  |  "
@@ -410,12 +503,7 @@ class SettingsTuiMixin(TerminalIoMixin):
                 (num, entry)
                 for num, entry in catalog
                 if (not filter_prov or entry.provider == filter_prov)
-                and (
-                    not filter_kw
-                    or filter_kw in entry.model.lower()
-                    or filter_kw in entry.provider.lower()
-                    or filter_kw in f"{entry.provider}:{entry.model}".lower()
-                )
+                and (not filter_tokens or match_live_model_entry(entry, filter_tokens))
             ]
             tiers_to_render = [filter_tier] if filter_tier else ["free", "paid"]
             for tier_name in tiers_to_render:
@@ -450,38 +538,20 @@ class SettingsTuiMixin(TerminalIoMixin):
                 table.add_column("Reasoning Efforts", style="yellow")
                 table.add_column("Active Role", style="bold")
 
-                # Always include active Executor/Reviewer models plus first 20 models unless show_all is True
+                # Pin currently configured Executor/Reviewer models to the top of each tier table
+                tier_entries = sorted(tier_entries, key=lambda pair: model_pin_rank(pair[1], cfg))
                 visible_entries = tier_entries if show_all else tier_entries[:20]
-                visible_nums = {x[0] for x in visible_entries}
-                for num, entry in tier_entries:
-                    if (
-                        (
-                            cfg.executor.provider == entry.provider
-                            and cfg.executor.model == entry.model
-                        )
-                        or (
-                            cfg.reviewer.provider == entry.provider
-                            and cfg.reviewer.model == entry.model
-                        )
-                    ) and num not in visible_nums:
-                        visible_entries.append((num, entry))
 
                 for num, entry in visible_entries:
                     roles: list[str] = []
-                    if (
-                        cfg.executor.provider == entry.provider
-                        and cfg.executor.model == entry.model
-                    ):
+                    if entry_matches_model_profile(entry, cfg.executor.provider, cfg.executor.model):
                         e_tag = (
                             f" ({cfg.executor.reasoning_effort})"
                             if cfg.executor.reasoning_effort
                             else ""
                         )
                         roles.append(f"[green]EXECUTOR{e_tag}[/green]")
-                    if (
-                        cfg.reviewer.provider == entry.provider
-                        and cfg.reviewer.model == entry.model
-                    ):
+                    if entry_matches_model_profile(entry, cfg.reviewer.provider, cfg.reviewer.model):
                         r_tag = (
                             f" ({cfg.reviewer.reasoning_effort})"
                             if cfg.reviewer.reasoning_effort
@@ -500,18 +570,18 @@ class SettingsTuiMixin(TerminalIoMixin):
                     table.add_row("...", "", f"[dim]{more_msg}[/dim]", "", "")
                 self.console.print(table)
             hint_msg = (
-                "[dim]快捷用法: [bold]/model executor <#>[/bold] | [bold]/model reviewer <#>[/bold] | "
-                "[bold]/model free[/bold] / [bold]/model paid[/bold] / [bold]/model <provider|关键词>[/bold] | [bold]/settings[/bold] 双栏选择[/dim]"
+                "[dim]快捷用法: [bold]/model[/bold] (交互搜索选择) | [bold]/model executor <#>[/bold] | "
+                "[bold]/model search <关键词>[/bold] | [bold]/model free[/bold] / [bold]/model paid[/bold] | [bold]/settings[/bold][/dim]"
                 if self.lang == "zh"
-                else "[dim]Quick usage: [bold]/model executor <#>[/bold] | [bold]/model reviewer <#>[/bold] | "
-                "[bold]/model free[/bold] / [bold]/model paid[/bold] / [bold]/model <provider|keyword>[/bold] | [bold]/settings[/bold] two-column picker[/dim]"
+                else "[dim]Quick usage: [bold]/model[/bold] (interactive search picker) | [bold]/model executor <#>[/bold] | "
+                "[bold]/model search <query>[/bold] | [bold]/model free[/bold] / [bold]/model paid[/bold] | [bold]/settings[/bold][/dim]"
             )
             self.console.print(hint_msg)
             return
 
         if len(args) < 2 or args[0].lower() not in ("executor", "reviewer", "both"):
             self.console.print(
-                "[yellow]Usage: /model [all|free|paid|sync|<provider>|<keyword>] OR /model <executor|reviewer|both> <# or provider:model>[/yellow]"
+                "[yellow]Usage: /model [list|all|free|paid|search <kw>|<provider>|<keyword>] OR /model <executor|reviewer|both> <# or provider:model>[/yellow]"
             )
             return
 
