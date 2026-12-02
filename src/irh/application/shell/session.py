@@ -159,6 +159,10 @@ class InteractiveShellSession(SlashCommandsMixin):
         self._last_transcript_height = 16
         self._ansi_line_cache = {}
         self._live_console = None
+        self._studio_server = None
+        self._studio_thread = None
+        self._studio_url: str | None = None
+        self._studio_workspace: Path | None = None
 
     def enable_alt_screen(self) -> None:
         """Enter full-screen alternate screen buffer and route session console to transcript."""
@@ -420,6 +424,7 @@ def run_interactive_shell(
             if not should_continue:
                 break
     finally:
+        session._stop_studio_server()
         session.disable_alt_screen()
         if prev_real_exec is None:
             os.environ.pop("IRH_REAL_EXECUTION", None)

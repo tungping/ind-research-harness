@@ -920,7 +920,6 @@ def _fetch_cline_live_catalog() -> tuple[list[LiveModelEntry], ProviderCatalogSt
     rec_entries: list[LiveModelEntry] = []
     seen: set[str] = set()
 
-    models_items: list[Any] = []
     cost_by_id: dict[str, tuple[float, float]] = {}
     try:
         models_url = f"{base}/models"
@@ -929,8 +928,7 @@ def _fetch_cline_live_catalog() -> tuple[list[LiveModelEntry], ProviderCatalogSt
             models_payload.get("data", []) if isinstance(models_payload, dict) else models_payload
         )
         if isinstance(raw_models, list):
-            models_items = raw_models
-            for item in models_items:
+            for item in raw_models:
                 if not isinstance(item, dict):
                     continue
                 mid_raw = item.get("id")
@@ -940,7 +938,7 @@ def _fetch_cline_live_catalog() -> tuple[list[LiveModelEntry], ProviderCatalogSt
                 if c is not None:
                     cost_by_id[mid_raw.strip()] = c
     except Exception:
-        models_items = []
+        cost_by_id = {}
 
     tier_groups: tuple[
         tuple[str, Literal["free", "paid"], Literal["free", "subscription", "balance"]], ...
@@ -980,34 +978,7 @@ def _fetch_cline_live_catalog() -> tuple[list[LiveModelEntry], ProviderCatalogSt
                 )
             )
 
-    extra_entries: list[LiveModelEntry] = []
-    for item in models_items:
-        mid_extra: str | None = None
-        if isinstance(item, str):
-            mid_extra = item.strip()
-        elif isinstance(item, dict) and isinstance(item.get("id"), str):
-            mid_extra = item["id"].strip()
-        if not mid_extra or mid_extra in seen or _is_non_chat_model_id(mid_extra):
-            continue
-        seen.add(mid_extra)
-        billing_extra: Literal["subscription", "balance"] = (
-            "subscription" if mid_extra.startswith("cline-pass/") else "balance"
-        )
-        c_extra = cost_by_id.get(mid_extra)
-        extra_entries.append(
-            LiveModelEntry(
-                provider="cline",
-                model=mid_extra,
-                tier="paid",
-                source="live-sync",
-                efforts=tuple(discover_model_reasoning_efforts("cline", mid_extra)),
-                input_cost=c_extra[0] if c_extra is not None else None,
-                output_cost=c_extra[1] if c_extra is not None else None,
-                billing=billing_extra,
-            )
-        )
-
-    entries = [*rec_entries, *extra_entries]
+    entries = rec_entries
     return entries, ProviderCatalogStatus(
         provider="cline",
         source="remote-api",

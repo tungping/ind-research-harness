@@ -15,12 +15,13 @@ from irh.application.html_visualizer import export_workspace_html_report
 from irh.application.paper_sandbox import run_epistemic_paper_simulation
 from irh.application.storyline_replay import export_storyline_replay_html
 from irh.application.web_dashboard import create_dashboard_http_server
+from irh.application.web_studio import create_studio_http_server
 from irh.domain.common import ExitCode
 
 console = Console(stderr=False)
 err_console = Console(stderr=True)
 
-VALID_UI_MODES = ("html", "replay", "paper-sim", "serve")
+VALID_UI_MODES = ("html", "replay", "paper-sim", "serve", "studio")
 
 
 def ui_command(
@@ -29,13 +30,18 @@ def ui_command(
         "html",
         "--mode",
         "-m",
-        help="Visualization mode: 'html' (workspace report), 'replay' (storyline player), 'paper-sim' (US$10k sandbox), or 'serve' (live read-only web server).",
+        help="Visualization mode: 'html' (workspace report), 'replay' (storyline player), 'paper-sim' (US$10k sandbox), 'serve' (live read-only web server), or 'studio' (interactive local WebUI).",
     ),
     serve: bool = typer.Option(
         False,
         "--serve",
         "-s",
         help="Shortcut for '--mode serve': launch local read-only Web Dashboard server.",
+    ),
+    studio: bool = typer.Option(
+        False,
+        "--studio",
+        help="Shortcut for '--mode studio': launch interactive local Studio WebUI server.",
     ),
     out: Path | None = typer.Option(
         None,
@@ -46,13 +52,13 @@ def ui_command(
     host: str = typer.Option(
         "127.0.0.1",
         "--host",
-        help="Loopback host for '--serve' mode.",
+        help="Loopback host for '--serve' or '--studio' mode.",
     ),
     port: int = typer.Option(
         8765,
         "--port",
         "-p",
-        help="Port for '--serve' mode (0 picks an ephemeral free port).",
+        help="Port for '--serve' or '--studio' mode (0 picks an ephemeral free port).",
     ),
     max_requests: int | None = typer.Option(
         None,
@@ -67,11 +73,19 @@ def ui_command(
     ),
     as_json: bool = typer.Option(False, "--json", help="Output JSON format."),
 ) -> None:
-    """Unified entrypoint to generate interactive HTML visualizers or launch the local read-only Web Dashboard."""
+    """Unified entrypoint to generate interactive HTML visualizers or launch local WebUI servers."""
     workspace_path: Path | None = ctx.obj.get("workspace")
     is_json = as_json or ctx.obj.get("json", False)
 
-    effective_mode = "serve" if serve else mode.strip().lower()
+    if serve and studio:
+        msg = "Options '--serve' and '--studio' are mutually exclusive."
+        if is_json:
+            sys.stdout.write(json.dumps({"status": "ERROR", "error": msg}) + "\n")
+        else:
+            err_console.print(f"[red]{msg}[/red]")
+        raise typer.Exit(ExitCode.USAGE_ERROR)
+
+    effective_mode = "studio" if studio else ("serve" if serve else mode.strip().lower())
     if effective_mode not in VALID_UI_MODES:
         msg = f"Invalid UI mode '{mode}'. Valid modes: {', '.join(VALID_UI_MODES)}"
         if is_json:
@@ -80,7 +94,7 @@ def ui_command(
             err_console.print(f"[red]{msg}[/red]")
         raise typer.Exit(ExitCode.USAGE_ERROR)
 
-    if effective_mode in ("html", "serve") and workspace_path is None:
+    if effective_mode in ("html", "serve", "studio") and workspace_path is None:
         msg = (
             f"Mode '{effective_mode}' requires an active IRH workspace. Pass --workspace <path>, "
             "cd into a workspace, or set 'irh config set default_workspace <path>'."
@@ -92,6 +106,36 @@ def ui_command(
         raise typer.Exit(ExitCode.USAGE_ERROR)
 
     ws_dir = Path(workspace_path).resolve() if workspace_path else None
+
+    if effective_mode == "studio":
+        assert ws_dir is not None
+        try:
+            studio_server = create_studio_http_server(ws_dir, host=host, port=port)
+        except Exception as exc:
+            err_console.print(f"[red]Studio server failed: {exc}[/red]")
+            raise typer.Exit(ExitCode.REJECTED) from exc
+        raw_host, bound_port = studio_server.server_address[:2]
+        bound_host = raw_host.decode("utf-8") if isinstance(raw_host, bytes) else str(raw_host)
+        url = f"http://{bound_host}:{bound_port}/"
+        if not is_json:
+            console.print(
+                f"[bold green]Starting IRH v{__version__} Interactive Studio WebUI[/bold green]\n"
+                f"  • Workspace: [cyan]{ws_dir}[/cyan]\n"
+                f"  • URL:       [bold underline]{url}[/bold underline]"
+            )
+        if open_browser:
+            webbrowser.open(url)
+        try:
+            if max_requests is not None:
+                for _ in range(max_requests):
+                    studio_server.handle_request()
+            else:
+                studio_server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            studio_server.close_studio()
+        raise typer.Exit(ExitCode.SUCCESS)
 
     if effective_mode == "serve":
         assert ws_dir is not None

@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 from irh.domain.common import ExitCode
@@ -45,6 +46,15 @@ def test_wheel_build_and_standalone_execution(tmp_path: Path) -> None:
     wheels = list(dist_dir.glob("irh-*.whl"))
     assert len(wheels) == 1, f"Expected 1 wheel in {dist_dir}, found {wheels}"
     wheel_path = wheels[0]
+    with zipfile.ZipFile(wheel_path, "r") as zf:
+        wheel_names = set(zf.namelist())
+    for asset in (
+        "irh/resources/webui/index.html",
+        "irh/resources/webui/styles.css",
+        "irh/resources/webui/api.js",
+        "irh/resources/webui/app.js",
+    ):
+        assert asset in wheel_names, f"Missing packaged WebUI asset in wheel: {asset}"
 
     # 2. Create isolated venv outside repo
     venv_dir = tmp_path / "isolated_venv"

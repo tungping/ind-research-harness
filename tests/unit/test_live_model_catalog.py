@@ -488,7 +488,7 @@ def test_live_catalog_sorting_and_cli_slash_outputs(
     assert "custom-paid-x" in payload["providers"]["codex"]["custom_models"]
 
 
-def test_cline_live_catalog_merges_balance_models_and_preserves_strict_free_tier(
+def test_cline_live_catalog_limits_to_recommended_models_and_enriches_pricing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _reset_catalog_caches()
@@ -507,6 +507,10 @@ def test_cline_live_catalog_merges_balance_models_and_preserves_strict_free_tier
         if url.endswith("/models"):
             return {
                 "data": [
+                    {
+                        "id": "anthropic/claude-sonnet-5.5",
+                        "pricing": {"prompt": "0.000003", "completion": "0.000015"},
+                    },
                     {
                         "id": "deepseek/deepseek-v4.1-flash-1017",
                         "pricing": {"prompt": "0.00000028", "completion": "0.00000042"},
@@ -532,8 +536,7 @@ def test_cline_live_catalog_merges_balance_models_and_preserves_strict_free_tier
     assert by_id["cline-pass/deepseek-v4.1-flash-1017"].billing == "subscription"
     assert by_id["anthropic/claude-sonnet-5.5"].tier == "paid"
     assert by_id["anthropic/claude-sonnet-5.5"].billing == "balance"
-    assert by_id["deepseek/deepseek-v4.1-flash-1017"].tier == "paid"
-    assert by_id["deepseek/deepseek-v4.1-flash-1017"].billing == "balance"
-    assert by_id["deepseek/deepseek-v4.1-flash-1017"].input_cost == pytest.approx(2.8e-7)
-    assert by_id["zero-cost/should-stay-paid"].tier == "paid"
+    assert by_id["anthropic/claude-sonnet-5.5"].input_cost == pytest.approx(3.0e-6)
+    assert "deepseek/deepseek-v4.1-flash-1017" not in by_id
+    assert "zero-cost/should-stay-paid" not in by_id
     assert "text-embedding-3-small" not in by_id

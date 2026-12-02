@@ -194,6 +194,11 @@ COMMAND_REGISTRY: tuple[CommandSpec, ...] = (
                 desc_zh="研究观点驱动模拟组合看板",
                 desc_en="Research-driven paper portfolio simulation",
             ),
+            ArgOption(
+                value="studio",
+                desc_zh="启动本地交互式 Studio WebUI 工作台",
+                desc_en="Launch local interactive Studio WebUI workbench",
+            ),
         ),
     ),
     # --- state ---

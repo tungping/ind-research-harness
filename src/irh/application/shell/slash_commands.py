@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import sys
 import threading
 import time
+import webbrowser
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -54,6 +57,7 @@ from irh.application.showcase_suite import (
 from irh.application.state_authority import StateAuthority
 from irh.application.state_version_diff import diff_state_versions
 from irh.application.storyline_replay import export_storyline_replay_html
+from irh.application.web_studio import StudioHTTPServer, create_studio_http_server
 from irh.application.workspace import init_workspace
 from irh.application.workspace_status import build_workspace_status
 from irh.contracts.failure_attribution import FailureAttributionRequest
@@ -1036,9 +1040,67 @@ class SlashCommandsMixin(SettingsTuiMixin):
             table.add_row(prov, inst, str(rep.detected_version or "-"), auth, rep.default_model)
         self.console.print(table)
 
+    def _stop_studio_server(self) -> None:
+        srv = getattr(self, "_studio_server", None)
+        if srv is not None:
+            try:
+                srv.close_studio()
+            except Exception:
+                pass
+        self._studio_server: StudioHTTPServer | None = None
+        self._studio_thread: threading.Thread | None = None
+        self._studio_url: str | None = None
+        self._studio_workspace: Path | None = None
+
     def _cmd_ui(self, args: list[str]) -> None:
         mode = args[0].lower() if args else "html"
         ws = self.workspace_path
+        if mode == "studio":
+            ws_checked = self._require_ws()
+            if ws_checked is None:
+                return
+            resolved_ws = ws_checked.resolve()
+            if (
+                getattr(self, "_studio_server", None) is not None
+                and getattr(self, "_studio_workspace", None) == resolved_ws
+                and getattr(self, "_studio_url", None)
+            ):
+                url = str(self._studio_url)
+            else:
+                self._stop_studio_server()
+                try:
+                    server = create_studio_http_server(resolved_ws, host="127.0.0.1", port=0)
+                except Exception as exc:
+                    self.console.print(f"[red]Studio server failed: {exc}[/red]")
+                    return
+                raw_host, bound_port = server.server_address[:2]
+                bound_host = (
+                    raw_host.decode("utf-8") if isinstance(raw_host, bytes) else str(raw_host)
+                )
+                url = f"http://{bound_host}:{bound_port}/"
+                thread = threading.Thread(
+                    target=server.serve_forever,
+                    name="irh-studio-server",
+                    daemon=True,
+                )
+                thread.start()
+                self._studio_server = server
+                self._studio_thread = thread
+                self._studio_url = url
+                self._studio_workspace = resolved_ws
+            try:
+                with (
+                    contextlib.redirect_stdout(io.StringIO()),
+                    contextlib.redirect_stderr(io.StringIO()),
+                ):
+                    webbrowser.open(url)
+            except Exception:
+                pass
+            self.console.print(
+                f"[bold green]✔ Studio WebUI running:[/bold green] [cyan]{url}[/cyan]"
+            )
+            return
+
         if mode == "html" and ws is None:
             self._require_ws()
             return
@@ -1056,7 +1118,7 @@ class SlashCommandsMixin(SettingsTuiMixin):
                 out_path = base_dir / "irh_paper_sim_report.html"
                 run_epistemic_paper_simulation(workspace=ws, out_path=out_path)
             else:
-                self.console.print("[yellow]Usage: /ui [html|replay|paper-sim][/yellow]")
+                self.console.print("[yellow]Usage: /ui [html|replay|paper-sim|studio][/yellow]")
                 return
         except Exception as exc:
             self.console.print(f"[red]UI generation failed: {exc}[/red]")
@@ -1073,6 +1135,8 @@ class SlashCommandsMixin(SettingsTuiMixin):
         if not (cand / "workspace.toml").is_file() or not (cand / "state.sqlite3").is_file():
             self.console.print(f"[red]Not a valid initialized IRH workspace: {cand}[/red]")
             return
+        if getattr(self, "_studio_workspace", None) not in (None, cand):
+            self._stop_studio_server()
         self.workspace_path = cand
         self.console.print(
             f"[bold green]✔ Switched workspace to:[/bold green] [cyan]{cand}[/cyan] "

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="irh-token" content="__IRH_STUDIO_TOKEN__">
+  <title>IRH 研究工作台</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-toggle-sidebar" class="icon-btn" type="button" title="收起或展开资料栏" aria-label="切换资料栏">☰</button>
+        <span id="ws-title" class="ws-title">IRH Studio</span>
+        <select id="domain-select" class="compact-select" aria-label="研究领域"></select>
+      </div>
+      <div class="topbar-right">
+        <span id="quota-pill" class="pill">调用 0 / 0</span>
+        <span id="mode-badge" class="pill pill-muted">离线模式</span>
+        <button id="btn-theme-toggle" class="ghost-btn" type="button" title="切换主题">深灰</button>
+        <button id="btn-open-settings" class="ghost-btn" type="button">模型设置</button>
+        <button id="btn-export-html" class="ghost-btn" type="button">导出报告</button>
+      </div>
+    </header>
+
+    <div class="workspace-body" id="workspace-body">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="拖入或选择文件上传">
+            <span class="drop-title">拖入研报或点击上传</span>
+            <span class="drop-hint">PDF / TXT / MD / CSV，上限 20 MiB</span>
+            <input id="file-input" type="file" class="sr-only" accept=".pdf,.txt,.md,.markdown,.csv,.html,.htm,.xml,.rss,.atom">
+          </div>
+
+          <form id="url-form" class="url-form">
+            <input id="url-input" type="url" class="text-input" placeholder="输入公开网页 URL 抓取..." autocomplete="off">
+            <button id="btn-add-url" class="primary-btn small-btn" type="submit">抓取</button>
+          </form>
+          <p id="ingest-feedback" class="feedback-line hidden"></p>
+        </div>
+
+        <div class="sidebar-section sidebar-list-head">
+          <div class="row-between">
+            <h2 class="section-label">资料库</h2>
+            <button id="btn-open-mat-diff" class="text-btn" type="button">同源对比</button>
+          </div>
+          <input id="material-search" type="search" class="text-input" placeholder="搜索资料..." autocomplete="off">
+        </div>
+
+        <ul id="materials-list" class="materials-list"></ul>
+      </aside>
+
+      <main class="main-canvas">
+        <nav class="view-tabs" role="tablist" aria-label="工作台视图">
+          <button class="view-tab active" data-view="ask" type="button" role="tab">研究提问</button>
+          <button class="view-tab" data-view="scenarios" type="button" role="tab">多空与矩阵</button>
+          <button class="view-tab" data-view="graph" type="button" role="tab">证据图谱</button>
+          <button class="view-tab" data-view="diff" type="button" role="tab">版本对比</button>
+          <button class="view-tab" data-view="qa" type="button" role="tab">质检与故障</button>
+        </nav>
+
+        <!-- 视图 1：研究提问 -->
+        <section id="view-ask" class="view-pane reading-column">
+          <form id="ask-form" class="ask-box">
+            <textarea id="ask-input" class="ask-textarea" rows="3" placeholder="输入行业研究问题，例如：比较 HBM3E 良率与先进封装产能瓶颈..."></textarea>
+            <div class="ask-toolbar">
+              <div class="ask-options">
+                <div class="segmented" role="group" aria-label="研究深度">
+                  <button type="button" class="seg-btn active" data-depth="STANDARD">标准分析</button>
+                  <button type="button" class="seg-btn" data-depth="DEEP">深度二跳</button>
+                </div>
+                <label class="check-label">
+                  <input id="auto-search-toggle" type="checkbox">
+                  <span>允许自动联网检索</span>
+                </label>
+              </div>
+              <div class="ask-actions">
+                <button id="btn-stop-ask" class="danger-btn hidden" type="button">停止任务</button>
+                <button id="btn-start-ask" class="primary-btn" type="submit">开始研究</button>
+              </div>
+            </div>
+            <p id="ask-hint" class="subtle-note">自动入库模式：通过评审与门禁后将写入当前状态版本。</p>
+          </form>
+
+          <div id="progress-card" class="progress-card hidden">
+            <div class="progress-steps" id="progress-steps"></div>
+            <p id="progress-summary" class="progress-summary"></p>
+            <details class="stage-log-details">
+              <summary>查看阶段日志</summary>
+              <ul id="stage-log-list" class="stage-log-list"></ul>
+            </details>
+          </div>
+
+          <div id="ask-alert" class="alert-card hidden"></div>
+          <div id="ask-results" class="results-stack"></div>
+        </section>
+
+        <!-- 视图 2：多空与矩阵 -->
+        <section id="view-scenarios" class="view-pane wide-column hidden">
+          <div class="view-toolbar">
+            <h2 class="pane-title">多空情景与跨期指标</h2>
+            <label class="inline-field">
+              <span>状态版本</span>
+              <select id="scenarios-ver-select" class="compact-select"></select>
+            </label>
+          </div>
+          <div id="scenarios-grid" class="scenarios-grid"></div>
+          <div class="panel-card">
+            <h3 class="card-subtitle">跨期指标矩阵</h3>
+            <div class="table-scroll">
+              <table class="clean-table" id="matrix-table">
+                <thead id="matrix-thead"></thead>
+                <tbody id="matrix-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 视图 3：证据图谱 -->
+        <section id="view-graph" class="view-pane wide-column hidden">
+          <div class="view-toolbar">
+            <h2 class="pane-title">四层证据关系图谱</h2>
+            <label class="inline-field">
+              <span>状态版本</span>
+              <select id="graph-ver-select" class="compact-select"></select>
+            </label>
+          </div>
+          <div class="graph-legend">
+            <span class="legend-dot dot-thesis">核心观点</span>
+            <span class="legend-dot dot-claim">具体判断</span>
+            <span class="legend-dot dot-evidence">原文引文</span>
+            <span class="legend-dot dot-source">资料快照</span>
+            <span class="legend-hint">点击节点高亮上下游并查看详情</span>
+          </div>
+          <div id="graph-canvas" class="graph-canvas"></div>
+        </section>
+
+        <!-- 视图 4：版本对比 -->
+        <section id="view-diff" class="view-pane reading-column hidden">
+          <div class="view-toolbar">
+            <h2 class="pane-title">状态版本变更</h2>
+            <div class="inline-field">
+              <select id="diff-from-select" class="compact-select" aria-label="起始版本"></select>
+              <span>→</span>
+              <select id="diff-to-select" class="compact-select" aria-label="目标版本"></select>
+              <button id="btn-run-diff" class="ghost-btn" type="button">对比</button>
+            </div>
+          </div>
+          <div id="diff-summary" class="diff-summary"></div>
+          <div id="diff-list" class="results-stack"></div>
+        </section>
+
+        <!-- 视图 5：质检与故障 -->
+        <section id="view-qa" class="view-pane reading-column hidden">
+          <div class="view-toolbar">
+            <h2 class="pane-title">质检门禁与故障归因</h2>
+          </div>
+          <div id="failure-counts-row" class="kpi-row"></div>
+          <div class="panel-card">
+            <h3 class="card-subtitle">近期质检记录</h3>
+            <div id="qa-reports-list" class="results-stack"></div>
+          </div>
+          <details class="panel-card">
+            <summary class="card-subtitle clickable-summary">故障归因明细</summary>
+            <div id="failure-records-list" class="results-stack mt-sm"></div>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <span id="footer-scope">研究工具输出仅供参考，不构成任何投资或交易建议。</span>
+    </footer>
+  </div>
+
+  <!-- 按需滑出右侧详情抽屉（默认收起） -->
+  <aside id="detail-drawer" class="detail-drawer hidden" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-title" class="drawer-title">详情</h2>
+        <p id="drawer-subtitle" class="drawer-subtitle"></p>
+      </div>
+      <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="关闭详情">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- 模型设置弹窗 -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card modal-settings">
+      <div class="modal-header">
+        <h2 id="settings-title" class="pane-title">工作区模型设置</h2>
+        <div class="modal-header-actions">
+          <button id="btn-refresh-catalog" class="ghost-btn small-btn" type="button">刷新实时模型</button>
+          <button id="btn-close-settings" class="icon-btn" type="button" aria-label="关闭设置">✕</button>
+        </div>
+      </div>
+      <form id="settings-form" class="modal-form">
+        <div class="settings-columns">
+          <fieldset class="role-card">
+            <legend class="role-title">执行器</legend>
+            <p class="role-desc">负责检索综合与初步结论抽取</p>
+            <label class="field">
+              <span>提供方</span>
+              <select id="cfg-exec-provider" class="text-input"></select>
+            </label>
+            <label class="field">
+              <span>模型</span>
+              <input id="cfg-exec-filter" type="search" class="text-input model-filter-input" placeholder="筛选模型..." autocomplete="off">
+              <select id="cfg-exec-model" class="text-input"></select>
+            </label>
+            <label class="field">
+              <span>思考档位</span>
+              <select id="cfg-exec-effort" class="text-input"></select>
+            </label>
+          </fieldset>
+          <fieldset class="role-card">
+            <legend class="role-title">评审器</legend>
+            <p class="role-desc">负责独立盲审与证据交叉核验</p>
+            <label class="field">
+              <span>提供方</span>
+              <select id="cfg-rev-provider" class="text-input"></select>
+            </label>
+            <label class="field">
+              <span>模型</span>
+              <input id="cfg-rev-filter" type="search" class="text-input model-filter-input" placeholder="筛选模型..." autocomplete="off">
+              <select id="cfg-rev-model" class="text-input"></select>
+            </label>
+            <label class="field">
+              <span>思考档位</span>
+              <select id="cfg-rev-effort" class="text-input"></select>
+            </label>
+          </fieldset>
+        </div>
+        <div class="settings-quota-row">
+          <label class="field settings-quota-field" for="cfg-max-calls">
+            <span>单次会话调用上限</span>
+            <span class="role-desc">限制单次开启的最高实时调用次数</span>
+          </label>
+          <input id="cfg-max-calls" type="number" min="1" max="500" class="text-input settings-quota-input">
+        </div>
+        <p id="settings-status" class="feedback-line hidden"></p>
+        <div class="modal-actions">
+          <button id="btn-cancel-settings" class="ghost-btn" type="button">取消</button>
+          <button id="btn-save-settings" class="primary-btn" type="submit">保存至工作区</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 同源资料对比弹窗 -->
+  <div id="mat-diff-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mat-diff-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="mat-diff-title" class="pane-title">同源资料版本对比</h2>
+        <button id="btn-close-mat-diff" class="icon-btn" type="button" aria-label="关闭对比">✕</button>
+      </div>
+      <div class="modal-form">
+        <div class="inline-field">
+          <select id="mat-diff-old" class="text-input" aria-label="旧快照"></select>
+          <span>→</span>
+          <select id="mat-diff-new" class="text-input" aria-label="新快照"></select>
+          <button id="btn-run-mat-diff" class="primary-btn small-btn" type="button">执行对比</button>
+        </div>
+        <div id="mat-diff-output" class="mat-diff-output"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

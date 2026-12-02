@@ -62,7 +62,7 @@ irh auth ollama qwen2.5:14b --role reviewer
 所有 API Key 单独保存在仓库外部的 `~/.config/irh/credentials.json`（权限 `0600`），不会进入 Git 或工作区目录。
 
 ```bash
-# 查看可用模型目录，并切换执行器 / 评审器
+# 查看可用模型目录（其中 cline 实时目录限定为官方精选 coding 模型），并切换执行器 / 评审器
 irh models list
 irh models add openrouter deepseek/deepseek-chat
 irh config set executor.provider opencode
@@ -115,7 +115,7 @@ irh
 | `/runs [run_id]` | 查看全部研究运行记录或指定运行详情 |
 | `/review <run_id>` | 对等待评审的运行执行双盲评审与质检 |
 | `/export [out.md\|--stdout]` | 导出当前工作区的结论、证据与预测为 Markdown 简报 |
-| `/ui [html\|replay\|paper-sim]` | 生成单文件交互式 HTML 报告、故事线回放或模拟沙盒页面 |
+| `/ui [html\|replay\|paper-sim\|studio]` | 生成单文件交互式 HTML 报告、回放/沙盒页面，或启动本地交互式 Studio WebUI 工作台 |
 
 #### 状态与知识库
 
@@ -135,7 +135,7 @@ irh
 
 | 命令 | 用途 |
 | :--- | :--- |
-| `/model [role] [#\|p:m\|search <kw>]` | 交互搜索选择模型（支持多词检索、已配置模型置顶与双角色标注），或查看编号目录/切换模型（别名 `/models`） |
+| `/model [role] [#\|p:m\|search <kw>]` | 交互搜索选择模型（支持多词检索、已配置模型置顶与双角色标注；`cline` 实时目录限定为官方精选 coding 列表），或切换模型（别名 `/models`） |
 | `/effort [role] [level\|default]` | 列出并分别选择执行器与评审器模型的推理强度（别名 `/reasoning`、`/thinking`） |
 | `/auth [status\|key\|ollama\|login\|logout]` | 查看或配置本地 CLI 订阅与 API / Ollama 凭据 |
 | `/live [on [max]\|off]` | 开启或关闭真实模型调用开关并设置会话预算 |
@@ -252,9 +252,9 @@ irh export --out ./hbm_briefing.md
 
 ---
 
-## 4. 可视化报告与看板（`irh ui`）
+## 4. 可视化报告与本地 WebUI（`irh ui`）
 
-IRH 内置四套纯只读（`?mode=ro`）可视化视图，生成的 HTML 为单文件离线页面，双击即可在浏览器打开：
+IRH 内置四套纯只读（`?mode=ro`）可视化视图（生成的 HTML 为单文件离线页面，双击即可在浏览器打开），以及一套零构建的本地交互式 **Studio WebUI** 工作台：
 
 ```bash
 # 1. 交互式状态报告（版本滑块、证据图谱、Bull/Base/Bear 多空对比、跨期矩阵与质检统计）
@@ -268,7 +268,15 @@ irh ui --mode paper-sim --out ./paper_sandbox.html
 
 # 4. 本地只读 Web 看板（仅监听 127.0.0.1，支持检索资料库与查看版本对比）
 irh ui --serve --port 8765
+
+# 5. 本地交互式 Studio WebUI 工作台（也可在交互式终端内输入 /ui studio 启动）
+irh ui --studio --open
 ```
+
+Studio 模式（`irh ui --studio` / `/ui studio`）零新增第三方依赖、100% 离线可用，默认采用亮色纸面低密度排版（支持切换纯中性炭灰暗色主题），提供以下本地交互能力与安全护栏：
+
+* **本地工作台**：可折叠资料边栏（支持拖拽上传与受门禁保护的 URL 抓取）、SSE 实时研究流与一键停止、Bull/Base/Bear 情景与跨期指标矩阵、四层 SVG 证据关系图谱、版本 Diff、质检与故障账本，以及执行器/评审器双栏实时模型目录设置弹窗。
+* **本地安全边界**：仅绑定回环地址，采用禁止 `unsafe-inline` 的严格 CSP、每会话随机 `X-IRH-Token` CSRF 与 `Host`/`Origin` 精确校验，并完整保留 `IRH_REAL_EXECUTION` 与 `RealCallLedger` 门禁。
 
 ---
 
